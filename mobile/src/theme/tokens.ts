@@ -1,15 +1,17 @@
 export const COLORS = {
-  obsidian: '#141416',
-  primary: '#0F766E',
+  obsidian: '#0F172A',
+  primary: '#0D9488',
+  primaryBright: '#2DD4BF',
   primarySoft: '#F0FDFA',
   primaryBorder: '#99F6E4',
-  background: '#F7F6F2',
+  amber: '#D97706',
+  background: '#F8FAFC',
   surface: '#FFFFFF',
-  surfaceMuted: '#FAF9F6',
-  border: '#E7E5DF',
-  textPrimary: '#18181B',
-  textSecondary: '#52525B',
-  textMuted: '#8E8E93',
+  surfaceMuted: '#F1F5F9',
+  border: '#E2E8F0',
+  textPrimary: '#0F172A',
+  textSecondary: '#475569',
+  textMuted: '#94A3B8',
   successBg: '#ECFDF5',
   successText: '#047857',
   warningBg: '#FFFBEB',
@@ -27,13 +29,13 @@ export function getCategoryVisual(category: string): {
 } {
   const key = category.toLowerCase();
   if (key.includes('clean')) {
-    return { icon: 'home-outline', bg: '#F0FDFA', fg: '#0F766E' };
+    return { icon: 'home-outline', bg: '#F0FDFA', fg: '#0D9488' };
   }
   if (key.includes('plumb')) {
     return { icon: 'water-outline', bg: '#EFF6FF', fg: '#1D4ED8' };
   }
   if (key.includes('electr')) {
-    return { icon: 'flash-outline', bg: '#FEFCE8', fg: '#A16207' };
+    return { icon: 'flash-outline', bg: '#FFFBEB', fg: '#D97706' };
   }
   if (key.includes('ac') || key.includes('cool')) {
     return { icon: 'snow-outline', bg: '#F0F9FF', fg: '#0369A1' };
@@ -41,7 +43,7 @@ export function getCategoryVisual(category: string): {
   if (key.includes('carp')) {
     return { icon: 'hammer-outline', bg: '#FFF7ED', fg: '#C2410C' };
   }
-  return { icon: 'construct-outline', bg: '#F4F4F5', fg: '#3F3F46' };
+  return { icon: 'construct-outline', bg: '#F1F5F9', fg: '#334155' };
 }
 
 export function formatDuration(minutes: number): string {

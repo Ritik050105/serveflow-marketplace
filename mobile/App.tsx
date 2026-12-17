@@ -1,10 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  Animated,
+  LayoutAnimation,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  UIManager,
+  View,
+} from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, clearSession, getSession, saveSession } from './src/lib/api';
 import type { User } from './src/lib/types';
+import { MobileBrandLogo } from './src/components/BrandLogo';
 import { AuthScreen } from './src/screens/AuthScreen';
 import { CustomerExploreScreen } from './src/screens/CustomerExploreScreen';
 import { CustomerBookingsScreen } from './src/screens/CustomerBookingsScreen';
@@ -12,7 +23,82 @@ import { ProviderJobsScreen } from './src/screens/ProviderJobsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
 import { COLORS } from './src/theme/tokens';
 
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
 type TabKey = 'explore' | 'bookings' | 'jobs' | 'profile';
+
+interface AnimatedTabItemProps {
+  active: boolean;
+  label: string;
+  activeIcon: keyof typeof Ionicons.glyphMap;
+  inactiveIcon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+}
+
+function AnimatedTabItem({
+  active,
+  label,
+  activeIcon,
+  inactiveIcon,
+  onPress,
+}: AnimatedTabItemProps) {
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (active) {
+      Animated.sequence([
+        Animated.spring(scaleAnim, {
+          toValue: 1.1,
+          useNativeDriver: true,
+          speed: 36,
+          bounciness: 10,
+        }),
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          useNativeDriver: true,
+          speed: 28,
+        }),
+      ]).start();
+    }
+  }, [active, scaleAnim]);
+
+  function handlePressIn() {
+    Animated.spring(scaleAnim, {
+      toValue: 0.9,
+      useNativeDriver: true,
+      speed: 45,
+    }).start();
+  }
+
+  function handlePressOut() {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 32,
+    }).start();
+  }
+
+  return (
+    <Pressable
+      style={styles.tabItem}
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+    >
+      <View style={[styles.tabIndicator, active && styles.tabIndicatorActive]} />
+      <Animated.View style={[styles.tabInner, { transform: [{ scale: scaleAnim }] }]}>
+        <Ionicons
+          name={active ? activeIcon : inactiveIcon}
+          size={21}
+          color={active ? COLORS.obsidian : COLORS.textMuted}
+        />
+        <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
 
 export default function App() {
   const [booting, setBooting] = useState(true);
@@ -27,9 +113,13 @@ export default function App() {
         const stored = await getSession<User>();
         if (stored) {
           const me = await apiFetch<{ user: User }>('/auth/me', { token: stored.token });
-          setToken(stored.token);
-          setUser(me.user);
-          setActiveTab(me.user.role === 'PROVIDER' ? 'jobs' : 'explore');
+          if (me.user.role === 'ADMIN') {
+            await clearSession();
+          } else {
+            setToken(stored.token);
+            setUser(me.user);
+            setActiveTab(me.user.role === 'PROVIDER' ? 'jobs' : 'explore');
+          }
         }
       } catch {
         await clearSession();
@@ -40,7 +130,13 @@ export default function App() {
     restore();
   }, []);
 
+  const selectTab = useCallback((nextTab: TabKey) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setActiveTab(nextTab);
+  }, []);
+
   const handleAuthenticated = useCallback((newToken: string, newUser: User) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setToken(newToken);
     setUser(newUser);
     setActiveTab(newUser.role === 'PROVIDER' ? 'jobs' : 'explore');
@@ -58,6 +154,7 @@ export default function App() {
 
   const handleLogout = useCallback(async () => {
     await clearSession();
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setToken(null);
     setUser(null);
   }, []);
@@ -66,7 +163,14 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <View style={styles.bootCenter}>
-          <ActivityIndicator size="large" color={COLORS.obsidian} />
+          <StatusBar style="light" />
+          <MobileBrandLogo
+            size="lg"
+            inverted
+            showSubtitle
+            subtitle="Home services, verified & scheduled"
+          />
+          <ActivityIndicator size="small" color={COLORS.primaryBright} style={styles.bootSpinner} />
         </View>
       </SafeAreaProvider>
     );
@@ -87,7 +191,7 @@ export default function App() {
                   token={token}
                   onBookingCreated={() => {
                     setBookingsRefresh((n) => n + 1);
-                    setActiveTab('bookings');
+                    selectTab('bookings');
                   }}
                 />
               )}
@@ -102,89 +206,45 @@ export default function App() {
                 />
               )}
               {activeTab === 'profile' && (
-                <ProfileScreen user={user} onLogout={handleLogout} />
+                <ProfileScreen user={user} token={token} onLogout={handleLogout} />
               )}
             </View>
 
             <View style={styles.tabBar}>
               {user.role === 'CUSTOMER' ? (
                 <>
-                  <TouchableOpacity
-                    style={styles.tabItem}
-                    onPress={() => setActiveTab('explore')}
-                  >
-                    <Ionicons
-                      name={activeTab === 'explore' ? 'compass' : 'compass-outline'}
-                      size={21}
-                      color={activeTab === 'explore' ? COLORS.obsidian : COLORS.textMuted}
-                    />
-                    <Text
-                      style={[
-                        styles.tabLabel,
-                        activeTab === 'explore' && styles.tabLabelActive,
-                      ]}
-                    >
-                      Explore
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.tabItem}
-                    onPress={() => setActiveTab('bookings')}
-                  >
-                    <Ionicons
-                      name={activeTab === 'bookings' ? 'calendar' : 'calendar-outline'}
-                      size={21}
-                      color={activeTab === 'bookings' ? COLORS.obsidian : COLORS.textMuted}
-                    />
-                    <Text
-                      style={[
-                        styles.tabLabel,
-                        activeTab === 'bookings' && styles.tabLabelActive,
-                      ]}
-                    >
-                      Bookings
-                    </Text>
-                  </TouchableOpacity>
+                  <AnimatedTabItem
+                    active={activeTab === 'explore'}
+                    label="Explore"
+                    activeIcon="compass"
+                    inactiveIcon="compass-outline"
+                    onPress={() => selectTab('explore')}
+                  />
+                  <AnimatedTabItem
+                    active={activeTab === 'bookings'}
+                    label="Bookings"
+                    activeIcon="calendar"
+                    inactiveIcon="calendar-outline"
+                    onPress={() => selectTab('bookings')}
+                  />
                 </>
               ) : (
-                <TouchableOpacity
-                  style={styles.tabItem}
-                  onPress={() => setActiveTab('jobs')}
-                >
-                  <Ionicons
-                    name={activeTab === 'jobs' ? 'briefcase' : 'briefcase-outline'}
-                    size={21}
-                    color={activeTab === 'jobs' ? COLORS.obsidian : COLORS.textMuted}
-                  />
-                  <Text
-                    style={[
-                      styles.tabLabel,
-                      activeTab === 'jobs' && styles.tabLabelActive,
-                    ]}
-                  >
-                    Jobs
-                  </Text>
-                </TouchableOpacity>
+                <AnimatedTabItem
+                  active={activeTab === 'jobs'}
+                  label="Jobs"
+                  activeIcon="briefcase"
+                  inactiveIcon="briefcase-outline"
+                  onPress={() => selectTab('jobs')}
+                />
               )}
 
-              <TouchableOpacity
-                style={styles.tabItem}
-                onPress={() => setActiveTab('profile')}
-              >
-                <Ionicons
-                  name={activeTab === 'profile' ? 'person' : 'person-outline'}
-                  size={21}
-                  color={activeTab === 'profile' ? COLORS.obsidian : COLORS.textMuted}
-                />
-                <Text
-                  style={[
-                    styles.tabLabel,
-                    activeTab === 'profile' && styles.tabLabelActive,
-                  ]}
-                >
-                  Account
-                </Text>
-              </TouchableOpacity>
+              <AnimatedTabItem
+                active={activeTab === 'profile'}
+                label="Account"
+                activeIcon="person"
+                inactiveIcon="person-outline"
+                onPress={() => selectTab('profile')}
+              />
             </View>
           </View>
         )}
@@ -198,7 +258,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.obsidian,
+    paddingHorizontal: 24,
+  },
+  bootSpinner: {
+    marginTop: 22,
   },
   safeArea: {
     flex: 1,
@@ -216,13 +280,29 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
-    paddingVertical: 8,
+    paddingBottom: 6,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  tabIndicator: {
+    width: 28,
+    height: 3,
+    borderBottomLeftRadius: 3,
+    borderBottomRightRadius: 3,
+    backgroundColor: 'transparent',
+    marginBottom: 5,
+  },
+  tabIndicatorActive: {
+    backgroundColor: COLORS.primary,
+  },
+  tabInner: {
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 2,
+    paddingBottom: 2,
   },
   tabLabel: {
     fontSize: 11,

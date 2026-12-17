@@ -1,8 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Animated,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
   StyleSheet,
   Text,
   TextInput,
@@ -28,7 +30,33 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
   const scaleAnims = useRef([1, 2, 3, 4, 5].map(() => new Animated.Value(1))).current;
+  const backdropOpacity = useRef(new Animated.Value(0)).current;
+  const cardScale = useRef(new Animated.Value(0.92)).current;
+
+  useEffect(() => {
+    if (booking) {
+      setRating(5);
+      setComment('');
+      setError('');
+      backdropOpacity.setValue(0);
+      cardScale.setValue(0.92);
+      Animated.parallel([
+        Animated.timing(backdropOpacity, {
+          toValue: 1,
+          duration: 180,
+          useNativeDriver: true,
+        }),
+        Animated.spring(cardScale, {
+          toValue: 1,
+          useNativeDriver: true,
+          speed: 24,
+          bounciness: 6,
+        }),
+      ]).start();
+    }
+  }, [booking?.id, backdropOpacity, cardScale]);
 
   if (!booking) return null;
 
@@ -79,83 +107,91 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
   }
 
   return (
-    <Modal visible={Boolean(booking)} animationType="fade" transparent onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.card}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Rate this service</Text>
-            <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={20} color={COLORS.textSecondary} />
-            </TouchableOpacity>
-          </View>
-          <Text style={styles.serviceName}>{booking.service.name}</Text>
-
-          {error ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorText}>{error}</Text>
+    <Modal visible={Boolean(booking)} animationType="none" transparent onRequestClose={onClose}>
+      <KeyboardAvoidingView
+        style={styles.keyboardRoot}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <Animated.View style={[styles.overlay, { opacity: backdropOpacity }]}>
+          <Animated.View style={[styles.card, { transform: [{ scale: cardScale }] }]}>
+            <View style={styles.header}>
+              <Text style={styles.title}>Rate this service</Text>
+              <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Ionicons name="close" size={20} color={COLORS.textSecondary} />
+              </TouchableOpacity>
             </View>
-          ) : null}
+            <Text style={styles.serviceName}>{booking.service.name}</Text>
 
-          <View style={styles.starsRow}>
-            {[1, 2, 3, 4, 5].map((star) => (
-              <TouchableOpacity
-                key={star}
-                onPress={() => selectStar(star)}
-                style={styles.starBtn}
-              >
-                <Animated.View style={{ transform: [{ scale: scaleAnims[star - 1] }] }}>
-                  <Ionicons
-                    name={star <= rating ? 'star' : 'star-outline'}
-                    size={32}
-                    color={star <= rating ? '#D97706' : '#D4D4D8'}
-                  />
-                </Animated.View>
-              </TouchableOpacity>
-            ))}
-          </View>
+            {error ? (
+              <View style={styles.errorBox}>
+                <Text style={styles.errorText}>{error}</Text>
+              </View>
+            ) : null}
 
-          <View style={styles.tagsRow}>
-            {QUICK_PRAISE.map((tag) => (
-              <TouchableOpacity
-                key={tag}
-                onPress={() => appendTag(tag)}
-                style={styles.tagChip}
-              >
-                <Text style={styles.tagText}>+ {tag}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+            <View style={styles.starsRow}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <TouchableOpacity
+                  key={star}
+                  onPress={() => selectStar(star)}
+                  style={styles.starBtn}
+                >
+                  <Animated.View style={{ transform: [{ scale: scaleAnims[star - 1] }] }}>
+                    <Ionicons
+                      name={star <= rating ? 'star' : 'star-outline'}
+                      size={32}
+                      color={star <= rating ? COLORS.amber : '#CBD5E1'}
+                    />
+                  </Animated.View>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-          <TextInput
-            style={styles.input}
-            value={comment}
-            onChangeText={setComment}
-            multiline
-            placeholder="Share how punctual and thorough the service was..."
-            placeholderTextColor={COLORS.textMuted}
-          />
+            <View style={styles.tagsRow}>
+              {QUICK_PRAISE.map((tag) => (
+                <TouchableOpacity
+                  key={tag}
+                  onPress={() => appendTag(tag)}
+                  style={styles.tagChip}
+                >
+                  <Text style={styles.tagText}>+ {tag}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
 
-          <TouchableOpacity
-            style={[styles.submitBtn, submitting && { opacity: 0.65 }]}
-            onPress={handleSubmit}
-            disabled={submitting}
-          >
-            {submitting ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.submitText}>Submit Review</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      </View>
+            <TextInput
+              style={styles.input}
+              value={comment}
+              onChangeText={setComment}
+              multiline
+              placeholder="Share how punctual and thorough the service was..."
+              placeholderTextColor={COLORS.textMuted}
+            />
+
+            <TouchableOpacity
+              style={[styles.submitBtn, submitting && { opacity: 0.65 }]}
+              onPress={handleSubmit}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.submitText}>Submit Review</Text>
+              )}
+            </TouchableOpacity>
+          </Animated.View>
+        </Animated.View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  keyboardRoot: {
+    flex: 1,
+  },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(20, 20, 22, 0.45)',
+    backgroundColor: 'rgba(15, 23, 42, 0.48)',
     justifyContent: 'center',
     padding: 20,
   },
@@ -163,6 +199,8 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderRadius: 18,
     padding: 20,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   header: {
     flexDirection: 'row',
@@ -211,7 +249,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: COLORS.background,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
@@ -221,7 +259,7 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   input: {
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: COLORS.background,
     borderWidth: 1,
     borderColor: COLORS.border,
     borderRadius: 10,

@@ -20,6 +20,18 @@ export interface ServiceItem {
   basePrice: number;
   durationMinutes: number;
   isActive: boolean;
+  avgRating?: number | null;
+  reviewCount?: number;
+  bookingCount?: number;
+  _count?: { bookings: number };
+}
+
+export interface ServiceReviewItem {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  customer?: { name: string };
 }
 
 export interface ReviewItem {
@@ -45,6 +57,7 @@ export interface BookingItem {
     id: string;
     name: string;
     category: string;
+    description?: string;
     basePrice: number;
     durationMinutes: number;
   };
@@ -60,6 +73,8 @@ export interface BookingItem {
     email: string;
     phone: string | null;
     specialty: string | null;
+    avgRating?: number | null;
+    completedJobs?: number;
   } | null;
   review: ReviewItem | null;
 }

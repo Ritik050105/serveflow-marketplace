@@ -1,30 +1,146 @@
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { API_BASE_URL } from '../lib/api';
-import type { User } from '../lib/types';
+import { apiFetch, API_BASE_URL } from '../lib/api';
+import type { BookingItem, User } from '../lib/types';
+import { MobileBrandLogo } from '../components/BrandLogo';
+import { SkeletonBox } from '../components/SkeletonBox';
 import { StatusPill } from '../components/StatusPill';
 import { COLORS } from '../theme/tokens';
 
+interface RoleStats {
+  primaryLabel: string;
+  primaryValue: string;
+  secondaryLabel: string;
+  secondaryValue: string;
+  tertiaryLabel: string;
+  tertiaryValue: string;
+}
+
+const CUSTOMER_TIPS = [
+  'Book at least one slot ahead for faster same-day pro matching.',
+  'Pending requests can be cancelled anytime before a pro accepts.',
+  'Leave a review after completion to help neighbors choose trusted pros.',
+];
+
+const PROVIDER_TIPS = [
+  'Watch for "Overlaps your schedule" badges before accepting requests.',
+  'Tap Start Service on arrival and Mark Completed once work wraps up.',
+  'High customer ratings improve trust and repeat bookings.',
+];
+
 export function ProfileScreen({
   user,
+  token,
   onLogout,
 }: {
   user: User;
+  token: string;
   onLogout: () => void;
 }) {
+  const [stats, setStats] = useState<RoleStats | null>(null);
+  const [loadingStats, setLoadingStats] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadStats = useCallback(
+    async (isRefresh = false) => {
+      if (isRefresh) setRefreshing(true);
+      else setLoadingStats(true);
+
+      try {
+        if (user.role === 'CUSTOMER') {
+          const res = await apiFetch<{ bookings: BookingItem[] }>('/bookings/my', { token });
+          const all = res.bookings ?? [];
+          const completed = all.filter((b) => b.status === 'COMPLETED');
+          const active = all.filter((b) =>
+            ['PENDING', 'ACCEPTED', 'IN_PROGRESS'].includes(b.status),
+          );
+          setStats({
+            primaryLabel: 'Total Bookings',
+            primaryValue: String(all.length),
+            secondaryLabel: 'Completed',
+            secondaryValue: String(completed.length),
+            tertiaryLabel: 'Active',
+            tertiaryValue: String(active.length),
+          });
+        } else {
+          const res = await apiFetch<{
+            incoming: BookingItem[];
+            assigned: BookingItem[];
+          }>('/bookings/my', { token });
+          const assigned = res.assigned ?? [];
+          const completed = assigned.filter((b) => b.status === 'COMPLETED');
+          const ratings = completed
+            .map((b) => b.review?.rating)
+            .filter((r): r is number => typeof r === 'number');
+          const avg =
+            ratings.length > 0
+              ? `${(ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1)} ★`
+              : '—';
+          const active = assigned.filter((b) =>
+            ['ACCEPTED', 'IN_PROGRESS'].includes(b.status),
+          );
+          setStats({
+            primaryLabel: 'Completed Jobs',
+            primaryValue: String(completed.length),
+            secondaryLabel: 'Avg Rating',
+            secondaryValue: avg,
+            tertiaryLabel: 'Scheduled',
+            tertiaryValue: String(active.length),
+          });
+        }
+      } catch {
+        setStats(null);
+      } finally {
+        setLoadingStats(false);
+        setRefreshing(false);
+      }
+    },
+    [user.role, token],
+  );
+
+  useEffect(() => {
+    loadStats();
+  }, [loadStats]);
+
   const initials = user.name
     .split(' ')
     .map((p) => p[0])
+    .filter(Boolean)
     .join('')
     .slice(0, 2)
     .toUpperCase();
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.pageTitle}>Account</Text>
+  const tips = user.role === 'CUSTOMER' ? CUSTOMER_TIPS : PROVIDER_TIPS;
 
-      <View style={styles.card}>
+  return (
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.scrollContent}
+      showsVerticalScrollIndicator={false}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => loadStats(true)}
+          tintColor={COLORS.obsidian}
+        />
+      }
+    >
+      <View style={styles.topRow}>
+        <Text style={styles.pageTitle}>Account</Text>
+        <MobileBrandLogo compact hideWordmark />
+      </View>
+
+      {/* Top accent hero card */}
+      <View style={styles.heroCard}>
+        <View style={styles.heroGlow} />
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{initials}</Text>
         </View>
@@ -45,6 +161,40 @@ export function ProfileScreen({
         ) : null}
       </View>
 
+      {/* Role-specific stats summary */}
+      <View style={styles.statsCard}>
+        <Text style={styles.sectionHeading}>
+          {user.role === 'CUSTOMER' ? 'Booking Summary' : 'Performance Summary'}
+        </Text>
+        {loadingStats ? (
+          <View style={styles.statsSkeletonRow}>
+            <SkeletonBox width="30%" height={48} borderRadius={10} />
+            <SkeletonBox width="30%" height={48} borderRadius={10} />
+            <SkeletonBox width="30%" height={48} borderRadius={10} />
+          </View>
+        ) : stats ? (
+          <View style={styles.statsRow}>
+            <View style={styles.statBox}>
+              <Text style={styles.statValue}>{stats.primaryValue}</Text>
+              <Text style={styles.statLabel}>{stats.primaryLabel}</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statBox}>
+              <Text style={styles.statValue}>{stats.secondaryValue}</Text>
+              <Text style={styles.statLabel}>{stats.secondaryLabel}</Text>
+            </View>
+            <View style={styles.statDivider} />
+            <View style={styles.statBox}>
+              <Text style={styles.statValue}>{stats.tertiaryValue}</Text>
+              <Text style={styles.statLabel}>{stats.tertiaryLabel}</Text>
+            </View>
+          </View>
+        ) : (
+          <Text style={styles.statsFallback}>Pull down to refresh your latest stats.</Text>
+        )}
+      </View>
+
+      {/* Profile info card */}
       <View style={styles.infoCard}>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>Phone</Text>
@@ -52,18 +202,36 @@ export function ProfileScreen({
         </View>
         <View style={styles.divider} />
         <View style={styles.infoRow}>
-          <Text style={styles.infoLabel}>Server</Text>
-          <Text style={styles.infoValue} numberOfLines={1}>
-            {API_BASE_URL}
+          <Text style={styles.infoLabel}>Account Role</Text>
+          <Text style={styles.infoValue}>
+            {user.role === 'CUSTOMER' ? 'Homeowner / Customer' : 'Verified Field Pro'}
           </Text>
         </View>
+      </View>
+
+      {/* Helpful quick tips */}
+      <View style={styles.tipsCard}>
+        <View style={styles.tipsHeader}>
+          <Ionicons name="sparkles-outline" size={15} color={COLORS.primary} />
+          <Text style={styles.tipsTitle}>Quick Tips</Text>
+        </View>
+        {tips.map((tip, idx) => (
+          <View key={idx} style={styles.tipRow}>
+            <View style={styles.tipDot} />
+            <Text style={styles.tipText}>{tip}</Text>
+          </View>
+        ))}
       </View>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
         <Ionicons name="log-out-outline" size={17} color={COLORS.dangerText} />
         <Text style={styles.logoutText}>Sign out</Text>
       </TouchableOpacity>
-    </View>
+
+      <Text style={styles.serverCaption} numberOfLines={1}>
+        Connected to {API_BASE_URL}
+      </Text>
+    </ScrollView>
   );
 }
 
@@ -71,55 +239,75 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  scrollContent: {
     padding: 18,
+    paddingBottom: 32,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 14,
   },
   pageTitle: {
     fontSize: 21,
     fontWeight: '700',
     color: COLORS.textPrimary,
-    marginBottom: 14,
+    letterSpacing: -0.3,
   },
-  card: {
-    backgroundColor: COLORS.surface,
-    borderRadius: 16,
+  heroCard: {
+    backgroundColor: COLORS.obsidian,
+    borderRadius: 18,
     padding: 22,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    overflow: 'hidden',
+  },
+  heroGlow: {
+    position: 'absolute',
+    top: -36,
+    right: -28,
+    width: 140,
+    height: 140,
+    borderRadius: 999,
+    backgroundColor: 'rgba(13, 148, 136, 0.24)',
   },
   avatar: {
     width: 60,
     height: 60,
     borderRadius: 999,
-    backgroundColor: COLORS.primarySoft,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    backgroundColor: 'rgba(45, 212, 191, 0.16)',
+    borderWidth: 1.5,
+    borderColor: COLORS.primaryBright,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   avatarText: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: COLORS.primaryBright,
   },
   name: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: '#FFFFFF',
   },
   email: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: '#CBD5E1',
     marginTop: 2,
   },
   badges: {
     flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
     gap: 8,
     marginTop: 12,
   },
   rolePill: {
-    backgroundColor: '#F4F4F5',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -127,12 +315,58 @@ const styles = StyleSheet.create({
   roleText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textPrimary,
+    color: '#F8FAFC',
   },
   specialty: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: '#94A3B8',
     marginTop: 10,
+  },
+  statsCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 16,
+    padding: 15,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  sectionHeading: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+    marginBottom: 12,
+  },
+  statsSkeletonRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  statsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  statBox: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  statLabel: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 2,
+    textAlign: 'center',
+  },
+  statDivider: {
+    width: 1,
+    height: 30,
+    backgroundColor: COLORS.border,
+  },
+  statsFallback: {
+    fontSize: 12,
+    color: COLORS.textMuted,
   },
   infoCard: {
     backgroundColor: COLORS.surface,
@@ -151,7 +385,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#F1EFEA',
+    backgroundColor: '#F1F5F9',
   },
   infoLabel: {
     fontSize: 13,
@@ -163,6 +397,44 @@ const styles = StyleSheet.create({
     color: COLORS.textPrimary,
     flex: 1,
     textAlign: 'right',
+  },
+  tipsCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 14,
+    padding: 15,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    gap: 8,
+  },
+  tipsHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  tipsTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  tipRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
+  tipDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: COLORS.primary,
+    marginTop: 6,
+  },
+  tipText: {
+    flex: 1,
+    fontSize: 12,
+    color: COLORS.textSecondary,
+    lineHeight: 17,
   },
   logoutBtn: {
     marginTop: 16,
@@ -180,5 +452,11 @@ const styles = StyleSheet.create({
     color: COLORS.dangerText,
     fontSize: 14,
     fontWeight: '600',
+  },
+  serverCaption: {
+    marginTop: 16,
+    fontSize: 11,
+    color: COLORS.textMuted,
+    textAlign: 'center',
   },
 });
