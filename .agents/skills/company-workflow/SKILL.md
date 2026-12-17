@@ -1,15 +1,12 @@
 ---
 name: company-workflow
 description: >-
-  Workspace workflow defining the Color Theory Committee (Advisor, Picker, Reviewer, Finalizer) and Company Delivery Hierarchy (Junior UI Stylist, Specialist Engineers, Fullstack Advisor, QA Analyst, Product CEO, Customer Advocate) for ServeFlow.
+  Workspace workflow defining the full company hierarchy (Research, Color Committee, Design Studio, Engineering Org, QA/Security/PM, CEO, and Customer Advocate) for ServeFlow.
 ---
 
 # ServeFlow Company-Style Multi-Agent Pipeline
 
-1. **Research Samples**: Run `browser` / web research on real-world on-demand home service marketplaces for palette and dynamic CTA samples.
-2. **Color Consensus**: Run `color-theory-advisor`, `color-picker`, `color-reviewer`, and `color-finalizer` in discussion via `send_message` to lock the final HEX palette.
-3. **Implementation**: Assign disjoint scopes to `backend-engineer`, `web-frontend-engineer`, `mobile-engineer`, and `junior-ui-stylist`.
-4. **Escalating Review**:
-   - `fullstack-advisor` + `qa-analyst` inspect and align via `send_message`.
-   - `product-ceo` reviews strategic alignment & completeness.
-   - `customer-advocate` validates real user journeys across every login (`CUSTOMER`, `PROVIDER`, `ADMIN`, logged-out).
+1. **Research**: `browser` (real-world samples) + `ux-researcher` (missing pages, role journeys, friction audit).
+2. **Color Consensus**: `color-theory-advisor` → `color-picker` → `color-reviewer` → `color-finalizer` via `send_message` to lock `PALETTE_SPEC`.
+3. **Design & Build**: `ui-ux-director` + `vp-engineering` direct `junior-ui-stylist`, `backend-engineer`, `web-frontend-engineer`, `mobile-engineer`, and `image-generator`.
+4. **Governance & Sign-Off**: `fullstack-advisor` + `qa-analyst` + `security-reviewer` + `product-manager` → `product-ceo` → `customer-advocate`.
