@@ -7,7 +7,10 @@ import {
   ArrowUpRight,
   CalendarClock,
   DollarSign,
+  Layers,
+  Plus,
   RefreshCw,
+  Star,
   UserCheck,
   Users,
 } from 'lucide-react';
@@ -60,19 +63,33 @@ export default function AdminOverviewPage() {
     loadDashboard();
   }, []);
 
+  const maxCategoryBookings = Math.max(
+    1,
+    ...(metrics?.categoryStats?.map((c) => c.bookings) ?? [1]),
+  );
+
   return (
     <AdminShell
       title="Overview"
-      subtitle="Real-time marketplace volume, provider capacity, and fulfillment pipeline"
+      subtitle="Marketplace demand, provider capacity, and live fulfillment metrics"
       actions={
-        <button
-          onClick={loadDashboard}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-stone-50 disabled:opacity-60"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
+        <>
+          <Link
+            href="/services?new=1"
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New Service
+          </Link>
+          <button
+            onClick={loadDashboard}
+            disabled={loading}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-stone-50 disabled:opacity-60"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </>
       }
     >
       {error && (
@@ -83,19 +100,29 @@ export default function AdminOverviewPage() {
       )}
 
       {loading && !metrics ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl border border-stone-200 bg-white" />
-          ))}
+        <div className="space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="skeleton-shimmer h-28 rounded-xl border border-stone-200" />
+            ))}
+          </div>
+          <div className="grid gap-5 lg:grid-cols-3">
+            <div className="skeleton-shimmer h-64 rounded-xl border border-stone-200 lg:col-span-2" />
+            <div className="skeleton-shimmer h-64 rounded-xl border border-stone-200" />
+          </div>
         </div>
       ) : metrics ? (
         <div className="space-y-6">
-          {/* KPI strip */}
+          {/* KPI Cards */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-xl border border-stone-200 bg-white p-5">
+            <Link
+              href="/customers"
+              style={{ animationDelay: '0ms' }}
+              className="animate-fade-up group rounded-xl border border-stone-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-xs"
+            >
               <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                 <span>Registered Users</span>
-                <Users className="h-4 w-4 text-zinc-400" />
+                <Users className="h-4 w-4 text-zinc-400 transition group-hover:text-zinc-700" />
               </div>
               <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {metrics.totalUsers}
@@ -103,9 +130,13 @@ export default function AdminOverviewPage() {
               <p className="mt-1 text-xs text-zinc-500">
                 {metrics.totalCustomers} customers · {metrics.totalProviders} providers
               </p>
-            </div>
+            </Link>
 
-            <div className="rounded-xl border border-stone-200 bg-white p-5">
+            <Link
+              href="/providers"
+              style={{ animationDelay: '50ms' }}
+              className="animate-fade-up group rounded-xl border border-stone-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-xs"
+            >
               <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                 <span>Verified Providers</span>
                 <UserCheck className="h-4 w-4 text-teal-600" />
@@ -116,12 +147,16 @@ export default function AdminOverviewPage() {
               <p className="mt-1 text-xs text-zinc-500">
                 {metrics.pendingProviders} awaiting review · {metrics.suspendedProviders} suspended
               </p>
-            </div>
+            </Link>
 
-            <div className="rounded-xl border border-stone-200 bg-white p-5">
+            <Link
+              href="/bookings"
+              style={{ animationDelay: '100ms' }}
+              className="animate-fade-up group rounded-xl border border-stone-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-xs"
+            >
               <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                 <span>Total Bookings</span>
-                <CalendarClock className="h-4 w-4 text-zinc-400" />
+                <CalendarClock className="h-4 w-4 text-zinc-400 transition group-hover:text-zinc-700" />
               </div>
               <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 {metrics.totalBookings}
@@ -129,9 +164,12 @@ export default function AdminOverviewPage() {
               <p className="mt-1 text-xs text-zinc-500">
                 {metrics.activeServices} of {metrics.totalServices} services active
               </p>
-            </div>
+            </Link>
 
-            <div className="rounded-xl border border-stone-200 bg-white p-5">
+            <div
+              style={{ animationDelay: '150ms' }}
+              className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5"
+            >
               <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
                 <span>Completed Volume</span>
                 <DollarSign className="h-4 w-4 text-emerald-600" />
@@ -145,13 +183,13 @@ export default function AdminOverviewPage() {
             </div>
           </div>
 
-          {/* Pipeline & Operations */}
+          {/* Pipeline & Operations Queue */}
           <div className="grid gap-5 lg:grid-cols-3">
-            <div className="rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2">
+            <div className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2">
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-semibold text-zinc-900">Booking Pipeline</h2>
-                  <p className="text-xs text-zinc-500">Distribution across lifecycle stages</p>
+                  <p className="text-xs text-zinc-500">Live breakdown across fulfillment stages</p>
                 </div>
                 <Link
                   href="/bookings"
@@ -161,7 +199,6 @@ export default function AdminOverviewPage() {
                 </Link>
               </div>
 
-              {/* Segmented proportional bar */}
               {metrics.totalBookings > 0 && (
                 <div className="mb-5 flex h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
                   {STATUS_META.map(({ key, color }) => {
@@ -171,7 +208,7 @@ export default function AdminOverviewPage() {
                     return (
                       <div
                         key={key}
-                        className={`${color} h-full transition-all`}
+                        className={`${color} h-full transition-all duration-500`}
                         style={{ width: `${pct}%` }}
                       />
                     );
@@ -183,9 +220,10 @@ export default function AdminOverviewPage() {
                 {STATUS_META.map(({ key, label, color }) => {
                   const count = metrics.bookingsByStatus[key] ?? 0;
                   return (
-                    <div
+                    <Link
                       key={key}
-                      className="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3"
+                      href={`/bookings?status=${key}`}
+                      className="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3 transition hover:border-stone-300 hover:bg-stone-50"
                     >
                       <div className="flex items-center gap-1.5 text-xs text-zinc-500">
                         <span className={`h-2 w-2 rounded-full ${color}`} />
@@ -194,61 +232,135 @@ export default function AdminOverviewPage() {
                       <p className="mt-1.5 text-lg font-semibold text-zinc-900 tabular-nums">
                         {count}
                       </p>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
+
+              {/* Category Demand */}
+              {metrics.categoryStats && metrics.categoryStats.length > 0 && (
+                <div className="mt-6 border-t border-stone-100 pt-5">
+                  <div className="mb-3 flex items-center justify-between">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                      Demand by Category
+                    </h3>
+                    <Link
+                      href="/services"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900"
+                    >
+                      <Layers className="h-3 w-3" /> Manage catalog
+                    </Link>
+                  </div>
+                  <div className="space-y-2.5">
+                    {metrics.categoryStats.map((cat) => {
+                      const widthPct = Math.max(8, Math.round((cat.bookings / maxCategoryBookings) * 100));
+                      return (
+                        <div key={cat.category} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-zinc-800">{cat.category}</span>
+                            <span className="text-zinc-500 tabular-nums">
+                              {cat.bookings} bookings · ${cat.revenue.toFixed(0)} completed
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+                            <div
+                              className="h-full rounded-full bg-teal-600 transition-all duration-500"
+                              style={{ width: `${widthPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div className="rounded-xl border border-stone-200 bg-white p-5">
-              <h2 className="text-sm font-semibold text-zinc-900">Action Required</h2>
-              <p className="text-xs text-zinc-500">Items awaiting operator review</p>
+            <div className="space-y-5">
+              {/* Operations Queue */}
+              <div className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5">
+                <h2 className="text-sm font-semibold text-zinc-900">Action Required</h2>
+                <p className="text-xs text-zinc-500">Items awaiting operator review</p>
 
-              <div className="mt-4 divide-y divide-stone-100">
-                <Link
-                  href="/providers"
-                  className="flex items-center justify-between py-3 transition hover:bg-stone-50/60"
-                >
-                  <div>
-                    <p className="text-xs font-semibold text-zinc-900">Provider applications</p>
-                    <p className="text-[11px] text-zinc-500">Verify credentials & activate</p>
-                  </div>
-                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200/80 tabular-nums">
-                    {metrics.pendingProviders}
-                  </span>
-                </Link>
+                <div className="mt-3 divide-y divide-stone-100">
+                  <Link
+                    href="/providers"
+                    className="flex items-center justify-between py-3 transition hover:bg-stone-50/70"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-zinc-900">Provider applications</p>
+                      <p className="text-[11px] text-zinc-500">Verify & activate accounts</p>
+                    </div>
+                    <span className="rounded-md border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 tabular-nums">
+                      {metrics.pendingProviders}
+                    </span>
+                  </Link>
 
-                <Link
-                  href="/bookings"
-                  className="flex items-center justify-between py-3 transition hover:bg-stone-50/60"
-                >
-                  <div>
-                    <p className="text-xs font-semibold text-zinc-900">Unassigned requests</p>
-                    <p className="text-[11px] text-zinc-500">Pending provider acceptance</p>
-                  </div>
-                  <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold text-zinc-800 border border-stone-200 tabular-nums">
-                    {metrics.bookingsByStatus.PENDING}
-                  </span>
-                </Link>
+                  <Link
+                    href="/bookings"
+                    className="flex items-center justify-between py-3 transition hover:bg-stone-50/70"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-zinc-900">Unassigned requests</p>
+                      <p className="text-[11px] text-zinc-500">Pending pro dispatch</p>
+                    </div>
+                    <span className="rounded-md border border-stone-200 bg-stone-100 px-2 py-0.5 text-xs font-semibold text-zinc-800 tabular-nums">
+                      {metrics.bookingsByStatus.PENDING}
+                    </span>
+                  </Link>
 
-                <Link
-                  href="/services"
-                  className="flex items-center justify-between py-3 transition hover:bg-stone-50/60"
-                >
-                  <div>
-                    <p className="text-xs font-semibold text-zinc-900">Published services</p>
-                    <p className="text-[11px] text-zinc-500">Manage catalog & pricing</p>
+                  <Link
+                    href="/services"
+                    className="flex items-center justify-between py-3 transition hover:bg-stone-50/70"
+                  >
+                    <div>
+                      <p className="text-xs font-semibold text-zinc-900">Published services</p>
+                      <p className="text-[11px] text-zinc-500">Pricing & availability</p>
+                    </div>
+                    <span className="rounded-md border border-teal-200/80 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 tabular-nums">
+                      {metrics.activeServices}
+                    </span>
+                  </Link>
+                </div>
+              </div>
+
+              {/* Recent Reviews */}
+              <div className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5">
+                <h2 className="text-sm font-semibold text-zinc-900">Recent Reviews</h2>
+                <p className="text-xs text-zinc-500">Post-completion customer ratings</p>
+                {!metrics.recentReviews || metrics.recentReviews.length === 0 ? (
+                  <p className="mt-4 text-xs text-zinc-400">No reviews submitted yet.</p>
+                ) : (
+                  <div className="mt-3 space-y-3">
+                    {metrics.recentReviews.map((rev) => (
+                      <div
+                        key={rev.id}
+                        className="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-semibold text-zinc-900">
+                            {rev.customer.name}
+                          </span>
+                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 tabular-nums">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                            {rev.rating}/5
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-zinc-600 line-clamp-2">"{rev.comment}"</p>
+                        <p className="mt-1.5 text-[11px] text-zinc-400">
+                          {rev.booking.service.name}
+                          {rev.booking.provider ? ` · Pro: ${rev.booking.provider.name}` : ''}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                  <span className="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 border border-teal-200/80 tabular-nums">
-                    {metrics.activeServices}
-                  </span>
-                </Link>
+                )}
               </div>
             </div>
           </div>
 
           {/* Recent Bookings Table */}
-          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+          <div className="animate-fade-up overflow-hidden rounded-xl border border-stone-200 bg-white">
             <div className="flex items-center justify-between border-b border-stone-200 px-5 py-3.5">
               <h2 className="text-sm font-semibold text-zinc-900">Recent Activity</h2>
               <Link
@@ -274,7 +386,7 @@ export default function AdminOverviewPage() {
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {recentBookings.map((b) => (
-                      <tr key={b.id} className="hover:bg-stone-50/70">
+                      <tr key={b.id} className="transition-colors hover:bg-stone-50/70">
                         <td className="px-5 py-3">
                           <p className="font-medium text-zinc-900">{b.service.name}</p>
                           <p className="text-[11px] text-zinc-500">{b.service.category}</p>

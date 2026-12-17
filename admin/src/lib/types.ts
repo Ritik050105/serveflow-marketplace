@@ -37,6 +37,18 @@ export interface ProviderSummary {
   avgRating: number | null;
 }
 
+export interface CustomerSummary {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  createdAt: string;
+  totalBookings: number;
+  completedBookings: number;
+  totalSpent: number;
+  lastBookedDate: string | null;
+}
+
 export interface BookingItem {
   id: string;
   customerId: string;
@@ -55,6 +67,24 @@ export interface BookingItem {
   review: { id: string; rating: number; comment: string; createdAt: string } | null;
 }
 
+export interface CategoryStat {
+  category: string;
+  bookings: number;
+  revenue: number;
+}
+
+export interface RecentReviewItem {
+  id: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  customer: { name: string };
+  booking: {
+    service: { name: string; category: string };
+    provider: { name: string } | null;
+  };
+}
+
 export interface AdminMetrics {
   totalUsers: number;
   totalCustomers: number;
@@ -67,4 +97,6 @@ export interface AdminMetrics {
   totalBookings: number;
   bookingsByStatus: Record<BookingStatus, number>;
   completedRevenue: number;
+  categoryStats?: CategoryStat[];
+  recentReviews?: RecentReviewItem[];
 }
