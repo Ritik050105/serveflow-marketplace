@@ -21,7 +21,7 @@ import type { BookingItem, BookingStatus } from '../lib/types';
 import { SkeletonBox } from '../components/SkeletonBox';
 import { StatusPill } from '../components/StatusPill';
 import { ReviewModal } from '../components/ReviewModal';
-import { COLORS, formatDuration } from '../theme/tokens';
+import { formatDuration, PALETTE_SPEC } from '../theme/tokens';
 
 const LIFECYCLE_STEPS: Array<{ key: BookingStatus; label: string }> = [
   { key: 'PENDING', label: 'Requested' },
@@ -59,7 +59,7 @@ function LifecycleTimeline({ status }: { status: BookingStatus }) {
             <Text
               style={[
                 styles.timelineLabel,
-                reached && { color: COLORS.textPrimary, fontWeight: '600' },
+                reached && { color: PALETTE_SPEC.text.primary, fontWeight: '600' },
               ]}
             >
               {step.label}
@@ -188,17 +188,17 @@ export function CustomerBookingsScreen({
         <Text style={styles.subtitle}>Track service progress, manage requests, and rate pros</Text>
 
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={16} color={COLORS.textMuted} />
+          <Ionicons name="search-outline" size={16} color={PALETTE_SPEC.text.muted} />
           <TextInput
             style={styles.searchInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search service, address, or pro..."
-            placeholderTextColor={COLORS.textMuted}
+            placeholderTextColor={PALETTE_SPEC.text.muted}
           />
           {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={16} color={COLORS.textMuted} />
+            <TouchableOpacity activeOpacity={0.78} onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={16} color={PALETTE_SPEC.text.muted} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -216,6 +216,7 @@ export function CustomerBookingsScreen({
           ] as const).map((tab) => (
             <TouchableOpacity
               key={tab.key}
+              activeOpacity={0.78}
               onPress={() => setFilter(tab.key)}
               style={[styles.tab, filter === tab.key && styles.tabActive]}
             >
@@ -235,6 +236,7 @@ export function CustomerBookingsScreen({
           ] as const).map((opt) => (
             <TouchableOpacity
               key={opt.key}
+              activeOpacity={0.78}
               onPress={() => setSortBy(opt.key)}
               style={[styles.sortPill, sortBy === opt.key && styles.sortPillActive]}
             >
@@ -249,7 +251,7 @@ export function CustomerBookingsScreen({
       {error ? (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={() => loadBookings()}>
+          <TouchableOpacity activeOpacity={0.78} onPress={() => loadBookings()}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -277,12 +279,12 @@ export function CustomerBookingsScreen({
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadBookings(true)}
-              tintColor={COLORS.obsidian}
+              tintColor={PALETTE_SPEC.trust.primary}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="calendar-outline" size={36} color={COLORS.textMuted} />
+              <Ionicons name="calendar-outline" size={36} color={PALETTE_SPEC.text.muted} />
               <Text style={styles.emptyTitle}>
                 {searchQuery || filter !== 'ALL' ? 'No matching bookings' : 'No bookings yet'}
               </Text>
@@ -300,7 +302,7 @@ export function CustomerBookingsScreen({
 
             return (
               <TouchableOpacity
-                activeOpacity={0.93}
+                activeOpacity={0.9}
                 onPress={() => setDetailBooking(item)}
                 style={styles.card}
               >
@@ -317,13 +319,13 @@ export function CustomerBookingsScreen({
 
                 <View style={styles.detailBox}>
                   <View style={styles.metaRow}>
-                    <Ionicons name="time-outline" size={14} color={COLORS.textSecondary} />
+                    <Ionicons name="time-outline" size={14} color={PALETTE_SPEC.text.secondary} />
                     <Text style={styles.metaText}>
                       {item.scheduledDate} · {formatSlotLabel(item.timeSlot)}
                     </Text>
                   </View>
                   <View style={styles.metaRow}>
-                    <Ionicons name="location-outline" size={14} color={COLORS.textSecondary} />
+                    <Ionicons name="location-outline" size={14} color={PALETTE_SPEC.text.secondary} />
                     <Text style={styles.metaText} numberOfLines={1}>
                       {item.address}
                     </Text>
@@ -331,8 +333,13 @@ export function CustomerBookingsScreen({
                   {item.provider && (
                     <View style={styles.providerMetaWrap}>
                       <View style={styles.metaRow}>
-                        <Ionicons name="person-outline" size={14} color={COLORS.primary} />
-                        <Text style={[styles.metaText, { color: COLORS.primary, fontWeight: '600' }]}>
+                        <Ionicons name="person-outline" size={14} color={PALETTE_SPEC.trust.primary} />
+                        <Text
+                          style={[
+                            styles.metaText,
+                            { color: PALETTE_SPEC.trust.primary, fontWeight: '600' },
+                          ]}
+                        >
                           Pro: {item.provider.name}
                           {item.provider.specialty ? ` · ${item.provider.specialty}` : ''}
                           {item.provider.avgRating != null
@@ -342,10 +349,11 @@ export function CustomerBookingsScreen({
                       </View>
                       {showPhone ? (
                         <TouchableOpacity
+                          activeOpacity={0.78}
                           style={styles.phoneChip}
                           onPress={() => callPhone(item.provider!.phone!)}
                         >
-                          <Ionicons name="call-outline" size={12} color={COLORS.primary} />
+                          <Ionicons name="call-outline" size={12} color={PALETTE_SPEC.trust.primary} />
                           <Text style={styles.phoneChipText}>{item.provider.phone}</Text>
                         </TouchableOpacity>
                       ) : null}
@@ -358,7 +366,7 @@ export function CustomerBookingsScreen({
                 {item.review ? (
                   <View style={styles.reviewBox}>
                     <View style={styles.reviewHeader}>
-                      <Ionicons name="star" size={14} color={COLORS.amber} />
+                      <Ionicons name="star" size={14} color={PALETTE_SPEC.star} />
                       <Text style={styles.reviewRating}>{item.review.rating}/5 Rated</Text>
                     </View>
                     <Text style={styles.reviewComment} numberOfLines={2}>
@@ -369,12 +377,13 @@ export function CustomerBookingsScreen({
 
                 {item.status === 'PENDING' && (
                   <TouchableOpacity
+                    activeOpacity={0.78}
                     style={styles.cancelBtn}
                     onPress={() => confirmCancel(item)}
                     disabled={busyId === item.id}
                   >
                     {busyId === item.id ? (
-                      <ActivityIndicator size="small" color={COLORS.dangerText} />
+                      <ActivityIndicator size="small" color={PALETTE_SPEC.danger.text} />
                     ) : (
                       <Text style={styles.cancelText}>Cancel Request</Text>
                     )}
@@ -383,10 +392,11 @@ export function CustomerBookingsScreen({
 
                 {item.status === 'COMPLETED' && !item.review && (
                   <TouchableOpacity
+                    activeOpacity={0.78}
                     style={styles.reviewBtn}
                     onPress={() => setReviewBooking(item)}
                   >
-                    <Ionicons name="star-outline" size={15} color="#FFFFFF" />
+                    <Ionicons name="star-outline" size={15} color={PALETTE_SPEC.cta.text} />
                     <Text style={styles.reviewBtnText}>Rate & Review</Text>
                   </TouchableOpacity>
                 )}
@@ -414,10 +424,11 @@ export function CustomerBookingsScreen({
                   <Text style={styles.modalTitle}>{detailBooking.service.name}</Text>
                 </View>
                 <TouchableOpacity
+                  activeOpacity={0.78}
                   onPress={() => setDetailBooking(null)}
                   style={styles.modalCloseBtn}
                 >
-                  <Ionicons name="close" size={20} color={COLORS.textSecondary} />
+                  <Ionicons name="close" size={20} color={PALETTE_SPEC.text.secondary} />
                 </TouchableOpacity>
               </View>
 
@@ -466,10 +477,11 @@ export function CustomerBookingsScreen({
                     (detailBooking.status === 'ACCEPTED' ||
                       detailBooking.status === 'IN_PROGRESS') ? (
                       <TouchableOpacity
+                        activeOpacity={0.78}
                         style={[styles.phoneChip, { marginTop: 8 }]}
                         onPress={() => callPhone(detailBooking.provider!.phone!)}
                       >
-                        <Ionicons name="call-outline" size={13} color={COLORS.primary} />
+                        <Ionicons name="call-outline" size={13} color={PALETTE_SPEC.trust.primary} />
                         <Text style={styles.phoneChipText}>
                           Call {detailBooking.provider.phone}
                         </Text>
@@ -488,7 +500,7 @@ export function CustomerBookingsScreen({
                 {detailBooking.review ? (
                   <View style={[styles.reviewBox, { marginTop: 4 }]}>
                     <View style={styles.reviewHeader}>
-                      <Ionicons name="star" size={14} color={COLORS.amber} />
+                      <Ionicons name="star" size={14} color={PALETTE_SPEC.star} />
                       <Text style={styles.reviewRating}>
                         Your Rating: {detailBooking.review.rating}/5
                       </Text>
@@ -500,6 +512,7 @@ export function CustomerBookingsScreen({
 
               {detailBooking.status === 'PENDING' && (
                 <TouchableOpacity
+                  activeOpacity={0.78}
                   style={styles.cancelBtn}
                   onPress={() => confirmCancel(detailBooking)}
                   disabled={busyId === detailBooking.id}
@@ -510,6 +523,7 @@ export function CustomerBookingsScreen({
 
               {detailBooking.status === 'COMPLETED' && !detailBooking.review && (
                 <TouchableOpacity
+                  activeOpacity={0.78}
                   style={styles.reviewBtn}
                   onPress={() => {
                     const target = detailBooking;
@@ -517,7 +531,7 @@ export function CustomerBookingsScreen({
                     setReviewBooking(target);
                   }}
                 >
-                  <Ionicons name="star-outline" size={15} color="#FFFFFF" />
+                  <Ionicons name="star-outline" size={15} color={PALETTE_SPEC.cta.text} />
                   <Text style={styles.reviewBtnText}>Rate & Review</Text>
                 </TouchableOpacity>
               )}
@@ -543,33 +557,33 @@ export function CustomerBookingsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   header: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: PALETTE_SPEC.border.subtle,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 2,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 11,
     paddingHorizontal: 11,
     paddingVertical: 8,
@@ -579,7 +593,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     paddingVertical: 0,
   },
   tabs: {
@@ -593,20 +607,20 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.surface,
   },
   tabActive: {
-    backgroundColor: COLORS.obsidian,
-    borderColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.trust.primary,
+    borderColor: PALETTE_SPEC.trust.primary,
   },
   tabText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   tabTextActive: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.text.inversePrimary,
   },
   sortRow: {
     flexDirection: 'row',
@@ -617,43 +631,46 @@ const styles = StyleSheet.create({
   sortLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   sortPill: {
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   sortPillActive: {
-    backgroundColor: COLORS.primarySoft,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    backgroundColor: PALETTE_SPEC.trust.tint,
+    borderColor: PALETTE_SPEC.trust.border,
   },
   sortPillText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   sortPillTextActive: {
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   errorBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.danger.border,
     margin: 16,
     padding: 12,
     borderRadius: 10,
   },
   errorText: {
     flex: 1,
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontSize: 12,
   },
   retryText: {
-    color: COLORS.obsidian,
+    color: PALETTE_SPEC.trust.primary,
     fontWeight: '700',
     fontSize: 12,
     marginLeft: 12,
@@ -663,11 +680,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   skeletonCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
     gap: 10,
   },
   skeletonRow: {
@@ -681,11 +698,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   card: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -697,20 +714,20 @@ const styles = StyleSheet.create({
   serviceName: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   category: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 2,
   },
   detailBox: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderRadius: 10,
     padding: 10,
     gap: 5,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   metaRow: {
     flexDirection: 'row',
@@ -719,7 +736,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     flex: 1,
   },
   providerMetaWrap: {
@@ -730,9 +747,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 5,
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: PALETTE_SPEC.trust.tint,
     borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    borderColor: PALETTE_SPEC.trust.border,
     borderRadius: 8,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -740,7 +757,7 @@ const styles = StyleSheet.create({
   phoneChipText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   timeline: {
     flexDirection: 'row',
@@ -761,35 +778,37 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   nodeActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: PALETTE_SPEC.trust.primary,
   },
   nodeIdle: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: PALETTE_SPEC.border.subtle,
   },
   nodeInner: {
     width: 5,
     height: 5,
     borderRadius: 999,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PALETTE_SPEC.bg.surface,
   },
   connector: {
     flex: 1,
     height: 2,
   },
   connectorActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: PALETTE_SPEC.trust.primary,
   },
   connectorIdle: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: PALETTE_SPEC.border.subtle,
   },
   timelineLabel: {
     fontSize: 10,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
     marginTop: 5,
   },
   reviewBox: {
     marginTop: 12,
-    backgroundColor: COLORS.warningBg,
+    backgroundColor: PALETTE_SPEC.status.PENDING.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.status.PENDING.border,
     borderRadius: 10,
     padding: 10,
   },
@@ -801,26 +820,26 @@ const styles = StyleSheet.create({
   reviewRating: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#92400E',
+    color: PALETTE_SPEC.status.PENDING.text,
   },
   reviewComment: {
     fontSize: 12,
-    color: '#78350F',
+    color: PALETTE_SPEC.text.primary,
     marginTop: 3,
   },
   cancelBtn: {
     marginTop: 14,
     borderWidth: 1,
-    borderColor: '#FECDD3',
-    backgroundColor: COLORS.dangerBg,
+    borderColor: PALETTE_SPEC.danger.border,
+    backgroundColor: PALETTE_SPEC.danger.bg,
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
   },
   cancelText: {
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   reviewBtn: {
     marginTop: 14,
@@ -828,14 +847,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     borderRadius: 10,
     paddingVertical: 11,
   },
   reviewBtnText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   emptyBox: {
     alignItems: 'center',
@@ -845,22 +864,22 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     marginTop: 10,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     textAlign: 'center',
     marginTop: 4,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.48)',
+    backgroundColor: 'rgba(18, 55, 82, 0.48)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -872,7 +891,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 999,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: PALETTE_SPEC.border.subtle,
     alignSelf: 'center',
     marginBottom: 14,
   },
@@ -885,18 +904,18 @@ const styles = StyleSheet.create({
   modalCategory: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.text.link,
     marginBottom: 2,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   modalCloseBtn: {
     padding: 6,
     borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
   },
   modalStatusRow: {
     flexDirection: 'row',
@@ -907,32 +926,32 @@ const styles = StyleSheet.create({
   modalPrice: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   modalSection: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderRadius: 12,
     padding: 12,
     marginBottom: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   modalSectionLabel: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
     textTransform: 'uppercase',
     marginBottom: 4,
   },
   modalSectionValue: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     lineHeight: 18,
   },
   modalSectionSub: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 3,
   },
 });

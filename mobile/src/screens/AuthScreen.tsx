@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError, saveSession } from '../lib/api';
 import type { User } from '../lib/types';
 import { MobileBrandLogo } from '../components/BrandLogo';
-import { COLORS } from '../theme/tokens';
+import { PALETTE_SPEC } from '../theme/tokens';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -120,10 +120,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       style={styles.root}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {/* Subtle ambient geometric shapes */}
+      {/* Subtle Warm Hearth & Maritime Trust ambient shapes */}
       <View pointerEvents="none" style={styles.ambientLayer}>
-        <View style={styles.shapeTealOrb} />
-        <View style={styles.shapeAmberArc} />
+        <View style={styles.shapeCopperOrb} />
+        <View style={styles.shapeNavyArc} />
         <View style={styles.shapeNavyDiamond} />
       </View>
 
@@ -143,6 +143,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
         <View style={styles.card}>
           <View style={styles.modeTabs}>
             <TouchableOpacity
+              activeOpacity={0.78}
               style={[styles.modeTab, mode === 'login' && styles.modeTabActive]}
               onPress={() => switchMode('login')}
             >
@@ -151,6 +152,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
+              activeOpacity={0.78}
               style={[styles.modeTab, mode === 'register' && styles.modeTabActive]}
               onPress={() => switchMode('register')}
             >
@@ -162,7 +164,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
           {error ? (
             <View style={styles.errorBanner}>
-              <Ionicons name="alert-circle" size={16} color={COLORS.dangerText} />
+              <Ionicons name="alert-circle" size={16} color={PALETTE_SPEC.danger.text} />
               <Text style={styles.errorText}>{error}</Text>
             </View>
           ) : null}
@@ -171,27 +173,35 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             <>
               <Text style={styles.label}>Account type</Text>
               <View style={styles.roleRow}>
-                {(['CUSTOMER', 'PROVIDER'] as const).map((r) => (
-                  <TouchableOpacity
-                    key={r}
-                    style={[styles.roleChip, role === r && styles.roleChipActive]}
-                    onPress={() => switchRole(r)}
-                  >
-                    <Ionicons
-                      name={r === 'CUSTOMER' ? 'person-outline' : 'briefcase-outline'}
-                      size={15}
-                      color={role === r ? COLORS.obsidian : COLORS.textSecondary}
-                    />
-                    <Text style={[styles.roleChipText, role === r && styles.roleChipTextActive]}>
-                      {r === 'CUSTOMER' ? 'Customer' : 'Service Pro'}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                {(['CUSTOMER', 'PROVIDER'] as const).map((r) => {
+                  const selected = role === r;
+                  return (
+                    <TouchableOpacity
+                      key={r}
+                      activeOpacity={0.78}
+                      style={[styles.roleChip, selected && styles.roleChipActive]}
+                      onPress={() => switchRole(r)}
+                    >
+                      <Ionicons
+                        name={r === 'CUSTOMER' ? 'person-outline' : 'briefcase-outline'}
+                        size={15}
+                        color={selected ? PALETTE_SPEC.trust.primary : PALETTE_SPEC.text.secondary}
+                      />
+                      <Text style={[styles.roleChipText, selected && styles.roleChipTextActive]}>
+                        {r === 'CUSTOMER' ? 'Customer' : 'Service Pro'}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
 
               {role === 'PROVIDER' && (
                 <View style={styles.noticeBanner}>
-                  <Ionicons name="shield-checkmark-outline" size={16} color={COLORS.amber} />
+                  <Ionicons
+                    name="shield-checkmark-outline"
+                    size={16}
+                    color={PALETTE_SPEC.status.PENDING.text}
+                  />
                   <Text style={styles.noticeText}>
                     New provider accounts require Admin approval before accepting jobs.
                   </Text>
@@ -204,7 +214,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 value={name}
                 onChangeText={setName}
                 placeholder="Aarav Sharma"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={PALETTE_SPEC.text.muted}
               />
             </>
           )}
@@ -218,7 +228,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
             autoCorrect={false}
             keyboardType="email-address"
             placeholder="you@example.com"
-            placeholderTextColor={COLORS.textMuted}
+            placeholderTextColor={PALETTE_SPEC.text.muted}
           />
 
           <Text style={styles.label}>Password</Text>
@@ -230,9 +240,10 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               secureTextEntry={!showPassword}
               autoCapitalize="none"
               placeholder="Minimum 6 characters"
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={PALETTE_SPEC.text.muted}
             />
             <TouchableOpacity
+              activeOpacity={0.78}
               onPress={() => setShowPassword((prev) => !prev)}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               style={styles.eyeBtn}
@@ -240,7 +251,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
               <Ionicons
                 name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                 size={19}
-                color={COLORS.textSecondary}
+                color={PALETTE_SPEC.text.secondary}
               />
             </TouchableOpacity>
           </View>
@@ -254,7 +265,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                 onChangeText={setPhone}
                 keyboardType="phone-pad"
                 placeholder="+1-555-0199"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={PALETTE_SPEC.text.muted}
               />
               {role === 'PROVIDER' && (
                 <>
@@ -264,7 +275,7 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
                     value={specialty}
                     onChangeText={setSpecialty}
                     placeholder="e.g., Plumbing & AC Repair"
-                    placeholderTextColor={COLORS.textMuted}
+                    placeholderTextColor={PALETTE_SPEC.text.muted}
                   />
                 </>
               )}
@@ -272,12 +283,13 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
           )}
 
           <TouchableOpacity
+            activeOpacity={0.78}
             style={[styles.submitBtn, loading && styles.submitBtnDisabled]}
             onPress={handleSubmit}
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={PALETTE_SPEC.cta.disabledText} />
             ) : (
               <Text style={styles.submitText}>
                 {mode === 'login' ? 'Continue' : 'Create account'}
@@ -288,11 +300,11 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 
         <View style={styles.demoFooter}>
           <Text style={styles.demoHint}>Quick demo fill:</Text>
-          <TouchableOpacity onPress={() => fillDemo('CUSTOMER')}>
+          <TouchableOpacity activeOpacity={0.78} onPress={() => fillDemo('CUSTOMER')}>
             <Text style={styles.demoLink}>Customer</Text>
           </TouchableOpacity>
           <Text style={styles.demoDot}>·</Text>
-          <TouchableOpacity onPress={() => fillDemo('PROVIDER')}>
+          <TouchableOpacity activeOpacity={0.78} onPress={() => fillDemo('PROVIDER')}>
             <Text style={styles.demoLink}>Provider</Text>
           </TouchableOpacity>
         </View>
@@ -304,29 +316,29 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   ambientLayer: {
     ...StyleSheet.absoluteFillObject,
     overflow: 'hidden',
   },
-  shapeTealOrb: {
+  shapeCopperOrb: {
     position: 'absolute',
     top: -72,
     right: -48,
     width: 220,
     height: 220,
     borderRadius: 999,
-    backgroundColor: 'rgba(13, 148, 136, 0.08)',
+    backgroundColor: 'rgba(194, 72, 27, 0.08)',
   },
-  shapeAmberArc: {
+  shapeNavyArc: {
     position: 'absolute',
     top: 36,
     left: -56,
     width: 150,
     height: 150,
     borderRadius: 999,
-    backgroundColor: 'rgba(217, 119, 6, 0.07)',
+    backgroundColor: 'rgba(18, 55, 82, 0.07)',
   },
   shapeNavyDiamond: {
     position: 'absolute',
@@ -336,7 +348,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: 'rgba(15, 23, 42, 0.08)',
+    borderColor: 'rgba(18, 55, 82, 0.12)',
     transform: [{ rotate: '24deg' }],
   },
   scrollContent: {
@@ -349,20 +361,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   card: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 20,
     padding: 18,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    shadowColor: COLORS.obsidian,
+    borderColor: PALETTE_SPEC.border.subtle,
+    shadowColor: PALETTE_SPEC.trust.primary,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.05,
+    shadowOpacity: 0.06,
     shadowRadius: 16,
     elevation: 2,
   },
   modeTabs: {
     flexDirection: 'row',
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
     borderRadius: 11,
     padding: 3,
     marginBottom: 14,
@@ -374,23 +386,26 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   modeTabActive: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   modeTabText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   modeTabTextActive: {
-    color: COLORS.obsidian,
+    color: PALETTE_SPEC.trust.primary,
+    fontWeight: '700',
   },
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.danger.border,
     padding: 11,
     borderRadius: 10,
     marginBottom: 10,
@@ -398,16 +413,16 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12,
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontWeight: '500',
   },
   noticeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.warningBg,
+    backgroundColor: PALETTE_SPEC.status.PENDING.bg,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: PALETTE_SPEC.status.PENDING.border,
     padding: 10,
     borderRadius: 10,
     marginTop: 10,
@@ -415,33 +430,33 @@ const styles = StyleSheet.create({
   noticeText: {
     flex: 1,
     fontSize: 12,
-    color: COLORS.warningText,
+    color: PALETTE_SPEC.status.PENDING.text,
     fontWeight: '500',
     lineHeight: 16,
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginBottom: 6,
     marginTop: 10,
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 10,
     paddingHorizontal: 13,
     paddingVertical: 11,
     fontSize: 14,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   passwordWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 10,
   },
   passwordInput: {
@@ -449,7 +464,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 11,
     fontSize: 14,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   eyeBtn: {
     paddingHorizontal: 12,
@@ -467,36 +482,39 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingVertical: 10,
     borderRadius: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderWidth: 1.5,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   roleChipActive: {
-    borderColor: COLORS.obsidian,
-    backgroundColor: COLORS.surface,
+    borderColor: PALETTE_SPEC.trust.primary,
+    backgroundColor: PALETTE_SPEC.trust.tint,
   },
   roleChipText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   roleChipTextActive: {
-    color: COLORS.obsidian,
+    color: PALETTE_SPEC.trust.primary,
+    fontWeight: '700',
   },
   submitBtn: {
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     borderRadius: 11,
     paddingVertical: 13,
     alignItems: 'center',
     marginTop: 18,
   },
   submitBtnDisabled: {
-    opacity: 0.65,
+    backgroundColor: PALETTE_SPEC.cta.disabledBg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.cta.disabledBorder,
   },
   submitText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   demoFooter: {
     flexDirection: 'row',
@@ -507,15 +525,15 @@ const styles = StyleSheet.create({
   },
   demoHint: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   demoLink: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.text.link,
   },
   demoDot: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
 });

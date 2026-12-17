@@ -18,7 +18,7 @@ import { formatSlotLabel, slotsOverlap } from '../lib/slots';
 import type { BookingItem, ProviderStatus, User } from '../lib/types';
 import { SkeletonBox } from '../components/SkeletonBox';
 import { StatusPill } from '../components/StatusPill';
-import { COLORS, formatDuration } from '../theme/tokens';
+import { formatDuration, PALETTE_SPEC } from '../theme/tokens';
 
 type ScheduleFilter = 'ALL' | 'ACTIVE' | 'COMPLETED';
 type JobSort = 'soonest' | 'payout';
@@ -169,7 +169,11 @@ export function ProviderJobsScreen({
           <Ionicons
             name={providerStatus === 'PENDING' ? 'hourglass-outline' : 'ban-outline'}
             size={36}
-            color={providerStatus === 'PENDING' ? COLORS.warningText : COLORS.dangerText}
+            color={
+              providerStatus === 'PENDING'
+                ? PALETTE_SPEC.status.PENDING.text
+                : PALETTE_SPEC.danger.text
+            }
           />
           <Text style={styles.blockedTitle}>
             {providerStatus === 'PENDING'
@@ -181,7 +185,11 @@ export function ProviderJobsScreen({
               ? 'An operations admin must verify your profile before you can accept customer requests.'
               : 'Your provider access is currently paused. Contact operations for assistance.'}
           </Text>
-          <TouchableOpacity style={styles.refreshBtn} onPress={() => loadJobs()}>
+          <TouchableOpacity
+            activeOpacity={0.78}
+            style={styles.refreshBtn}
+            onPress={() => loadJobs()}
+          >
             <Text style={styles.refreshBtnText}>Refresh status</Text>
           </TouchableOpacity>
         </View>
@@ -194,13 +202,22 @@ export function ProviderJobsScreen({
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Pro Dispatch</Text>
-        <Text style={styles.subtitle}>Accept open requests and update active job stages</Text>
+      {/* Deep Harbor Navy Workbench Summary Header */}
+      <View style={styles.workbenchHeader}>
+        <View style={styles.workbenchTitleRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.title}>Pro Dispatch</Text>
+            <Text style={styles.subtitle}>Accept open requests and update active job stages</Text>
+          </View>
+          <View style={styles.verifiedBadge}>
+            <Ionicons name="shield-checkmark" size={12} color={PALETTE_SPEC.trust.primary} />
+            <Text style={styles.verifiedBadgeText}>Active Pro</Text>
+          </View>
+        </View>
 
         <View style={styles.statsStrip}>
           <View style={styles.statCell}>
-            <Text style={styles.statValue}>{incoming.length}</Text>
+            <Text style={styles.statValueHighlight}>{incoming.length}</Text>
             <Text style={styles.statLabel}>Open</Text>
           </View>
           <View style={styles.statDivider} />
@@ -217,6 +234,7 @@ export function ProviderJobsScreen({
 
         <View style={styles.segmented}>
           <TouchableOpacity
+            activeOpacity={0.78}
             style={[styles.segBtn, tab === 'incoming' && styles.segBtnActive]}
             onPress={() => setTab('incoming')}
           >
@@ -225,6 +243,7 @@ export function ProviderJobsScreen({
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
+            activeOpacity={0.78}
             style={[styles.segBtn, tab === 'assigned' && styles.segBtnActive]}
             onPress={() => setTab('assigned')}
           >
@@ -233,19 +252,22 @@ export function ProviderJobsScreen({
             </Text>
           </TouchableOpacity>
         </View>
+      </View>
 
+      {/* Search, trade filters & sort controls */}
+      <View style={styles.filterToolbar}>
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={16} color={COLORS.textMuted} />
+          <Ionicons name="search-outline" size={16} color={PALETTE_SPEC.text.muted} />
           <TextInput
             style={styles.searchInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search service, customer, or address..."
-            placeholderTextColor={COLORS.textMuted}
+            placeholderTextColor={PALETTE_SPEC.text.muted}
           />
           {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={16} color={COLORS.textMuted} />
+            <TouchableOpacity activeOpacity={0.78} onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={16} color={PALETTE_SPEC.text.muted} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -261,6 +283,7 @@ export function ProviderJobsScreen({
               return (
                 <TouchableOpacity
                   key={cat}
+                  activeOpacity={0.78}
                   onPress={() => setSelectedCategory(cat)}
                   style={[styles.filterChip, active && styles.filterChipActive]}
                 >
@@ -283,6 +306,7 @@ export function ProviderJobsScreen({
               ] as const).map((st) => (
                 <TouchableOpacity
                   key={st.key}
+                  activeOpacity={0.78}
                   onPress={() => setScheduleFilter(st.key)}
                   style={[styles.miniPill, scheduleFilter === st.key && styles.miniPillActive]}
                 >
@@ -302,10 +326,11 @@ export function ProviderJobsScreen({
           )}
 
           <TouchableOpacity
+            activeOpacity={0.78}
             style={styles.sortToggle}
             onPress={() => setSortBy((prev) => (prev === 'soonest' ? 'payout' : 'soonest'))}
           >
-            <Ionicons name="swap-vertical" size={13} color={COLORS.primary} />
+            <Ionicons name="swap-vertical" size={13} color={PALETTE_SPEC.trust.primary} />
             <Text style={styles.sortToggleText}>
               {sortBy === 'soonest' ? 'Soonest' : 'Highest Payout'}
             </Text>
@@ -316,7 +341,7 @@ export function ProviderJobsScreen({
       {error ? (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={() => loadJobs()}>
+          <TouchableOpacity activeOpacity={0.78} onPress={() => loadJobs()}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -344,12 +369,12 @@ export function ProviderJobsScreen({
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadJobs(true)}
-              tintColor={COLORS.obsidian}
+              tintColor={PALETTE_SPEC.trust.primary}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="briefcase-outline" size={36} color={COLORS.textMuted} />
+              <Ionicons name="briefcase-outline" size={36} color={PALETTE_SPEC.text.muted} />
               <Text style={styles.emptyTitle}>
                 {tab === 'incoming' ? 'No open requests matching filters' : 'No matching jobs'}
               </Text>
@@ -362,6 +387,8 @@ export function ProviderJobsScreen({
           }
           renderItem={({ item }) => {
             const overlaps = tab === 'incoming' && hasOverlapWithSchedule(item);
+            const acceptDisabled = busyId === item.id || overlaps;
+
             return (
               <View style={styles.card}>
                 <View style={styles.cardTop}>
@@ -377,33 +404,40 @@ export function ProviderJobsScreen({
 
                 {overlaps && (
                   <View style={styles.overlapBadge}>
-                    <Ionicons name="warning-outline" size={13} color={COLORS.warningText} />
-                    <Text style={styles.overlapBadgeText}>Overlaps your schedule</Text>
+                    <Ionicons
+                      name="warning"
+                      size={13}
+                      color={PALETTE_SPEC.danger.text}
+                    />
+                    <Text style={styles.overlapBadgeText}>
+                      Schedule conflict — overlaps an active job
+                    </Text>
                   </View>
                 )}
 
                 <View style={styles.detailBox}>
                   <View style={styles.metaRow}>
-                    <Ionicons name="time-outline" size={14} color={COLORS.textSecondary} />
+                    <Ionicons name="time-outline" size={14} color={PALETTE_SPEC.text.secondary} />
                     <Text style={styles.metaText}>
                       {item.scheduledDate} · {formatSlotLabel(item.timeSlot)}
                     </Text>
                   </View>
                   <View style={styles.metaRow}>
-                    <Ionicons name="person-outline" size={14} color={COLORS.textSecondary} />
+                    <Ionicons name="person-outline" size={14} color={PALETTE_SPEC.text.secondary} />
                     <Text style={styles.metaText}>{item.customer.name}</Text>
                   </View>
                   {tab === 'assigned' && item.customer.phone ? (
                     <TouchableOpacity
+                      activeOpacity={0.78}
                       style={styles.phoneRow}
                       onPress={() => callCustomer(item.customer.phone!)}
                     >
-                      <Ionicons name="call-outline" size={13} color={COLORS.primary} />
+                      <Ionicons name="call-outline" size={13} color={PALETTE_SPEC.trust.primary} />
                       <Text style={styles.phoneText}>{item.customer.phone}</Text>
                     </TouchableOpacity>
                   ) : null}
                   <View style={styles.metaRow}>
-                    <Ionicons name="location-outline" size={14} color={COLORS.textSecondary} />
+                    <Ionicons name="location-outline" size={14} color={PALETTE_SPEC.text.secondary} />
                     <Text style={styles.metaText}>{item.address}</Text>
                   </View>
                 </View>
@@ -414,7 +448,7 @@ export function ProviderJobsScreen({
 
                 {item.review ? (
                   <View style={styles.reviewBox}>
-                    <Ionicons name="star" size={13} color={COLORS.amber} />
+                    <Ionicons name="star" size={13} color={PALETTE_SPEC.star} />
                     <Text style={styles.reviewText}>
                       {item.review.rating}/5 — "{item.review.comment}"
                     </Text>
@@ -423,26 +457,41 @@ export function ProviderJobsScreen({
 
                 {item.status === 'PENDING' && (
                   <TouchableOpacity
-                    style={[styles.primaryAction, overlaps && styles.primaryActionMuted]}
-                    disabled={busyId === item.id}
+                    activeOpacity={0.78}
+                    style={[
+                      styles.acceptBtn,
+                      acceptDisabled && styles.disabledActionBtn,
+                    ]}
+                    disabled={acceptDisabled}
                     onPress={() => runAction(item.id, 'accept')}
                   >
                     {busyId === item.id ? (
-                      <ActivityIndicator color="#FFFFFF" />
+                      <ActivityIndicator color={PALETTE_SPEC.cta.disabledText} />
                     ) : (
-                      <Text style={styles.actionText}>Accept Request</Text>
+                      <Text
+                        style={[
+                          styles.actionText,
+                          acceptDisabled && styles.disabledActionText,
+                        ]}
+                      >
+                        {overlaps ? 'Schedule Conflict' : 'Accept Job'}
+                      </Text>
                     )}
                   </TouchableOpacity>
                 )}
 
                 {item.status === 'ACCEPTED' && (
                   <TouchableOpacity
-                    style={[styles.primaryAction, { backgroundColor: COLORS.primary }]}
+                    activeOpacity={0.78}
+                    style={[
+                      styles.startBtn,
+                      busyId === item.id && styles.disabledActionBtn,
+                    ]}
                     disabled={busyId === item.id}
                     onPress={() => runAction(item.id, 'start')}
                   >
                     {busyId === item.id ? (
-                      <ActivityIndicator color="#FFFFFF" />
+                      <ActivityIndicator color={PALETTE_SPEC.cta.disabledText} />
                     ) : (
                       <Text style={styles.actionText}>Start Service</Text>
                     )}
@@ -451,12 +500,16 @@ export function ProviderJobsScreen({
 
                 {item.status === 'IN_PROGRESS' && (
                   <TouchableOpacity
-                    style={[styles.primaryAction, { backgroundColor: '#059669' }]}
+                    activeOpacity={0.78}
+                    style={[
+                      styles.completeBtn,
+                      busyId === item.id && styles.disabledActionBtn,
+                    ]}
                     disabled={busyId === item.id}
                     onPress={() => runAction(item.id, 'complete')}
                   >
                     {busyId === item.id ? (
-                      <ActivityIndicator color="#FFFFFF" />
+                      <ActivityIndicator color={PALETTE_SPEC.cta.disabledText} />
                     ) : (
                       <Text style={styles.actionText}>Mark Completed</Text>
                     )}
@@ -474,58 +527,85 @@ export function ProviderJobsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
-  header: {
-    backgroundColor: COLORS.surface,
+  workbenchHeader: {
+    backgroundColor: PALETTE_SPEC.trust.primary,
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    paddingTop: 14,
+    paddingBottom: 12,
+  },
+  workbenchTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.inversePrimary,
     letterSpacing: -0.3,
   },
   subtitle: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.inverseSecondary,
     marginTop: 2,
+  },
+  verifiedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: PALETTE_SPEC.trust.tint,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.trust.border,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+  verifiedBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: PALETTE_SPEC.trust.primary,
   },
   statsStrip: {
     flexDirection: 'row',
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.trust.hover,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.inverse,
     paddingVertical: 9,
-    marginTop: 10,
+    marginTop: 12,
   },
   statCell: {
     flex: 1,
     alignItems: 'center',
   },
+  statValueHighlight: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: PALETTE_SPEC.trust.tint,
+  },
   statValue: {
     fontSize: 16,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.inversePrimary,
   },
   statLabel: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.inverseSecondary,
     marginTop: 1,
   },
   statDivider: {
     width: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: PALETTE_SPEC.border.inverse,
   },
   segmented: {
     flexDirection: 'row',
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.trust.active,
     borderRadius: 10,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.border.inverse,
     padding: 3,
     marginTop: 10,
   },
@@ -536,34 +616,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   segBtnActive: {
-    backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    backgroundColor: PALETTE_SPEC.trust.tint,
   },
   segText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.inverseSecondary,
   },
   segTextActive: {
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.trust.primary,
+    fontWeight: '700',
+  },
+  filterToolbar: {
+    backgroundColor: PALETTE_SPEC.bg.surface,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: PALETTE_SPEC.border.subtle,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 10,
     paddingHorizontal: 10,
     paddingVertical: 7,
     gap: 7,
-    marginTop: 10,
   },
   searchInput: {
     flex: 1,
     fontSize: 13,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     paddingVertical: 0,
   },
   filterRow: {
@@ -575,20 +661,20 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.surface,
   },
   filterChipActive: {
-    backgroundColor: COLORS.obsidian,
-    borderColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.trust.primary,
+    borderColor: PALETTE_SPEC.trust.primary,
   },
   filterChipText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   filterChipTextActive: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.text.inversePrimary,
   },
   controlsRow: {
     flexDirection: 'row',
@@ -606,20 +692,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
+    borderWidth: 1,
+    borderColor: 'transparent',
   },
   miniPillActive: {
-    backgroundColor: COLORS.primarySoft,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    backgroundColor: PALETTE_SPEC.trust.tint,
+    borderColor: PALETTE_SPEC.trust.border,
   },
   miniPillText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   miniPillTextActive: {
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   sortToggle: {
     flexDirection: 'row',
@@ -628,31 +715,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: PALETTE_SPEC.trust.tint,
     borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    borderColor: PALETTE_SPEC.trust.border,
   },
   sortToggleText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   errorBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.danger.border,
     margin: 16,
     padding: 12,
     borderRadius: 10,
   },
   errorText: {
     flex: 1,
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontSize: 12,
   },
   retryText: {
-    color: COLORS.obsidian,
+    color: PALETTE_SPEC.trust.primary,
     fontWeight: '700',
     fontSize: 12,
     marginLeft: 12,
@@ -662,11 +751,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   skeletonCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
     gap: 10,
   },
   skeletonRow: {
@@ -680,11 +769,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   card: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   cardTop: {
     flexDirection: 'row',
@@ -696,11 +785,11 @@ const styles = StyleSheet.create({
   serviceName: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   category: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 2,
   },
   overlapBadge: {
@@ -708,9 +797,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 5,
-    backgroundColor: COLORS.warningBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: PALETTE_SPEC.danger.border,
     borderRadius: 8,
     paddingHorizontal: 9,
     paddingVertical: 4,
@@ -719,15 +808,15 @@ const styles = StyleSheet.create({
   overlapBadgeText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.warningText,
+    color: PALETTE_SPEC.danger.text,
   },
   detailBox: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderRadius: 10,
     padding: 10,
     gap: 5,
     borderWidth: 1,
-    borderColor: '#F1F5F9',
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   metaRow: {
     flexDirection: 'row',
@@ -736,7 +825,7 @@ const styles = StyleSheet.create({
   },
   metaText: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     flex: 1,
   },
   phoneRow: {
@@ -744,9 +833,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 5,
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: PALETTE_SPEC.trust.tint,
     borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    borderColor: PALETTE_SPEC.trust.border,
     borderRadius: 7,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -755,11 +844,11 @@ const styles = StyleSheet.create({
   phoneText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   notesText: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 8,
     fontStyle: 'italic',
   },
@@ -768,29 +857,50 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.warningBg,
+    backgroundColor: PALETTE_SPEC.status.PENDING.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.status.PENDING.border,
     padding: 9,
     borderRadius: 9,
   },
   reviewText: {
     fontSize: 12,
-    color: '#92400E',
+    color: PALETTE_SPEC.status.PENDING.text,
     flex: 1,
   },
-  primaryAction: {
+  acceptBtn: {
     marginTop: 12,
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
   },
-  primaryActionMuted: {
-    opacity: 0.85,
+  startBtn: {
+    marginTop: 12,
+    backgroundColor: PALETTE_SPEC.trust.primary,
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  completeBtn: {
+    marginTop: 12,
+    backgroundColor: PALETTE_SPEC.status.COMPLETED.text,
+    borderRadius: 10,
+    paddingVertical: 12,
+    alignItems: 'center',
+  },
+  disabledActionBtn: {
+    backgroundColor: PALETTE_SPEC.cta.disabledBg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.cta.disabledBorder,
   },
   actionText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 13,
-    fontWeight: '600',
+    fontWeight: '700',
+  },
+  disabledActionText: {
+    color: PALETTE_SPEC.cta.disabledText,
   },
   emptyBox: {
     alignItems: 'center',
@@ -800,12 +910,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     marginTop: 10,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -813,38 +923,38 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     padding: 20,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   blockedCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 18,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   blockedTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     marginTop: 12,
   },
   blockedDesc: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     textAlign: 'center',
     marginTop: 8,
     lineHeight: 19,
   },
   refreshBtn: {
     marginTop: 18,
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.trust.primary,
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 10,
   },
   refreshBtnText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.text.inversePrimary,
     fontWeight: '600',
     fontSize: 13,
   },

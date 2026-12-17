@@ -22,7 +22,7 @@ import {
   isSlotPastToday,
 } from '../lib/slots';
 import type { BookingItem, ServiceItem } from '../lib/types';
-import { COLORS, formatDuration } from '../theme/tokens';
+import { formatDuration, PALETTE_SPEC } from '../theme/tokens';
 
 const ADDRESS_PRESETS = [
   { label: 'Home', value: '402 Maple Residency, Indiranagar' },
@@ -79,7 +79,6 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
   const backdropOpacity = useRef(new Animated.Value(0)).current;
   const sheetTranslateY = useRef(new Animated.Value(420)).current;
 
-  // Reset form state and trigger smooth separate backdrop + sheet animation when modal opens/changes service
   useEffect(() => {
     if (!service) {
       setSelectedDate(defaultDate);
@@ -113,7 +112,6 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
     ]).start();
   }, [service?.id, defaultDate, backdropOpacity, sheetTranslateY]);
 
-  // Fetch server-configured slots and customer's active bookings for duplicate detection
   useEffect(() => {
     if (!service) return;
     let active = true;
@@ -167,7 +165,6 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
     });
   }, [slots, selectedDate, todayIso, service, activeBookings]);
 
-  // If the currently selected slot becomes disabled (e.g. switching to Today), select first available slot
   useEffect(() => {
     const current = slotStates.find((s) => s.value === selectedSlot);
     if (current && current.disabled) {
@@ -182,6 +179,17 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
 
   const selectedSlotMeta = slotStates.find((s) => s.value === selectedSlot);
   const noOpenSlotsForDay = slotStates.every((s) => s.disabled);
+  const slotUnavailable = noOpenSlotsForDay || Boolean(selectedSlotMeta?.disabled);
+  const isCtaDisabled = submitting || slotUnavailable;
+
+  let ctaLabel = 'Request Booking';
+  if (selectedSlotMeta?.isPast || (noOpenSlotsForDay && selectedDate === todayIso)) {
+    ctaLabel = 'Past slot';
+  } else if (selectedSlotMeta?.isDuplicate) {
+    ctaLabel = 'Slot already booked';
+  } else if (noOpenSlotsForDay) {
+    ctaLabel = 'No open slots';
+  }
 
   async function handleConfirm() {
     setError('');
@@ -245,11 +253,12 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
                 </Text>
               </View>
               <TouchableOpacity
+                activeOpacity={0.78}
                 onPress={onClose}
                 style={styles.closeBtn}
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               >
-                <Ionicons name="close" size={20} color={COLORS.textSecondary} />
+                <Ionicons name="close" size={20} color={PALETTE_SPEC.text.secondary} />
               </TouchableOpacity>
             </View>
 
@@ -259,7 +268,7 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
             >
               {error ? (
                 <View style={styles.errorBox}>
-                  <Ionicons name="alert-circle" size={16} color={COLORS.dangerText} />
+                  <Ionicons name="alert-circle" size={16} color={PALETTE_SPEC.danger.text} />
                   <Text style={styles.errorText}>{error}</Text>
                 </View>
               ) : null}
@@ -271,16 +280,17 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
                   return (
                     <TouchableOpacity
                       key={d.iso}
+                      activeOpacity={0.78}
                       onPress={() => setSelectedDate(d.iso)}
                       style={[styles.dateChip, active && styles.dateChipActive]}
                     >
-                      <Text style={[styles.dateDay, active && styles.dateTextActive]}>
+                      <Text style={[styles.dateDay, active && styles.dateTextSecondaryActive]}>
                         {d.dayLabel}
                       </Text>
                       <Text style={[styles.dateNum, active && styles.dateTextActive]}>
                         {d.numLabel}
                       </Text>
-                      <Text style={[styles.dateMonth, active && styles.dateTextActive]}>
+                      <Text style={[styles.dateMonth, active && styles.dateTextSecondaryActive]}>
                         {d.monthLabel}
                       </Text>
                     </TouchableOpacity>
@@ -295,6 +305,7 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
                   return (
                     <TouchableOpacity
                       key={slot.value}
+                      activeOpacity={0.78}
                       disabled={slot.disabled}
                       onPress={() => setSelectedSlot(slot.value)}
                       style={[
@@ -326,37 +337,33 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
 
               <Text style={styles.label}>Service address</Text>
               <View style={styles.presetRow}>
-                {ADDRESS_PRESETS.map((preset) => (
-                  <TouchableOpacity
-                    key={preset.label}
-                    style={[
-                      styles.presetChip,
-                      address === preset.value && styles.presetChipActive,
-                    ]}
-                    onPress={() => setAddress(preset.value)}
-                  >
-                    <Ionicons
-                      name={preset.label === 'Home' ? 'home-outline' : 'business-outline'}
-                      size={13}
-                      color={address === preset.value ? COLORS.primary : COLORS.textSecondary}
-                    />
-                    <Text
-                      style={[
-                        styles.presetText,
-                        address === preset.value && styles.presetTextActive,
-                      ]}
+                {ADDRESS_PRESETS.map((preset) => {
+                  const isActive = address === preset.value;
+                  return (
+                    <TouchableOpacity
+                      key={preset.label}
+                      activeOpacity={0.78}
+                      style={[styles.presetChip, isActive && styles.presetChipActive]}
+                      onPress={() => setAddress(preset.value)}
                     >
-                      {preset.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                      <Ionicons
+                        name={preset.label === 'Home' ? 'home-outline' : 'business-outline'}
+                        size={13}
+                        color={isActive ? PALETTE_SPEC.trust.primary : PALETTE_SPEC.text.secondary}
+                      />
+                      <Text style={[styles.presetText, isActive && styles.presetTextActive]}>
+                        {preset.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
               <TextInput
                 style={styles.input}
                 value={address}
                 onChangeText={setAddress}
                 placeholder="Flat / House No., Building, Street"
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={PALETTE_SPEC.text.muted}
               />
 
               <Text style={styles.label}>Notes for your pro (optional)</Text>
@@ -366,7 +373,7 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
                 onChangeText={setNotes}
                 multiline
                 placeholder="Gate instructions, issue details..."
-                placeholderTextColor={COLORS.textMuted}
+                placeholderTextColor={PALETTE_SPEC.text.muted}
               />
 
               <View style={styles.summaryRow}>
@@ -375,18 +382,21 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
               </View>
 
               <TouchableOpacity
-                style={[
-                  styles.confirmBtn,
-                  (submitting || noOpenSlotsForDay) && { opacity: 0.6 },
-                ]}
+                activeOpacity={0.78}
+                style={[styles.confirmBtn, isCtaDisabled && styles.confirmBtnDisabled]}
                 onPress={handleConfirm}
-                disabled={submitting || noOpenSlotsForDay}
+                disabled={isCtaDisabled}
               >
                 {submitting ? (
-                  <ActivityIndicator color="#FFFFFF" />
+                  <ActivityIndicator color={PALETTE_SPEC.cta.disabledText} />
                 ) : (
-                  <Text style={styles.confirmText}>
-                    {noOpenSlotsForDay ? 'No open slots today' : 'Request Booking'}
+                  <Text
+                    style={[
+                      styles.confirmText,
+                      isCtaDisabled && styles.confirmTextDisabled,
+                    ]}
+                  >
+                    {ctaLabel}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -408,10 +418,10 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(15, 23, 42, 0.48)',
+    backgroundColor: 'rgba(18, 55, 82, 0.48)',
   },
   sheet: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -423,7 +433,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 999,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: PALETTE_SPEC.border.subtle,
     alignSelf: 'center',
     marginBottom: 14,
   },
@@ -435,29 +445,31 @@ const styles = StyleSheet.create({
   categoryTag: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.text.link,
     marginBottom: 2,
   },
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   subtitle: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 2,
   },
   closeBtn: {
     padding: 6,
     borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
   },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.danger.border,
     padding: 11,
     borderRadius: 10,
     marginBottom: 8,
@@ -465,13 +477,13 @@ const styles = StyleSheet.create({
   errorText: {
     flex: 1,
     fontSize: 12,
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontWeight: '500',
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 14,
     marginBottom: 8,
   },
@@ -480,32 +492,35 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     marginRight: 8,
     alignItems: 'center',
   },
   dateChipActive: {
-    borderColor: COLORS.obsidian,
-    backgroundColor: COLORS.obsidian,
+    borderColor: PALETTE_SPEC.trust.primary,
+    backgroundColor: PALETTE_SPEC.trust.primary,
   },
   dateDay: {
     fontSize: 11,
     fontWeight: '500',
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   dateNum: {
     fontSize: 16,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     marginVertical: 2,
   },
   dateMonth: {
     fontSize: 10,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   dateTextActive: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.text.inversePrimary,
+  },
+  dateTextSecondaryActive: {
+    color: PALETTE_SPEC.text.inverseSecondary,
   },
   slotGrid: {
     flexDirection: 'row',
@@ -519,33 +534,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     alignItems: 'center',
     justifyContent: 'center',
   },
   slotChipActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primarySoft,
+    borderColor: PALETTE_SPEC.trust.primary,
+    backgroundColor: PALETTE_SPEC.trust.tint,
   },
   slotChipDisabled: {
-    opacity: 0.55,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.cta.disabledBg,
+    borderColor: PALETTE_SPEC.cta.disabledBorder,
   },
   slotText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   slotTextActive: {
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
+    fontWeight: '700',
   },
   slotTextDisabled: {
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.cta.disabledText,
   },
   duplicateBadge: {
     marginTop: 4,
-    backgroundColor: COLORS.warningBg,
+    backgroundColor: PALETTE_SPEC.status.PENDING.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.status.PENDING.border,
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -553,13 +571,13 @@ const styles = StyleSheet.create({
   duplicateBadgeText: {
     fontSize: 10,
     fontWeight: '600',
-    color: COLORS.warningText,
+    color: PALETTE_SPEC.status.PENDING.text,
   },
   pastBadgeText: {
     marginTop: 2,
     fontSize: 10,
     fontWeight: '500',
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.cta.disabledText,
   },
   presetRow: {
     flexDirection: 'row',
@@ -574,30 +592,30 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   presetChipActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primarySoft,
+    borderColor: PALETTE_SPEC.trust.primary,
+    backgroundColor: PALETTE_SPEC.trust.tint,
   },
   presetText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   presetTextActive: {
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 10,
     paddingHorizontal: 13,
     paddingVertical: 11,
     fontSize: 14,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   notesInput: {
     minHeight: 64,
@@ -610,28 +628,36 @@ const styles = StyleSheet.create({
     marginTop: 18,
     paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: PALETTE_SPEC.border.subtle,
   },
   summaryLabel: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     fontWeight: '500',
   },
   summaryValue: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   confirmBtn: {
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
     marginTop: 12,
   },
+  confirmBtnDisabled: {
+    backgroundColor: PALETTE_SPEC.cta.disabledBg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.cta.disabledBorder,
+  },
   confirmText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
+  },
+  confirmTextDisabled: {
+    color: PALETTE_SPEC.cta.disabledText,
   },
 });

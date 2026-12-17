@@ -13,7 +13,7 @@ import type { BookingItem, User } from '../lib/types';
 import { MobileBrandLogo } from '../components/BrandLogo';
 import { SkeletonBox } from '../components/SkeletonBox';
 import { StatusPill } from '../components/StatusPill';
-import { COLORS } from '../theme/tokens';
+import { PALETTE_SPEC } from '../theme/tokens';
 
 interface RoleStats {
   primaryLabel: string;
@@ -31,7 +31,7 @@ const CUSTOMER_TIPS = [
 ];
 
 const PROVIDER_TIPS = [
-  'Watch for "Overlaps your schedule" badges before accepting requests.',
+  'Schedule conflicts automatically pause Accept on overlapping slots.',
   'Tap Start Service on arrival and Mark Completed once work wraps up.',
   'High customer ratings improve trust and repeat bookings.',
 ];
@@ -129,7 +129,7 @@ export function ProfileScreen({
         <RefreshControl
           refreshing={refreshing}
           onRefresh={() => loadStats(true)}
-          tintColor={COLORS.obsidian}
+          tintColor={PALETTE_SPEC.trust.primary}
         />
       }
     >
@@ -138,7 +138,7 @@ export function ProfileScreen({
         <MobileBrandLogo compact hideWordmark />
       </View>
 
-      {/* Top accent hero card */}
+      {/* Harbor Navy profile header card */}
       <View style={styles.heroCard}>
         <View style={styles.heroGlow} />
         <View style={styles.avatar}>
@@ -194,7 +194,7 @@ export function ProfileScreen({
         )}
       </View>
 
-      {/* Profile info card */}
+      {/* Role-adapted profile info card */}
       <View style={styles.infoCard}>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>Phone</Text>
@@ -207,13 +207,24 @@ export function ProfileScreen({
             {user.role === 'CUSTOMER' ? 'Homeowner / Customer' : 'Verified Field Pro'}
           </Text>
         </View>
+        {user.role === 'PROVIDER' && user.specialty ? (
+          <>
+            <View style={styles.divider} />
+            <View style={styles.infoRow}>
+              <Text style={styles.infoLabel}>Primary Trade</Text>
+              <Text style={styles.infoValue}>{user.specialty}</Text>
+            </View>
+          </>
+        ) : null}
       </View>
 
       {/* Helpful quick tips */}
       <View style={styles.tipsCard}>
         <View style={styles.tipsHeader}>
-          <Ionicons name="sparkles-outline" size={15} color={COLORS.primary} />
-          <Text style={styles.tipsTitle}>Quick Tips</Text>
+          <Ionicons name="sparkles-outline" size={15} color={PALETTE_SPEC.cta.primary} />
+          <Text style={styles.tipsTitle}>
+            {user.role === 'CUSTOMER' ? 'Booking Tips' : 'Pro Dispatch Tips'}
+          </Text>
         </View>
         {tips.map((tip, idx) => (
           <View key={idx} style={styles.tipRow}>
@@ -223,9 +234,9 @@ export function ProfileScreen({
         ))}
       </View>
 
-      <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
-        <Ionicons name="log-out-outline" size={17} color={COLORS.dangerText} />
-        <Text style={styles.logoutText}>Sign out</Text>
+      <TouchableOpacity activeOpacity={0.78} style={styles.logoutBtn} onPress={onLogout}>
+        <Ionicons name="log-out-outline" size={17} color={PALETTE_SPEC.danger.text} />
+        <Text style={styles.logoutText}>Sign Out</Text>
       </TouchableOpacity>
 
       <Text style={styles.serverCaption} numberOfLines={1}>
@@ -238,7 +249,7 @@ export function ProfileScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   scrollContent: {
     padding: 18,
@@ -253,12 +264,14 @@ const styles = StyleSheet.create({
   pageTitle: {
     fontSize: 21,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     letterSpacing: -0.3,
   },
   heroCard: {
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.trust.primary,
     borderRadius: 18,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.border.inverse,
     padding: 22,
     alignItems: 'center',
     overflow: 'hidden',
@@ -270,15 +283,15 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 999,
-    backgroundColor: 'rgba(13, 148, 136, 0.24)',
+    backgroundColor: 'rgba(224, 109, 75, 0.2)',
   },
   avatar: {
     width: 60,
     height: 60,
     borderRadius: 999,
-    backgroundColor: 'rgba(45, 212, 191, 0.16)',
+    backgroundColor: PALETTE_SPEC.trust.hover,
     borderWidth: 1.5,
-    borderColor: COLORS.primaryBright,
+    borderColor: PALETTE_SPEC.trust.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -286,16 +299,16 @@ const styles = StyleSheet.create({
   avatarText: {
     fontSize: 20,
     fontWeight: '700',
-    color: COLORS.primaryBright,
+    color: PALETTE_SPEC.trust.tint,
   },
   name: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.text.inversePrimary,
   },
   email: {
     fontSize: 13,
-    color: '#CBD5E1',
+    color: PALETTE_SPEC.text.inverseSecondary,
     marginTop: 2,
   },
   badges: {
@@ -307,7 +320,9 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   rolePill: {
-    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    backgroundColor: PALETTE_SPEC.trust.hover,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.border.inverse,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 8,
@@ -315,25 +330,25 @@ const styles = StyleSheet.create({
   roleText: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#F8FAFC',
+    color: PALETTE_SPEC.text.inversePrimary,
   },
   specialty: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: PALETTE_SPEC.text.inverseSecondary,
     marginTop: 10,
   },
   statsCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 15,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   sectionHeading: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginBottom: 12,
   },
   statsSkeletonRow: {
@@ -351,30 +366,30 @@ const styles = StyleSheet.create({
   statValue: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   statLabel: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
     marginTop: 2,
     textAlign: 'center',
   },
   statDivider: {
     width: 1,
     height: 30,
-    backgroundColor: COLORS.border,
+    backgroundColor: PALETTE_SPEC.border.subtle,
   },
   statsFallback: {
     fontSize: 12,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   infoCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 14,
     paddingHorizontal: 16,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   infoRow: {
     flexDirection: 'row',
@@ -385,26 +400,26 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: PALETTE_SPEC.bg.muted,
   },
   infoLabel: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   infoValue: {
     fontSize: 13,
     fontWeight: '500',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     flex: 1,
     textAlign: 'right',
   },
   tipsCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 14,
     padding: 15,
     marginTop: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
     gap: 8,
   },
   tipsHeader: {
@@ -416,7 +431,7 @@ const styles = StyleSheet.create({
   tipsTitle: {
     fontSize: 13,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   tipRow: {
     flexDirection: 'row',
@@ -427,13 +442,13 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 999,
-    backgroundColor: COLORS.primary,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     marginTop: 6,
   },
   tipText: {
     flex: 1,
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     lineHeight: 17,
   },
   logoutBtn: {
@@ -442,21 +457,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.danger.bg,
     borderWidth: 1,
-    borderColor: '#FECDD3',
+    borderColor: PALETTE_SPEC.danger.border,
     borderRadius: 12,
     paddingVertical: 13,
   },
   logoutText: {
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   serverCaption: {
     marginTop: 16,
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
     textAlign: 'center',
   },
 });

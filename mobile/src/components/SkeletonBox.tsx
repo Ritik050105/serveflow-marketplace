@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, DimensionValue, StyleProp, ViewStyle } from 'react-native';
+import { Animated, DimensionValue, StyleProp, View, ViewStyle } from 'react-native';
+import { PALETTE_SPEC } from '../theme/tokens';
 
 interface SkeletonBoxProps {
   width?: DimensionValue;
@@ -9,7 +10,7 @@ interface SkeletonBoxProps {
 }
 
 /**
- * Animated pulsing skeleton placeholder for loading lists and cards.
+ * Animated pulsing warm-stone (#F2EDE4 / #E2DAD0) skeleton placeholder for loading lists and cards.
  */
 export function SkeletonBox({
   width = '100%',
@@ -17,18 +18,18 @@ export function SkeletonBox({
   borderRadius = 12,
   style,
 }: SkeletonBoxProps) {
-  const pulse = useRef(new Animated.Value(0.45)).current;
+  const pulse = useRef(new Animated.Value(0.2)).current;
 
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
-          toValue: 0.95,
+          toValue: 1,
           duration: 750,
           useNativeDriver: true,
         }),
         Animated.timing(pulse, {
-          toValue: 0.45,
+          toValue: 0.2,
           duration: 750,
           useNativeDriver: true,
         }),
@@ -39,17 +40,25 @@ export function SkeletonBox({
   }, [pulse]);
 
   return (
-    <Animated.View
+    <View
       style={[
         {
           width,
           height,
           borderRadius,
-          backgroundColor: '#E2E8F0',
-          opacity: pulse,
+          backgroundColor: PALETTE_SPEC.bg.muted,
+          overflow: 'hidden',
         },
         style,
       ]}
-    />
+    >
+      <Animated.View
+        style={{
+          flex: 1,
+          backgroundColor: PALETTE_SPEC.border.subtle,
+          opacity: pulse,
+        }}
+      />
+    </View>
   );
 }

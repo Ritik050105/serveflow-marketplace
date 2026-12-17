@@ -21,7 +21,7 @@ import { CustomerExploreScreen } from './src/screens/CustomerExploreScreen';
 import { CustomerBookingsScreen } from './src/screens/CustomerBookingsScreen';
 import { ProviderJobsScreen } from './src/screens/ProviderJobsScreen';
 import { ProfileScreen } from './src/screens/ProfileScreen';
-import { COLORS } from './src/theme/tokens';
+import { PALETTE_SPEC } from './src/theme/tokens';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -92,7 +92,7 @@ function AnimatedTabItem({
         <Ionicons
           name={active ? activeIcon : inactiveIcon}
           size={21}
-          color={active ? COLORS.obsidian : COLORS.textMuted}
+          color={active ? PALETTE_SPEC.trust.primary : PALETTE_SPEC.text.muted}
         />
         <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{label}</Text>
       </Animated.View>
@@ -170,7 +170,11 @@ export default function App() {
             showSubtitle
             subtitle="Home services, verified & scheduled"
           />
-          <ActivityIndicator size="small" color={COLORS.primaryBright} style={styles.bootSpinner} />
+          <ActivityIndicator
+            size="small"
+            color={PALETTE_SPEC.brand.darkSpark}
+            style={styles.bootSpinner}
+          />
         </View>
       </SafeAreaProvider>
     );
@@ -258,7 +262,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.trust.primary,
     paddingHorizontal: 24,
   },
   bootSpinner: {
@@ -266,20 +270,20 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
   },
   shell: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   content: {
     flex: 1,
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    borderTopColor: PALETTE_SPEC.border.subtle,
     paddingBottom: 6,
   },
   tabItem: {
@@ -296,7 +300,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   tabIndicatorActive: {
-    backgroundColor: COLORS.primary,
+    backgroundColor: PALETTE_SPEC.cta.primary,
   },
   tabInner: {
     alignItems: 'center',
@@ -307,10 +311,10 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontSize: 11,
     fontWeight: '500',
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   tabLabelActive: {
-    color: COLORS.obsidian,
+    color: PALETTE_SPEC.trust.primary,
     fontWeight: '700',
   },
 });

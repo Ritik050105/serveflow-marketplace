@@ -14,7 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError } from '../lib/api';
 import type { BookingItem } from '../lib/types';
-import { COLORS } from '../theme/tokens';
+import { PALETTE_SPEC } from '../theme/tokens';
 
 const QUICK_PRAISE = ['Punctual', 'Clean work', 'Polite pro', 'Fair price'];
 
@@ -60,6 +60,9 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
 
   if (!booking) return null;
 
+  const isCommentValid = comment.trim().length >= 3;
+  const isDisabled = submitting || !isCommentValid;
+
   function selectStar(star: number) {
     setRating(star);
     Animated.sequence([
@@ -85,7 +88,7 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
 
   async function handleSubmit() {
     setError('');
-    if (comment.trim().length < 3) {
+    if (!isCommentValid) {
       setError('Please write a short review (at least 3 characters).');
       return;
     }
@@ -116,8 +119,12 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
           <Animated.View style={[styles.card, { transform: [{ scale: cardScale }] }]}>
             <View style={styles.header}>
               <Text style={styles.title}>Rate this service</Text>
-              <TouchableOpacity onPress={onClose} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Ionicons name="close" size={20} color={COLORS.textSecondary} />
+              <TouchableOpacity
+                activeOpacity={0.78}
+                onPress={onClose}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={20} color={PALETTE_SPEC.text.secondary} />
               </TouchableOpacity>
             </View>
             <Text style={styles.serviceName}>{booking.service.name}</Text>
@@ -132,6 +139,7 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
               {[1, 2, 3, 4, 5].map((star) => (
                 <TouchableOpacity
                   key={star}
+                  activeOpacity={0.78}
                   onPress={() => selectStar(star)}
                   style={styles.starBtn}
                 >
@@ -139,7 +147,7 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
                     <Ionicons
                       name={star <= rating ? 'star' : 'star-outline'}
                       size={32}
-                      color={star <= rating ? COLORS.amber : '#CBD5E1'}
+                      color={star <= rating ? PALETTE_SPEC.star : PALETTE_SPEC.border.subtle}
                     />
                   </Animated.View>
                 </TouchableOpacity>
@@ -150,6 +158,7 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
               {QUICK_PRAISE.map((tag) => (
                 <TouchableOpacity
                   key={tag}
+                  activeOpacity={0.78}
                   onPress={() => appendTag(tag)}
                   style={styles.tagChip}
                 >
@@ -164,18 +173,25 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
               onChangeText={setComment}
               multiline
               placeholder="Share how punctual and thorough the service was..."
-              placeholderTextColor={COLORS.textMuted}
+              placeholderTextColor={PALETTE_SPEC.text.muted}
             />
 
+            {!isCommentValid && (
+              <Text style={styles.hintText}>Add at least 3 characters or tap a quick tag</Text>
+            )}
+
             <TouchableOpacity
-              style={[styles.submitBtn, submitting && { opacity: 0.65 }]}
+              activeOpacity={0.78}
+              style={[styles.submitBtn, isDisabled && styles.submitBtnDisabled]}
               onPress={handleSubmit}
-              disabled={submitting}
+              disabled={isDisabled}
             >
               {submitting ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={PALETTE_SPEC.cta.disabledText} />
               ) : (
-                <Text style={styles.submitText}>Submit Review</Text>
+                <Text style={[styles.submitText, isDisabled && styles.submitTextDisabled]}>
+                  Submit Review
+                </Text>
               )}
             </TouchableOpacity>
           </Animated.View>
@@ -191,16 +207,16 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.48)',
+    backgroundColor: 'rgba(18, 55, 82, 0.48)',
     justifyContent: 'center',
     padding: 20,
   },
   card: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 18,
     padding: 20,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   header: {
     flexDirection: 'row',
@@ -210,22 +226,24 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   serviceName: {
     fontSize: 12,
-    color: COLORS.primary,
+    color: PALETTE_SPEC.text.link,
     fontWeight: '600',
     marginTop: 3,
   },
   errorBox: {
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.danger.border,
     borderRadius: 10,
     padding: 10,
     marginTop: 12,
   },
   errorText: {
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontSize: 12,
   },
   starsRow: {
@@ -248,37 +266,50 @@ const styles = StyleSheet.create({
   tagChip: {
     borderRadius: 8,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   tagText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 10,
     padding: 12,
     minHeight: 84,
     textAlignVertical: 'top',
     fontSize: 13,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
+  },
+  hintText: {
+    fontSize: 11,
+    color: PALETTE_SPEC.text.muted,
+    marginTop: 6,
   },
   submitBtn: {
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     borderRadius: 11,
     paddingVertical: 13,
     alignItems: 'center',
-    marginTop: 16,
+    marginTop: 14,
+  },
+  submitBtnDisabled: {
+    backgroundColor: PALETTE_SPEC.cta.disabledBg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.cta.disabledBorder,
   },
   submitText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
+  },
+  submitTextDisabled: {
+    color: PALETTE_SPEC.cta.disabledText,
   },
 });

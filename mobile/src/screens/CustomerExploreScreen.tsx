@@ -15,11 +15,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError } from '../lib/api';
-import type { ServiceItem, ServiceReviewItem, User } from '../lib/types';
+import type { BookingItem, ServiceItem, ServiceReviewItem, User } from '../lib/types';
 import { MobileBrandLogo } from '../components/BrandLogo';
 import { SkeletonBox } from '../components/SkeletonBox';
 import { BookingModal } from '../components/BookingModal';
-import { COLORS, formatDuration, getCategoryVisual } from '../theme/tokens';
+import { formatDuration, getCategoryVisual, PALETTE_SPEC } from '../theme/tokens';
 
 type SortKey = 'featured' | 'price_asc' | 'price_desc' | 'rating_desc' | 'duration_asc';
 
@@ -30,6 +30,8 @@ const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
   { key: 'rating_desc', label: 'Top Rated' },
   { key: 'duration_asc', label: 'Quickest' },
 ];
+
+const ACTIVE_BOOKING_STATUSES = new Set(['PENDING', 'ACCEPTED', 'IN_PROGRESS']);
 
 interface AnimatedServiceCardProps {
   index: number;
@@ -74,6 +76,7 @@ interface Props {
 export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) {
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+  const [activeBookingsByService, setActiveBookingsByService] = useState<Record<string, number>>({});
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('featured');
@@ -105,12 +108,24 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
         if (q.trim()) params.set('q', q.trim());
         if (sort !== 'featured') params.set('sort', sort);
 
-        const [svcRes, catRes] = await Promise.all([
+        const [svcRes, catRes, bookingsRes] = await Promise.all([
           apiFetch<{ services: ServiceItem[] }>(`/services?${params.toString()}`),
           apiFetch<{ categories: string[] }>('/services/categories'),
+          apiFetch<{ bookings: BookingItem[] }>('/bookings/my', { token }).catch(() => ({
+            bookings: [] as BookingItem[],
+          })),
         ]);
+
         setServices(svcRes.services);
         setCategories(catRes.categories);
+
+        const counts: Record<string, number> = {};
+        for (const booking of bookingsRes.bookings ?? []) {
+          if (ACTIVE_BOOKING_STATUSES.has(booking.status)) {
+            counts[booking.serviceId] = (counts[booking.serviceId] ?? 0) + 1;
+          }
+        }
+        setActiveBookingsByService(counts);
       } catch (err) {
         setError(err instanceof ApiError ? err.message : 'Unable to load services.');
       } finally {
@@ -118,7 +133,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
         setRefreshing(false);
       }
     },
-    [selectedCategory, searchQuery, sortBy],
+    [selectedCategory, searchQuery, sortBy, token],
   );
 
   useEffect(() => {
@@ -167,13 +182,15 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
     }
   }
 
+  const detailBookedCount = detailService ? (activeBookingsByService[detailService.id] ?? 0) : 0;
+
   return (
     <View style={styles.container}>
       <View style={styles.topHeader}>
         <View style={styles.brandHeaderRow}>
           <MobileBrandLogo compact />
           <View style={styles.trustPill}>
-            <Ionicons name="shield-checkmark" size={12} color={COLORS.primary} />
+            <Ionicons name="shield-checkmark" size={12} color={PALETTE_SPEC.trust.primary} />
             <Text style={styles.trustText}>Verified pros</Text>
           </View>
         </View>
@@ -190,17 +207,17 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
         </View>
 
         <View style={styles.searchBar}>
-          <Ionicons name="search-outline" size={17} color={COLORS.textMuted} />
+          <Ionicons name="search-outline" size={17} color={PALETTE_SPEC.text.muted} />
           <TextInput
             style={styles.searchInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="Search AC repair, plumbing, cleaning..."
-            placeholderTextColor={COLORS.textMuted}
+            placeholderTextColor={PALETTE_SPEC.text.muted}
           />
           {searchQuery ? (
-            <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={17} color={COLORS.textMuted} />
+            <TouchableOpacity activeOpacity={0.78} onPress={() => setSearchQuery('')}>
+              <Ionicons name="close-circle" size={17} color={PALETTE_SPEC.text.muted} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -215,6 +232,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
             return (
               <TouchableOpacity
                 key={cat}
+                activeOpacity={0.78}
                 onPress={() => setSelectedCategory(cat)}
                 style={[styles.catChip, active && styles.catChipActive]}
               >
@@ -236,6 +254,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
             return (
               <TouchableOpacity
                 key={opt.key}
+                activeOpacity={0.78}
                 onPress={() => setSortBy(opt.key)}
                 style={[styles.sortChip, active && styles.sortChipActive]}
               >
@@ -251,7 +270,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
       {error ? (
         <View style={styles.errorBanner}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={() => loadCatalog()}>
+          <TouchableOpacity activeOpacity={0.78} onPress={() => loadCatalog()}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -285,18 +304,19 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadCatalog(selectedCategory, searchQuery, sortBy, true)}
-              tintColor={COLORS.obsidian}
+              tintColor={PALETTE_SPEC.trust.primary}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="search-outline" size={36} color={COLORS.textMuted} />
+              <Ionicons name="search-outline" size={36} color={PALETTE_SPEC.text.muted} />
               <Text style={styles.emptyTitle}>No matching services</Text>
               <Text style={styles.emptySubtitle}>
                 Try another category or clear your search term.
               </Text>
               {(selectedCategory !== 'ALL' || searchQuery) && (
                 <TouchableOpacity
+                  activeOpacity={0.78}
                   style={styles.clearBtn}
                   onPress={() => {
                     setSelectedCategory('ALL');
@@ -312,10 +332,12 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
           renderItem={({ item, index }) => {
             const visual = getCategoryVisual(item.category);
             const hasRating = item.avgRating != null && (item.reviewCount ?? 0) > 0;
+            const activeBookedCount = activeBookingsByService[item.id] ?? 0;
+
             return (
               <AnimatedServiceCard index={index}>
                 <TouchableOpacity
-                  activeOpacity={0.92}
+                  activeOpacity={0.9}
                   onPress={() => openServiceDetail(item)}
                   style={styles.serviceCard}
                 >
@@ -334,7 +356,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                           <>
                             <Text style={styles.dotSep}>·</Text>
                             <View style={styles.ratingInline}>
-                              <Ionicons name="star" size={11} color={COLORS.amber} />
+                              <Ionicons name="star" size={11} color={PALETTE_SPEC.star} />
                               <Text style={styles.ratingText}>
                                 {item.avgRating!.toFixed(1)} ({item.reviewCount})
                               </Text>
@@ -342,7 +364,21 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                           </>
                         ) : null}
                       </View>
-                      <Text style={styles.serviceTitle}>{item.name}</Text>
+                      <View style={styles.titleRow}>
+                        <Text style={styles.serviceTitle}>{item.name}</Text>
+                        {activeBookedCount > 0 ? (
+                          <View style={styles.bookedBadge}>
+                            <Ionicons
+                              name="checkmark-circle"
+                              size={11}
+                              color={PALETTE_SPEC.trust.primary}
+                            />
+                            <Text style={styles.bookedBadgeText}>
+                              Booked ({activeBookedCount})
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
                       <Text style={styles.serviceDesc} numberOfLines={2}>
                         {item.description}
                       </Text>
@@ -355,10 +391,11 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                       <Text style={styles.priceNote}>base rate</Text>
                     </View>
                     <TouchableOpacity
+                      activeOpacity={0.78}
                       style={styles.bookBtn}
                       onPress={() => setBookingService(item)}
                     >
-                      <Text style={styles.bookBtnText}>Select slot</Text>
+                      <Text style={styles.bookBtnText}>Select Slot</Text>
                     </TouchableOpacity>
                   </View>
                 </TouchableOpacity>
@@ -386,30 +423,43 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                   <Text style={styles.detailTitle}>{detailService.name}</Text>
                 </View>
                 <TouchableOpacity
+                  activeOpacity={0.78}
                   onPress={() => setDetailService(null)}
                   style={styles.detailCloseBtn}
                 >
-                  <Ionicons name="close" size={20} color={COLORS.textSecondary} />
+                  <Ionicons name="close" size={20} color={PALETTE_SPEC.text.secondary} />
                 </TouchableOpacity>
               </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.detailStatsRow}>
                   <View style={styles.detailStatPill}>
-                    <Ionicons name="cash-outline" size={14} color={COLORS.obsidian} />
+                    <Ionicons name="cash-outline" size={14} color={PALETTE_SPEC.trust.primary} />
                     <Text style={styles.detailStatText}>${detailService.basePrice} base</Text>
                   </View>
                   <View style={styles.detailStatPill}>
-                    <Ionicons name="time-outline" size={14} color={COLORS.obsidian} />
+                    <Ionicons name="time-outline" size={14} color={PALETTE_SPEC.trust.primary} />
                     <Text style={styles.detailStatText}>
                       {formatDuration(detailService.durationMinutes)}
                     </Text>
                   </View>
                   {detailService.avgRating != null && (detailService.reviewCount ?? 0) > 0 ? (
                     <View style={styles.detailRatingPill}>
-                      <Ionicons name="star" size={13} color={COLORS.amber} />
+                      <Ionicons name="star" size={13} color={PALETTE_SPEC.star} />
                       <Text style={styles.detailRatingText}>
                         {detailService.avgRating.toFixed(1)} ({detailService.reviewCount})
+                      </Text>
+                    </View>
+                  ) : null}
+                  {detailBookedCount > 0 ? (
+                    <View style={styles.bookedBadge}>
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={12}
+                        color={PALETTE_SPEC.trust.primary}
+                      />
+                      <Text style={styles.bookedBadgeText}>
+                        {detailBookedCount} active booking{detailBookedCount > 1 ? 's' : ''}
                       </Text>
                     </View>
                   ) : null}
@@ -428,7 +478,11 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                   <Text style={styles.detailMuted}>{detailError}</Text>
                 ) : detailReviews.length === 0 ? (
                   <View style={styles.noReviewsBox}>
-                    <Ionicons name="chatbubble-ellipses-outline" size={18} color={COLORS.textMuted} />
+                    <Ionicons
+                      name="chatbubble-ellipses-outline"
+                      size={18}
+                      color={PALETTE_SPEC.text.muted}
+                    />
                     <Text style={styles.detailMuted}>
                       No customer reviews yet. Be the first to rate this service!
                     </Text>
@@ -442,7 +496,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                             {rev.customer?.name ?? 'Verified Customer'}
                           </Text>
                           <View style={styles.ratingInline}>
-                            <Ionicons name="star" size={12} color={COLORS.amber} />
+                            <Ionicons name="star" size={12} color={PALETTE_SPEC.star} />
                             <Text style={styles.reviewScore}>{rev.rating}/5</Text>
                           </View>
                         </View>
@@ -454,6 +508,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
               </ScrollView>
 
               <TouchableOpacity
+                activeOpacity={0.78}
                 style={styles.detailCtaBtn}
                 onPress={() => {
                   const chosen = detailService;
@@ -461,7 +516,9 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                   setBookingService(chosen);
                 }}
               >
-                <Text style={styles.detailCtaText}>Select Slot · ${detailService.basePrice}</Text>
+                <Text style={styles.detailCtaText}>
+                  Select Slot · ${detailService.basePrice}
+                </Text>
               </TouchableOpacity>
             </View>
           ) : null}
@@ -488,15 +545,15 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
   },
   topHeader: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: PALETTE_SPEC.border.subtle,
   },
   brandHeaderRow: {
     flexDirection: 'row',
@@ -518,12 +575,12 @@ const styles = StyleSheet.create({
   greeting: {
     fontSize: 11,
     fontWeight: '500',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   headline: {
     fontSize: 19,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     letterSpacing: -0.3,
     marginTop: 1,
   },
@@ -531,9 +588,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: PALETTE_SPEC.trust.tint,
     borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    borderColor: PALETTE_SPEC.trust.border,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
@@ -542,14 +599,14 @@ const styles = StyleSheet.create({
   trustText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.input,
     borderRadius: 11,
     paddingHorizontal: 11,
     paddingVertical: 8,
@@ -558,7 +615,7 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 14,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     paddingVertical: 0,
   },
   categoryRow: {
@@ -570,20 +627,20 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.surface,
   },
   catChipActive: {
-    backgroundColor: COLORS.obsidian,
-    borderColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.trust.primary,
+    borderColor: PALETTE_SPEC.trust.primary,
   },
   catChipText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   catChipTextActive: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.text.inversePrimary,
   },
   sortRow: {
     paddingTop: 8,
@@ -593,39 +650,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
     borderWidth: 1,
     borderColor: 'transparent',
   },
   sortChipActive: {
-    backgroundColor: COLORS.primarySoft,
-    borderColor: COLORS.primaryBorder,
+    backgroundColor: PALETTE_SPEC.trust.tint,
+    borderColor: PALETTE_SPEC.trust.border,
   },
   sortChipText: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   sortChipTextActive: {
-    color: COLORS.primary,
+    color: PALETTE_SPEC.trust.primary,
   },
   errorBanner: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: PALETTE_SPEC.danger.bg,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.danger.border,
     margin: 16,
     padding: 12,
     borderRadius: 10,
   },
   errorText: {
-    color: COLORS.dangerText,
+    color: PALETTE_SPEC.danger.text,
     fontSize: 12,
     flex: 1,
   },
   retryText: {
-    color: COLORS.obsidian,
-    fontWeight: '600',
+    color: PALETTE_SPEC.trust.primary,
+    fontWeight: '700',
     fontSize: 12,
     marginLeft: 12,
   },
@@ -634,11 +693,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   skeletonCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 15,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
     gap: 14,
   },
   skeletonTop: {
@@ -656,11 +715,11 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   serviceCard: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderRadius: 16,
     padding: 15,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   cardMain: {
     flexDirection: 'row',
@@ -670,6 +729,8 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.border.subtle,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -686,16 +747,16 @@ const styles = StyleSheet.create({
   categoryLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.text.link,
   },
   dotSep: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   durationText: {
     fontSize: 11,
     fontWeight: '500',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   ratingInline: {
     flexDirection: 'row',
@@ -705,17 +766,40 @@ const styles = StyleSheet.create({
   ratingText: {
     fontSize: 11,
     fontWeight: '700',
-    color: COLORS.amber,
+    color: PALETTE_SPEC.star,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 3,
   },
   serviceTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginTop: 3,
+    color: PALETTE_SPEC.text.primary,
+    flexShrink: 1,
+  },
+  bookedBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: PALETTE_SPEC.trust.tint,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.trust.border,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  bookedBadgeText: {
+    fontSize: 10,
+    fontWeight: '700',
+    color: PALETTE_SPEC.trust.primary,
   },
   serviceDesc: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginTop: 4,
     lineHeight: 17,
   },
@@ -726,7 +810,7 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: PALETTE_SPEC.bg.muted,
   },
   priceWrap: {
     flexDirection: 'row',
@@ -736,22 +820,22 @@ const styles = StyleSheet.create({
   priceValue: {
     fontSize: 18,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   priceNote: {
     fontSize: 11,
-    color: COLORS.textMuted,
+    color: PALETTE_SPEC.text.muted,
   },
   bookBtn: {
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     paddingHorizontal: 15,
     paddingVertical: 9,
     borderRadius: 10,
   },
   bookBtnText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 12,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   emptyBox: {
     alignItems: 'center',
@@ -761,12 +845,12 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     marginTop: 10,
   },
   emptySubtitle: {
     fontSize: 13,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -776,21 +860,21 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.surface,
   },
   clearBtnText: {
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     fontWeight: '600',
     fontSize: 12,
   },
   detailOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.48)',
+    backgroundColor: 'rgba(18, 55, 82, 0.48)',
     justifyContent: 'flex-end',
   },
   detailSheet: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: PALETTE_SPEC.bg.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     paddingHorizontal: 20,
@@ -802,7 +886,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 4,
     borderRadius: 999,
-    backgroundColor: '#CBD5E1',
+    backgroundColor: PALETTE_SPEC.border.subtle,
     alignSelf: 'center',
     marginBottom: 14,
   },
@@ -815,22 +899,23 @@ const styles = StyleSheet.create({
   detailCategory: {
     fontSize: 11,
     fontWeight: '600',
-    color: COLORS.primary,
+    color: PALETTE_SPEC.text.link,
     marginBottom: 2,
   },
   detailTitle: {
     fontSize: 19,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   detailCloseBtn: {
     padding: 6,
     borderRadius: 999,
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: PALETTE_SPEC.bg.muted,
   },
   detailStatsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
+    alignItems: 'center',
     gap: 8,
     marginBottom: 14,
   },
@@ -841,14 +926,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 9,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
   },
   detailStatText: {
     fontSize: 12,
     fontWeight: '600',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   detailRatingPill: {
     flexDirection: 'row',
@@ -857,25 +942,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 9,
-    backgroundColor: COLORS.warningBg,
+    backgroundColor: PALETTE_SPEC.status.PENDING.bg,
     borderWidth: 1,
-    borderColor: '#FDE68A',
+    borderColor: PALETTE_SPEC.status.PENDING.border,
   },
   detailRatingText: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.amber,
+    color: PALETTE_SPEC.star,
   },
   detailSectionLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     marginBottom: 6,
     marginTop: 6,
   },
   detailDescription: {
     fontSize: 14,
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
     lineHeight: 20,
     marginBottom: 14,
   },
@@ -884,9 +969,9 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
   reviewCard: {
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
     borderRadius: 12,
     padding: 12,
   },
@@ -899,44 +984,44 @@ const styles = StyleSheet.create({
   reviewerName: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.textPrimary,
+    color: PALETTE_SPEC.text.primary,
   },
   reviewScore: {
     fontSize: 12,
     fontWeight: '700',
-    color: COLORS.amber,
+    color: PALETTE_SPEC.star,
   },
   reviewBody: {
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
     lineHeight: 17,
   },
   noReviewsBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: COLORS.background,
+    backgroundColor: PALETTE_SPEC.bg.canvas,
     borderRadius: 12,
     padding: 12,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: PALETTE_SPEC.border.subtle,
     marginBottom: 12,
   },
   detailMuted: {
     flex: 1,
     fontSize: 12,
-    color: COLORS.textSecondary,
+    color: PALETTE_SPEC.text.secondary,
   },
   detailCtaBtn: {
     marginTop: 14,
-    backgroundColor: COLORS.obsidian,
+    backgroundColor: PALETTE_SPEC.cta.primary,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
   },
   detailCtaText: {
-    color: '#FFFFFF',
+    color: PALETTE_SPEC.cta.text,
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

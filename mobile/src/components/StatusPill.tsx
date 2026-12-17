@@ -1,25 +1,30 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { COLORS } from '../theme/tokens';
+import { PALETTE_SPEC } from '../theme/tokens';
 import type { BookingStatus, ProviderStatus } from '../lib/types';
 
 const STATUS_META: Record<
   BookingStatus | ProviderStatus,
-  { label: string; bg: string; text: string; dot: string }
+  { label: string; bg: string; text: string; border: string; dot: string }
 > = {
-  PENDING: { label: 'Pending', bg: COLORS.warningBg, text: COLORS.warningText, dot: '#F59E0B' },
-  ACCEPTED: { label: 'Accepted', bg: COLORS.infoBg, text: COLORS.infoText, dot: '#0284C7' },
-  IN_PROGRESS: { label: 'In Progress', bg: COLORS.primarySoft, text: COLORS.primary, dot: '#0D9488' },
-  COMPLETED: { label: 'Completed', bg: COLORS.successBg, text: COLORS.successText, dot: '#059669' },
-  CANCELLED: { label: 'Cancelled', bg: '#F4F4F5', text: '#52525B', dot: '#A1A1AA' },
-  APPROVED: { label: 'Verified Pro', bg: COLORS.successBg, text: COLORS.successText, dot: '#059669' },
-  SUSPENDED: { label: 'Suspended', bg: COLORS.dangerBg, text: COLORS.dangerText, dot: '#E11D48' },
+  PENDING: { label: 'Pending', ...PALETTE_SPEC.status.PENDING },
+  ACCEPTED: { label: 'Accepted', ...PALETTE_SPEC.status.ACCEPTED },
+  IN_PROGRESS: { label: 'In Progress', ...PALETTE_SPEC.status.IN_PROGRESS },
+  COMPLETED: { label: 'Completed', ...PALETTE_SPEC.status.COMPLETED },
+  APPROVED: { label: 'Verified Pro', ...PALETTE_SPEC.status.APPROVED },
+  CANCELLED: { label: 'Cancelled', ...PALETTE_SPEC.status.CANCELLED },
+  SUSPENDED: { label: 'Suspended', ...PALETTE_SPEC.status.SUSPENDED },
 };
 
 export function StatusPill({ status }: { status: BookingStatus | ProviderStatus }) {
   const meta = STATUS_META[status] ?? STATUS_META.PENDING;
   return (
-    <View style={[styles.pill, { backgroundColor: meta.bg }]}>
+    <View
+      style={[
+        styles.pill,
+        { backgroundColor: meta.bg, borderColor: meta.border },
+      ]}
+    >
       <View style={[styles.dot, { backgroundColor: meta.dot }]} />
       <Text style={[styles.text, { color: meta.text }]}>{meta.label}</Text>
     </View>
@@ -34,6 +39,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 8,
+    borderWidth: 1,
     alignSelf: 'flex-start',
   },
   dot: {
