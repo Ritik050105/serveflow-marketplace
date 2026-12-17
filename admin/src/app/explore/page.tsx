@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, ApiError, getStoredToken, getStoredUser } from '@/lib/api';
+import { getCategoryImage } from '@/lib/serviceImages';
 import type { BookingItem, ServiceItem, ServiceReviewItem, User } from '@/lib/types';
 
 const FALLBACK_SLOTS = [
@@ -610,11 +611,17 @@ export default function CustomerExplorePage() {
                 key={svc.id}
                 onClick={() => openDetailModal(svc)}
                 style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
-                className="material-card material-card-hover animate-fade-up flex cursor-pointer flex-col justify-between rounded-2xl p-5"
+                className="material-card material-card-hover animate-fade-up group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2 py-1 text-[11px] font-semibold text-[#1E1B18]">
+                  <div className="relative h-36 w-full overflow-hidden bg-[#F2EDE4]">
+                    <img
+                      src={getCategoryImage(svc.category)}
+                      alt={`${svc.name} — ${svc.category}`}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123752]/55 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#FAF7F2]/95 px-2 py-1 text-[11px] font-semibold text-[#1E1B18] backdrop-blur-xs">
                       <span
                         className="inline-flex h-4 w-4 items-center justify-center rounded-full"
                         style={{ backgroundColor: catMeta.discBg, color: catMeta.iconColor }}
@@ -623,43 +630,41 @@ export default function CustomerExplorePage() {
                       </span>
                       {svc.category}
                     </span>
-
-                    <div className="flex items-center gap-2 text-xs text-[#685F55]">
-                      {svc.avgRating != null ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#1E1B18] tabular-nums">
-                          <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
+                    <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 rounded-lg bg-[#123752]/85 px-2 py-1 text-[11px] font-semibold text-[#FAF7F2] backdrop-blur-xs tabular-nums">
+                      {svc.avgRating != null && (
+                        <span className="inline-flex items-center gap-0.5 text-[#FDE68A]">
+                          <Star className="h-3 w-3 fill-[#FDE68A] text-[#FDE68A]" />
                           {svc.avgRating}
-                          <span className="font-normal text-[#685F55]">
-                            ({svc.reviewCount ?? 0})
-                          </span>
                         </span>
-                      ) : (
-                        <span className="text-[11px] text-[#685F55]">New</span>
                       )}
-                      <span className="inline-flex items-center gap-1 font-medium tabular-nums">
-                        <Clock className="h-3.5 w-3.5" />
-                        {svc.durationMinutes} min
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {svc.durationMinutes}m
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-start justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#1E1B18]">{svc.name}</h3>
-                    {hasActiveBooking && (
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
-                        Active Booking
-                      </span>
-                    )}
-                  </div>
+                  <div className="p-5 pb-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-base font-bold text-[#1E1B18] transition group-hover:text-[#123752]">
+                        {svc.name}
+                      </h3>
+                      {hasActiveBooking && (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+                          Active Booking
+                        </span>
+                      )}
+                    </div>
 
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
-                    {svc.description}
-                  </p>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
+                      {svc.description}
+                    </p>
+                  </div>
                 </div>
 
                 <div
-                  className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-4"
+                  className="m-5 mb-5 mt-4 flex items-center justify-between border-t border-[#E2DAD0] pt-4"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div>
@@ -694,12 +699,29 @@ export default function CustomerExplorePage() {
             onClick={(e) => e.stopPropagation()}
             className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
           >
+            <div className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-[#F2EDE4]">
+              <img
+                src={getCategoryImage(detailService.category)}
+                alt={`${detailService.name} — ${detailService.category}`}
+                className="h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123752]/55 via-transparent to-transparent" />
+              <button
+                type="button"
+                onClick={() => setDetailService(null)}
+                aria-label="Close service details"
+                className="absolute right-3 top-3 rounded-lg bg-white/90 p-1.5 text-[#1E1B18] shadow-xs backdrop-blur-xs hover:bg-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+              <span className="absolute bottom-3 left-3 rounded-md border border-white/25 bg-[#123752]/85 px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] backdrop-blur-xs">
+                {detailService.category}
+              </span>
+            </div>
+
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-md border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[11px] font-semibold text-[#123752]">
-                    {detailService.category}
-                  </span>
                   {currentUser?.role === 'CUSTOMER' &&
                     activeBookingServiceIds.has(detailService.id) && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
@@ -708,19 +730,11 @@ export default function CustomerExplorePage() {
                       </span>
                     )}
                 </div>
-                <h2 className="mt-1.5 text-lg font-bold text-[#1E1B18]">{detailService.name}</h2>
+                <h2 className="text-lg font-bold text-[#1E1B18]">{detailService.name}</h2>
                 <p className="mt-0.5 text-xs text-[#685F55] tabular-nums">
                   Est. {detailService.durationMinutes} min · ${detailService.basePrice} base rate
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setDetailService(null)}
-                aria-label="Close service details"
-                className="rounded-lg p-1.5 text-[#685F55] hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
-              >
-                <X className="h-4 w-4" />
-              </button>
             </div>
 
             <div className="rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-4">

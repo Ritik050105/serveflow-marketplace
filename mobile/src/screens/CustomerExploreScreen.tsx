@@ -3,6 +3,8 @@ import {
   Alert,
   Animated,
   FlatList,
+  Image,
+  type ImageSourcePropType,
   Modal,
   Pressable,
   RefreshControl,
@@ -32,6 +34,20 @@ const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
 ];
 
 const ACTIVE_BOOKING_STATUSES = new Set(['PENDING', 'ACCEPTED', 'IN_PROGRESS']);
+
+const CATEGORY_IMAGE_SOURCES: Record<string, ImageSourcePropType> = {
+  'Home Cleaning': require('../../assets/images/cat-cleaning.jpg'),
+  Cleaning: require('../../assets/images/cat-cleaning.jpg'),
+  Plumbing: require('../../assets/images/cat-plumbing.jpg'),
+  Electrician: require('../../assets/images/cat-electrical.jpg'),
+  Electrical: require('../../assets/images/cat-electrical.jpg'),
+  'AC Repair': require('../../assets/images/cat-ac.jpg'),
+  Carpentry: require('../../assets/images/cat-carpentry.jpg'),
+};
+
+function getCategoryImageSource(category: string): ImageSourcePropType {
+  return CATEGORY_IMAGE_SOURCES[category] ?? require('../../assets/images/cat-cleaning.jpg');
+}
 
 interface AnimatedServiceCardProps {
   index: number;
@@ -342,9 +358,11 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                   style={styles.serviceCard}
                 >
                   <View style={styles.cardMain}>
-                    <View style={[styles.iconTile, { backgroundColor: visual.bg }]}>
-                      <Ionicons name={visual.icon} size={22} color={visual.fg} />
-                    </View>
+                    <Image
+                      source={getCategoryImageSource(item.category)}
+                      style={styles.cardThumb}
+                      resizeMode="cover"
+                    />
                     <View style={styles.cardBody}>
                       <View style={styles.cardMetaRow}>
                         <Text style={styles.categoryLabel}>{item.category}</Text>
@@ -432,6 +450,11 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
               </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>
+                <Image
+                  source={getCategoryImageSource(detailService.category)}
+                  style={styles.detailBanner}
+                  resizeMode="cover"
+                />
                 <View style={styles.detailStatsRow}>
                   <View style={styles.detailStatPill}>
                     <Ionicons name="cash-outline" size={14} color={PALETTE_SPEC.trust.primary} />
@@ -733,6 +756,23 @@ const styles = StyleSheet.create({
     borderColor: PALETTE_SPEC.border.subtle,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  cardThumb: {
+    width: 64,
+    height: 64,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.muted,
+  },
+  detailBanner: {
+    width: '100%',
+    height: 144,
+    borderRadius: 14,
+    marginBottom: 14,
+    borderWidth: 1,
+    borderColor: PALETTE_SPEC.border.subtle,
+    backgroundColor: PALETTE_SPEC.bg.muted,
   },
   cardBody: {
     flex: 1,

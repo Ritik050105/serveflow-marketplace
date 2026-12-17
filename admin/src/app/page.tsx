@@ -19,6 +19,7 @@ import {
 import { BrandLogo } from '@/components/BrandLogo';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
+import { getCategoryImage } from '@/lib/serviceImages';
 import type { ServiceItem, User } from '@/lib/types';
 
 const HOW_IT_WORKS = [
@@ -274,50 +275,60 @@ export default function ServeFlowLandingPage() {
               </div>
             </div>
 
-            {/* Right Editorial Harbor Navy Highlight Card (20% Navy Anchor) */}
+            {/* Right Editorial Hero Photo & Harbor Navy Trust Anchor (20% Navy Anchor) */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-[#275170] bg-[#123752] p-6 text-[#FAF7F2] shadow-xl">
-                <div className="flex items-center justify-between border-b border-[#275170] pb-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-[#E06D4B]">
-                      Platform Standard
-                    </p>
-                    <p className="mt-0.5 text-base font-bold text-[#FAF7F2]">
-                      Built for Reliability
-                    </p>
+              <div className="overflow-hidden rounded-2xl border border-[#275170] bg-[#123752] text-[#FAF7F2] shadow-xl">
+                <div className="relative h-52 w-full overflow-hidden sm:h-60">
+                  <img
+                    src="/images/hero-home.jpg"
+                    alt="Verified ServeFlow home service specialist arriving at a sunlit modern home"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123752] via-[#123752]/30 to-transparent" />
+                  <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between">
+                    <div>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FDE68A]">
+                        Platform Standard
+                      </p>
+                      <p className="text-base font-bold text-[#FAF7F2]">
+                        Built for Reliability
+                      </p>
+                    </div>
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#275170] bg-[#0E2A3F]/90 text-[#E06D4B] backdrop-blur-xs">
+                      <Wrench className="h-4 w-4" />
+                    </span>
                   </div>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#275170] bg-[#0E2A3F] text-[#E06D4B]">
-                    <Wrench className="h-4 w-4" />
-                  </span>
                 </div>
 
-                <ul className="mt-5 space-y-3.5 text-xs text-[#EDE8E0] sm:text-sm">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
-                    <span>Upfront base rates with zero surprise dispatch markups</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
-                    <span>Admin-vetted providers with verified ratings &amp; job history</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
-                    <span>2-hour arrival windows with automatic overlap prevention</span>
-                  </li>
-                </ul>
+                <div className="p-5 sm:p-6">
+                  <ul className="space-y-3 text-xs text-[#EDE8E0] sm:text-sm">
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
+                      <span>Upfront base rates with zero surprise dispatch markups</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
+                      <span>Admin-vetted providers with verified ratings &amp; job history</span>
+                    </li>
+                    <li className="flex items-start gap-2.5">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
+                      <span>2-hour arrival windows with automatic overlap prevention</span>
+                    </li>
+                  </ul>
 
-                <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl border border-[#275170] bg-[#0E2A3F] p-3 text-center">
-                  <div>
-                    <p className="text-lg font-bold text-[#FAF7F2] tabular-nums">5</p>
-                    <p className="text-[11px] text-[#EDE8E0]/80">Daily Slots</p>
-                  </div>
-                  <div className="border-x border-[#275170]">
-                    <p className="text-lg font-bold text-[#5EEAD4] tabular-nums">100%</p>
-                    <p className="text-[11px] text-[#EDE8E0]/80">Vetted Pros</p>
-                  </div>
-                  <div>
-                    <p className="text-lg font-bold text-[#FDE68A] tabular-nums">5.0★</p>
-                    <p className="text-[11px] text-[#EDE8E0]/80">Review System</p>
+                  <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-[#275170] bg-[#0E2A3F] p-3 text-center">
+                    <div>
+                      <p className="text-lg font-bold text-[#FAF7F2] tabular-nums">5</p>
+                      <p className="text-[11px] text-[#EDE8E0]/80">Daily Slots</p>
+                    </div>
+                    <div className="border-x border-[#275170]">
+                      <p className="text-lg font-bold text-[#5EEAD4] tabular-nums">100%</p>
+                      <p className="text-[11px] text-[#EDE8E0]/80">Vetted Pros</p>
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold text-[#FDE68A] tabular-nums">5.0★</p>
+                      <p className="text-[11px] text-[#EDE8E0]/80">Review System</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -378,15 +389,24 @@ export default function ServeFlowLandingPage() {
                   key={svc.id}
                   href={cardActionMeta.href}
                   style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                  className="material-card material-card-hover animate-fade-up group flex flex-col justify-between rounded-2xl p-5"
+                  className="material-card material-card-hover animate-fade-up group flex flex-col justify-between overflow-hidden rounded-2xl"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-lg border border-[#B8D4E6] bg-[#EAF3F8] px-2.5 py-1 text-[11px] font-semibold text-[#123752]">
+                    <div className="relative h-40 w-full overflow-hidden bg-[#F2EDE4]">
+                      <img
+                        src={getCategoryImage(svc.category)}
+                        alt={`${svc.name} — ${svc.category}`}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123752]/55 via-transparent to-transparent" />
+                      <span className="absolute bottom-2.5 left-3 rounded-lg border border-white/25 bg-[#123752]/85 px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] backdrop-blur-xs">
                         {svc.category}
                       </span>
-                      <div className="flex items-center gap-2 text-xs text-[#685F55]">
-                        {svc.avgRating != null && (
+                    </div>
+
+                    <div className="p-5 pb-0">
+                      <div className="flex items-center justify-between gap-2 text-xs text-[#685F55]">
+                        {svc.avgRating != null ? (
                           <span className="inline-flex items-center gap-1 font-semibold text-[#1E1B18] tabular-nums">
                             <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                             {svc.avgRating}
@@ -396,22 +416,24 @@ export default function ServeFlowLandingPage() {
                               </span>
                             ) : null}
                           </span>
+                        ) : (
+                          <span className="text-[11px] font-medium text-[#685F55]">Featured</span>
                         )}
                         <span className="inline-flex items-center gap-1 tabular-nums">
                           <Clock className="h-3.5 w-3.5" />
                           {svc.durationMinutes} min
                         </span>
                       </div>
+                      <h3 className="mt-2.5 text-base font-bold text-[#1E1B18] transition group-hover:text-[#123752]">
+                        {svc.name}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
+                        {svc.description}
+                      </p>
                     </div>
-                    <h3 className="mt-3 text-base font-bold text-[#1E1B18] transition group-hover:text-[#123752]">
-                      {svc.name}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
-                      {svc.description}
-                    </p>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-3.5">
+                  <div className="m-5 mb-5 mt-4 flex items-center justify-between border-t border-[#E2DAD0] pt-3.5">
                     <div>
                       <p className="text-[11px] text-[#685F55]">Starting at</p>
                       <p className="text-lg font-bold text-[#1E1B18] tabular-nums">
