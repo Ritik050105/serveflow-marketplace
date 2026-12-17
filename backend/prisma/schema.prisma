@@ -1,0 +1,99 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  PROVIDER
+  ADMIN
+}
+
+enum ProviderStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model User {
+  id             String         @id @default(uuid())
+  name           String
+  email          String         @unique
+  passwordHash   String
+  phone          String?
+  role           Role           @default(CUSTOMER)
+  providerStatus ProviderStatus @default(APPROVED)
+  specialty      String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  customerBookings Booking[] @relation("CustomerBookings")
+  providerBookings Booking[] @relation("ProviderBookings")
+  reviews          Review[]  @relation("CustomerReviews")
+
+  @@index([role, providerStatus])
+}
+
+model Service {
+  id              String    @id @default(uuid())
+  name            String
+  category        String
+  description     String
+  basePrice       Float
+  durationMinutes Int
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  bookings Booking[]
+
+  @@index([category, isActive])
+}
+
+model Booking {
+  id            String        @id @default(uuid())
+  customerId    String
+  providerId    String?
+  serviceId     String
+  address       String
+  notes         String?
+  scheduledDate String
+  timeSlot      String
+  status        BookingStatus @default(PENDING)
+  totalPrice    Float
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  customer User    @relation("CustomerBookings", fields: [customerId], references: [id])
+  provider User?   @relation("ProviderBookings", fields: [providerId], references: [id])
+  service  Service @relation(fields: [serviceId], references: [id])
+  review   Review?
+
+  @@index([customerId, status])
+  @@index([providerId, scheduledDate, status])
+  @@index([status, scheduledDate])
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  bookingId  String   @unique
+  customerId String
+  rating     Int
+  comment    String
+  createdAt  DateTime @default(now())
+
+  booking  Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  customer User    @relation("CustomerReviews", fields: [customerId], references: [id])
+}
