@@ -2,18 +2,29 @@
 
 @layer base {
   :root {
-    --bg-canvas: #f7f7f5;
+    /* 70% Primary Canvas: Clean Porcelain & Frosted Surfaces */
+    --bg-canvas: #f8fafc;
     --bg-surface: #ffffff;
-    --border-hairline: #e7e5e4;
-    --ink-primary: #18181b;
-    --ink-secondary: #52525b;
-    --ink-muted: #a1a1aa;
-    --accent-teal: #0f766e;
+    --border-subtle: #e2e8f0;
+
+    /* 20% Secondary Brand Anchor: Deep Slate Navy */
+    --brand-navy: #0f172a;
+    --brand-navy-soft: #1e293b;
+    --ink-secondary: #475569;
+    --ink-muted: #94a3b8;
+
+    /* 10% Tertiary Accent: Fresh Emerald-Teal & Warm Amber */
+    --accent-teal: #0d9488;
+    --accent-teal-bright: #14b8a6;
+    --accent-amber: #f59e0b;
   }
 
   body {
     background-color: var(--bg-canvas);
-    color: var(--ink-primary);
+    background-image:
+      radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.06) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(15, 23, 42, 0.05) 0px, transparent 42%);
+    color: var(--brand-navy);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;
   }
@@ -21,6 +32,27 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Glass Morphism + Material Elevation */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.material-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.material-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(13, 148, 136, 0.06);
 }
 
 @keyframes fadeUp {
@@ -78,7 +110,7 @@
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #f1f0ec 25%, #e6e4de 50%, #f1f0ec 75%);
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
   background-size: 800px 100%;
   animation: shimmer 1.4s infinite linear;
 }
