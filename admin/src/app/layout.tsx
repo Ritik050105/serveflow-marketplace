@@ -1,16 +1,15 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const inter = Inter({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
 });
 
-const jakarta = Plus_Jakarta_Sans({
+const fraunces = Fraunces({
   subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-display',
+  variable: '--font-editorial',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -20,18 +19,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'HomeCraft — Verified Home Services & Operations',
+  title: 'Mender — Trusted Home Services & Operations',
   description:
-    'Book vetted cleaning, plumbing, electrical, AC repair, and carpentry pros on HomeCraft.',
+    'Book vetted cleaning, plumbing, electrical, AC repair, and carpentry pros on Mender.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${jakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased font-sans selection:bg-[#C7CDF0] selection:text-[#1B1F4B]">
+      <body className="min-h-screen antialiased font-sans selection:bg-[#B8CCC1] selection:text-[#173328]">
         {children}
       </body>
     </html>

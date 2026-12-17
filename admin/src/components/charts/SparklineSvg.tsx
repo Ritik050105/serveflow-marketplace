@@ -9,7 +9,7 @@ interface SparklineSvgProps {
 
 export function SparklineSvg({
   values,
-  color = '#087F72',
+  color = '#C23B1D',
   height = 24,
   label = 'Metric trend',
 }: SparklineSvgProps) {

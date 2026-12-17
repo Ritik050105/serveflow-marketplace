@@ -70,14 +70,14 @@ export function AdminShell({
 
   function handleLogout() {
     clearAuthSession();
-    window.dispatchEvent(new Event('serveflow-auth-changed'));
+    window.dispatchEvent(new Event('Mender-auth-changed'));
     router.replace('/login');
   }
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F5F7FA]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#1B1F4B] border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#173328] border-t-transparent" />
       </div>
     );
   }
@@ -90,20 +90,20 @@ export function AdminShell({
     .toUpperCase();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between border-r border-[#2E346E] bg-[#0E102B] px-3.5 py-5 text-[#F5F7FA]">
+    <div className="flex h-full flex-col justify-between border-r border-[#2A5242] bg-[#10241C] px-3.5 py-5 text-[#FAF8F4]">
       <div>
         <div className="flex items-center justify-between px-2 pb-5">
           <Link href="/admin">
             <BrandLogo inverted size="sm" showSubtitle subtitle="Operations" />
           </Link>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#2E346E] bg-[#1B1F4B] px-2 py-0.5 text-[10px] font-semibold text-[#F5F7FA]">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2DD4BF]" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#2A5242] bg-[#173328] px-2 py-0.5 text-[10px] font-semibold text-[#FAF8F4]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E0A334]" />
             Live
           </span>
         </div>
 
         <div className="mb-2 px-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#CBD5E1]/60">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C8D6CE]/60">
             Platform Control
           </p>
         </div>
@@ -119,19 +119,19 @@ export function AdminShell({
                 onClick={() => setMobileOpen(false)}
                 className={`btn-press relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
                   active
-                    ? 'bg-[#1B1F4B] text-[#F5F7FA] ring-1 ring-[#2E346E] shadow-xs'
-                    : 'text-[#CBD5E1]/85 hover:bg-[#1B1F4B]/70 hover:text-[#F5F7FA]'
+                    ? 'bg-[#173328] text-[#FAF8F4] ring-1 ring-[#2A5242] shadow-xs'
+                    : 'text-[#C8D6CE]/85 hover:bg-[#173328]/70 hover:text-[#FAF8F4]'
                 }`}
               >
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#087F72]"
+                    className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#C23B1D]"
                   />
                 )}
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    active ? 'text-[#2DD4BF]' : 'text-[#CBD5E1]/65'
+                    active ? 'text-[#E0A334]' : 'text-[#C8D6CE]/65'
                   }`}
                 />
                 {item.label}
@@ -140,35 +140,35 @@ export function AdminShell({
           })}
         </nav>
 
-        <div className="mt-6 border-t border-[#2E346E] pt-4">
-          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#CBD5E1]/60">
+        <div className="mt-6 border-t border-[#2A5242] pt-4">
+          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#C8D6CE]/60">
             Customer View
           </p>
           <Link
             href="/explore"
             onClick={() => setMobileOpen(false)}
-            className="btn-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#CBD5E1] hover:bg-[#1B1F4B] hover:text-[#F5F7FA]"
+            className="btn-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#C8D6CE] hover:bg-[#173328] hover:text-[#FAF8F4]"
           >
-            <Compass className="h-4 w-4 shrink-0 text-[#2DD4BF]" />
+            <Compass className="h-4 w-4 shrink-0 text-[#E0A334]" />
             Public Catalog
           </Link>
         </div>
       </div>
 
-      <div className="space-y-2 border-t border-[#2E346E] pt-4">
-        <div className="flex items-center gap-2.5 rounded-xl border border-[#2E346E] bg-[#1B1F4B] px-2.5 py-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#087F72] text-xs font-semibold text-white">
+      <div className="space-y-2 border-t border-[#2A5242] pt-4">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#2A5242] bg-[#173328] px-2.5 py-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C23B1D] text-xs font-semibold text-white">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-[#F5F7FA]">{user?.name}</p>
-            <p className="truncate text-[11px] text-[#CBD5E1]/75">{user?.email}</p>
+            <p className="truncate text-xs font-semibold text-[#FAF8F4]">{user?.name}</p>
+            <p className="truncate text-[11px] text-[#C8D6CE]/75">{user?.email}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={handleLogout}
-          className="btn-press flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#CBD5E1]/85 transition-colors hover:bg-[#BE123C] hover:text-white"
+          className="btn-press flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#C8D6CE]/85 transition-colors hover:bg-[#A61C2B] hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out
@@ -186,7 +186,7 @@ export function AdminShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="animate-fade-in fixed inset-0 bg-[#0E102B]/50 backdrop-blur-[2px]"
+            className="animate-fade-in fixed inset-0 bg-[#10241C]/50 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-64 max-w-[80vw]">
@@ -194,7 +194,7 @@ export function AdminShell({
               type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
-              className="absolute right-3 top-4 rounded-md p-1 text-[#CBD5E1]/80 hover:bg-[#1B1F4B] hover:text-[#F5F7FA]"
+              className="absolute right-3 top-4 rounded-md p-1 text-[#C8D6CE]/80 hover:bg-[#173328] hover:text-[#FAF8F4]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -204,14 +204,14 @@ export function AdminShell({
       )}
 
       <div className="flex-1 lg:pl-60">
-        <header className="glass-panel sticky top-0 z-30 border-b border-[#DCE3EC]">
+        <header className="glass-panel sticky top-0 z-30 border-b border-[#DDD6CA]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="btn-press rounded-lg border border-[#DCE3EC] bg-white p-1.5 text-[#344054] hover:bg-[#DFE7F0] hover:text-[#101828] lg:hidden"
+                className="btn-press rounded-lg border border-[#DDD6CA] bg-white p-1.5 text-[#4A453E] hover:bg-[#E6E0D5] hover:text-[#1C1A17] lg:hidden"
               >
                 <Menu className="h-4 w-4" />
               </button>
@@ -221,13 +221,13 @@ export function AdminShell({
                 </Link>
               </div>
               <div className="hidden lg:block">
-                <h1 className="text-base font-semibold tracking-tight text-[#101828] sm:text-lg">
+                <h1 className="text-base font-semibold tracking-tight text-[#1C1A17] sm:text-lg">
                   {title}
                 </h1>
-                {subtitle && <p className="text-xs text-[#344054]">{subtitle}</p>}
+                {subtitle && <p className="text-xs text-[#4A453E]">{subtitle}</p>}
               </div>
-              <div className="border-l border-[#DCE3EC] pl-3 lg:hidden">
-                <h1 className="text-sm font-semibold tracking-tight text-[#101828]">{title}</h1>
+              <div className="border-l border-[#DDD6CA] pl-3 lg:hidden">
+                <h1 className="text-sm font-semibold tracking-tight text-[#1C1A17]">{title}</h1>
               </div>
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

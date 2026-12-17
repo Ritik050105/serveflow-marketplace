@@ -8,7 +8,7 @@ const BOOKING_META: Record<
 > = {
   PENDING: {
     label: 'Pending',
-    badge: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
+    badge: 'bg-[#FBF3E0] text-[#8C5A08] border-[#E8D3A1]',
     dot: 'bg-[#D97706]',
   },
   ACCEPTED: {
@@ -28,8 +28,8 @@ const BOOKING_META: Record<
   },
   CANCELLED: {
     label: 'Cancelled',
-    badge: 'bg-[#EAEFF5] text-[#344054] border-[#DCE3EC]',
-    dot: 'bg-[#7A869A]',
+    badge: 'bg-[#F1EDE5] text-[#4A453E] border-[#DDD6CA]',
+    dot: 'bg-[#857D71]',
   },
 };
 
@@ -39,17 +39,17 @@ const PROVIDER_META: Record<
 > = {
   PENDING: {
     label: 'Pending Review',
-    badge: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
+    badge: 'bg-[#FBF3E0] text-[#8C5A08] border-[#E8D3A1]',
     dot: 'bg-[#D97706]',
   },
   APPROVED: {
     label: 'Verified',
-    badge: 'bg-[#CCFBF1] text-[#115E59] border-[#5EEAD4]',
-    dot: 'bg-[#0D9488]',
+    badge: 'bg-[#E9F0EC] text-[#173328] border-[#B8CCC1]',
+    dot: 'bg-[#1E4D3B]',
   },
   SUSPENDED: {
     label: 'Suspended',
-    badge: 'bg-[#FFF1F2] text-[#BE123C] border-[#FDA4AF]',
+    badge: 'bg-[#FDECEF] text-[#A61C2B] border-[#F3C2C9]',
     dot: 'bg-[#E11D48]',
   },
 };

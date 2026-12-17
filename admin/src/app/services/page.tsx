@@ -322,19 +322,19 @@ function AdminServicesContent() {
           <button
             onClick={loadServices}
             disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FA] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#173328] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
-          <div className="inline-flex rounded-xl border border-[#DCE3EC] bg-[#FFFFFF] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#DDD6CA] bg-[#FFFFFF] p-0.5">
             <button
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
-              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] ${
+              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] ${
                 viewMode === 'grid'
-                  ? 'bg-[#1B1F4B] text-[#FFFFFF] hover:bg-[#14173A]'
-                  : 'text-[#344054] hover:bg-[#EAEFF5] hover:text-[#101828]'
+                  ? 'bg-[#173328] text-[#FFFFFF] hover:bg-[#10241C]'
+                  : 'text-[#4A453E] hover:bg-[#F1EDE5] hover:text-[#1C1A17]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -342,10 +342,10 @@ function AdminServicesContent() {
             <button
               onClick={() => setViewMode('table')}
               aria-label="Table view"
-              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] ${
+              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] ${
                 viewMode === 'table'
-                  ? 'bg-[#1B1F4B] text-[#FFFFFF] hover:bg-[#14173A]'
-                  : 'text-[#344054] hover:bg-[#EAEFF5] hover:text-[#101828]'
+                  ? 'bg-[#173328] text-[#FFFFFF] hover:bg-[#10241C]'
+                  : 'text-[#4A453E] hover:bg-[#F1EDE5] hover:text-[#1C1A17]'
               }`}
             >
               <List className="h-3.5 w-3.5" />
@@ -353,7 +353,7 @@ function AdminServicesContent() {
           </div>
           <button
             onClick={() => openCreateModal()}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#087F72] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#06675D] active:bg-[#05524A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FA]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#C23B1D] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A82F15] active:bg-[#8E2610] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4]"
           >
             <Plus className="h-3.5 w-3.5" />
             New Service
@@ -362,15 +362,15 @@ function AdminServicesContent() {
       }
     >
       {toast && (
-        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#1B1F4B]/25 bg-[#EEF0FB] px-4 py-2.5 text-xs font-semibold text-[#1B1F4B]">
+        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#173328]/25 bg-[#E9F0EC] px-4 py-2.5 text-xs font-semibold text-[#173328]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2563EB]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1E4D3B]" />
             {toast}
           </span>
           <button
             onClick={() => setToast('')}
             aria-label="Dismiss notification"
-            className="text-[#2563EB] hover:text-[#1B1F4B]"
+            className="text-[#1E4D3B] hover:text-[#173328]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -378,24 +378,24 @@ function AdminServicesContent() {
       )}
 
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-2.5 text-xs font-medium text-[#BE123C]">
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-4 py-2.5 text-xs font-medium text-[#A61C2B]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
 
       {/* Quick Templates Strip */}
-      <div className="mb-5 rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] px-4 py-3 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+      <div className="mb-5 rounded-2xl border border-[#DDD6CA] bg-[#FFFFFF] px-4 py-3 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
-            <Sparkles className="h-3.5 w-3.5 text-[#087F72]" />
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
+            <Sparkles className="h-3.5 w-3.5 text-[#C23B1D]" />
             Quick Templates:
           </span>
           {SERVICE_TEMPLATES.map((tpl) => (
             <button
               key={tpl.label}
               onClick={() => openCreateModal(tpl.form)}
-              className="btn-press rounded-lg border border-[#DCE3EC] bg-[#EAEFF5]/80 px-2.5 py-1 text-xs font-medium text-[#101828] hover:border-[#1B1F4B] hover:bg-[#EEF0FB] hover:text-[#1B1F4B] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
+              className="btn-press rounded-lg border border-[#DDD6CA] bg-[#F1EDE5]/80 px-2.5 py-1 text-xs font-medium text-[#1C1A17] hover:border-[#173328] hover:bg-[#E9F0EC] hover:text-[#173328] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328]"
             >
               + {tpl.label}
             </button>
@@ -407,27 +407,27 @@ function AdminServicesContent() {
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] max-w-sm flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Filter services..."
-              className="w-full rounded-xl border border-[#7A869A] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/20"
+              className="w-full rounded-xl border border-[#857D71] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/20"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-2 rounded p-0.5 text-[#475467] hover:bg-[#EAEFF5] hover:text-[#101828]"
+                className="absolute right-2.5 top-2 rounded p-0.5 text-[#665F56] hover:bg-[#F1EDE5] hover:text-[#1C1A17]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#DCE3EC] bg-[#FFFFFF] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#DDD6CA] bg-[#FFFFFF] p-0.5">
             {(
               [
                 { key: 'ALL', label: 'All' },
@@ -438,10 +438,10 @@ function AdminServicesContent() {
               <button
                 key={item.key}
                 onClick={() => setStatusFilter(item.key)}
-                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] ${
+                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] ${
                   statusFilter === item.key
-                    ? 'bg-[#1B1F4B] text-[#FFFFFF] hover:bg-[#14173A]'
-                    : 'text-[#344054] hover:bg-[#EAEFF5] hover:text-[#101828]'
+                    ? 'bg-[#173328] text-[#FFFFFF] hover:bg-[#10241C]'
+                    : 'text-[#4A453E] hover:bg-[#F1EDE5] hover:text-[#1C1A17]'
                 }`}
               >
                 {item.label}
@@ -451,12 +451,12 @@ function AdminServicesContent() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-[#475467]" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#665F56]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort services"
-            className="rounded-xl border border-[#7A869A] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#101828] outline-hidden transition focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/20"
+            className="rounded-xl border border-[#857D71] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1C1A17] outline-hidden transition focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/20"
           >
             <option value="newest">Sort: Newest</option>
             <option value="price_asc">Price: Low-High</option>
@@ -474,10 +474,10 @@ function AdminServicesContent() {
           <button
             key={cat}
             onClick={() => setCategoryFilter(cat)}
-            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] ${
+            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] ${
               categoryFilter === cat
-                ? 'bg-[#1B1F4B] text-[#FFFFFF] hover:bg-[#14173A]'
-                : 'border border-[#DCE3EC] bg-[#FFFFFF] text-[#344054] hover:bg-[#EEF0FB] hover:text-[#1B1F4B]'
+                ? 'bg-[#173328] text-[#FFFFFF] hover:bg-[#10241C]'
+                : 'border border-[#DDD6CA] bg-[#FFFFFF] text-[#4A453E] hover:bg-[#E9F0EC] hover:text-[#173328]'
             }`}
           >
             {cat === 'ALL' ? `All Categories (${services.length})` : cat}
@@ -488,13 +488,13 @@ function AdminServicesContent() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-[#DCE3EC]" />
+            <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-[#DDD6CA]" />
           ))}
         </div>
       ) : filteredServices.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DCE3EC] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
-          <p className="text-sm font-semibold text-[#101828]">No matching services found</p>
-          <p className="mt-1 text-xs text-[#475467]">
+        <div className="rounded-2xl border border-dashed border-[#DDD6CA] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
+          <p className="text-sm font-semibold text-[#1C1A17]">No matching services found</p>
+          <p className="mt-1 text-xs text-[#665F56]">
             Clear your filters or use a Quick Template above to add one.
           </p>
         </div>
@@ -507,8 +507,8 @@ function AdminServicesContent() {
               <div
                 key={svc.id}
                 style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
-                className={`animate-fade-up flex flex-col justify-between rounded-2xl border border-[#DCE3EC] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)] transition hover:-translate-y-0.5 hover:border-[#1B1F4B]/35 hover:shadow-md ${
-                  svc.isActive ? 'bg-[#FFFFFF]' : 'bg-[#EAEFF5]/70 opacity-90'
+                className={`animate-fade-up flex flex-col justify-between rounded-2xl border border-[#DDD6CA] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)] transition hover:-translate-y-0.5 hover:border-[#173328]/35 hover:shadow-md ${
+                  svc.isActive ? 'bg-[#FFFFFF]' : 'bg-[#F1EDE5]/70 opacity-90'
                 }`}
               >
                 <div>
@@ -518,30 +518,30 @@ function AdminServicesContent() {
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                        svc.isActive ? 'text-[#087F72]' : 'text-[#475467]'
+                        svc.isActive ? 'text-[#C23B1D]' : 'text-[#665F56]'
                       }`}
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          svc.isActive ? 'bg-[#087F72]' : 'bg-[#7A869A]'
+                          svc.isActive ? 'bg-[#C23B1D]' : 'bg-[#857D71]'
                         }`}
                       />
                       {svc.isActive ? 'Active' : 'Archived'}
                     </span>
                   </div>
 
-                  <h3 className="mt-3 text-sm font-bold text-[#101828]">{svc.name}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#344054]">
+                  <h3 className="mt-3 text-sm font-bold text-[#1C1A17]">{svc.name}</h3>
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#4A453E]">
                     {svc.description}
                   </p>
                 </div>
 
-                <div className="mt-5 border-t border-[#DCE3EC] pt-3.5">
+                <div className="mt-5 border-t border-[#DDD6CA] pt-3.5">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-lg font-bold text-[#101828] tabular-nums">
+                    <span className="text-lg font-bold text-[#1C1A17] tabular-nums">
                       ${svc.basePrice}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#475467] tabular-nums">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#665F56] tabular-nums">
                       <Clock className="h-3 w-3" />
                       {svc.durationMinutes} min · {jobCount} jobs
                     </span>
@@ -551,7 +551,7 @@ function AdminServicesContent() {
                     <button
                       disabled={isRowBusy}
                       onClick={() => openEditModal(svc)}
-                      className="btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                      className="btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[#173328] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
                     >
                       <Edit3 className="h-3 w-3" />
                       Edit
@@ -561,17 +561,17 @@ function AdminServicesContent() {
                       onClick={() => duplicateService(svc)}
                       title="Duplicate service"
                       aria-label={`Duplicate ${svc.name}`}
-                      className="btn-press flex items-center justify-center rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                      className="btn-press flex items-center justify-center rounded-xl border border-[#173328] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
                     >
                       <Copy className="h-3 w-3" />
                     </button>
                     <button
                       disabled={isRowBusy}
                       onClick={() => toggleActive(svc)}
-                      className={`btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] ${
+                      className={`btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56] ${
                         svc.isActive
-                          ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]'
-                          : 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59] hover:bg-[#99F6E4]/60'
+                          ? 'border-[#F3C2C9] bg-[#FDECEF] text-[#A61C2B] hover:bg-[#FAD6DC]'
+                          : 'border-[#B8CCC1] bg-[#E9F0EC] text-[#173328] hover:bg-[#99F6E4]/60'
                       }`}
                     >
                       {isRowBusy ? (
@@ -594,10 +594,10 @@ function AdminServicesContent() {
           })}
         </div>
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DDD6CA] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#DCE3EC] bg-[#EAEFF5] text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
+              <thead className="border-b border-[#DDD6CA] bg-[#F1EDE5] text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
                 <tr>
                   <th className="px-5 py-3">Service</th>
                   <th className="px-5 py-3">Category</th>
@@ -608,15 +608,15 @@ function AdminServicesContent() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DCE3EC]">
+              <tbody className="divide-y divide-[#DDD6CA]">
                 {filteredServices.map((svc) => {
                   const jobCount = svc.bookingCount ?? svc._count?.bookings ?? 0;
                   const isRowBusy = busyId === svc.id;
                   return (
-                    <tr key={svc.id} className="transition-colors hover:bg-[#DFE7F0]">
+                    <tr key={svc.id} className="transition-colors hover:bg-[#E6E0D5]">
                       <td className="px-5 py-3">
-                        <p className="font-semibold text-[#101828]">{svc.name}</p>
-                        <p className="max-w-md truncate text-[11px] text-[#475467]">
+                        <p className="font-semibold text-[#1C1A17]">{svc.name}</p>
+                        <p className="max-w-md truncate text-[11px] text-[#665F56]">
                           {svc.description}
                         </p>
                       </td>
@@ -625,19 +625,19 @@ function AdminServicesContent() {
                           {svc.category}
                         </span>
                       </td>
-                      <td className="px-5 py-3 font-semibold text-[#101828] tabular-nums">
+                      <td className="px-5 py-3 font-semibold text-[#1C1A17] tabular-nums">
                         ${svc.basePrice}
                       </td>
-                      <td className="px-5 py-3 text-[#344054] tabular-nums">
+                      <td className="px-5 py-3 text-[#4A453E] tabular-nums">
                         {svc.durationMinutes} min
                       </td>
-                      <td className="px-5 py-3 text-[#344054] tabular-nums">{jobCount}</td>
+                      <td className="px-5 py-3 text-[#4A453E] tabular-nums">{jobCount}</td>
                       <td className="px-5 py-3">
                         <span
                           className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                             svc.isActive
-                              ? 'bg-[#CCFBF1] text-[#115E59]'
-                              : 'bg-[#EAEFF5] text-[#344054]'
+                              ? 'bg-[#E9F0EC] text-[#173328]'
+                              : 'bg-[#F1EDE5] text-[#4A453E]'
                           }`}
                         >
                           {svc.isActive ? 'Active' : 'Archived'}
@@ -648,24 +648,24 @@ function AdminServicesContent() {
                           <button
                             disabled={isRowBusy}
                             onClick={() => openEditModal(svc)}
-                            className="btn-press rounded-lg border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                            className="btn-press rounded-lg border border-[#173328] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
                           >
                             Edit
                           </button>
                           <button
                             disabled={isRowBusy}
                             onClick={() => duplicateService(svc)}
-                            className="btn-press rounded-lg border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                            className="btn-press rounded-lg border border-[#173328] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
                           >
                             Clone
                           </button>
                           <button
                             disabled={isRowBusy}
                             onClick={() => toggleActive(svc)}
-                            className={`btn-press inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] ${
+                            className={`btn-press inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56] ${
                               svc.isActive
-                                ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]'
-                                : 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59] hover:bg-[#99F6E4]/60'
+                                ? 'border-[#F3C2C9] bg-[#FDECEF] text-[#A61C2B] hover:bg-[#FAD6DC]'
+                                : 'border-[#B8CCC1] bg-[#E9F0EC] text-[#173328] hover:bg-[#99F6E4]/60'
                             }`}
                           >
                             {isRowBusy && <Loader2 className="h-3 w-3 animate-spin" />}
@@ -690,21 +690,21 @@ function AdminServicesContent() {
 
       {modalOpen && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#1B1F4B]/40 p-4 backdrop-blur-[2px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#173328]/40 p-4 backdrop-blur-[2px]"
           onClick={() => setModalOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#DDD6CA] bg-[#FFFFFF] p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#101828]">
+              <h2 className="text-base font-bold text-[#1C1A17]">
                 {editing ? 'Edit Service' : 'New Service'}
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
                 aria-label="Close service modal"
-                className="rounded-lg p-1 text-[#475467] hover:bg-[#EAEFF5] hover:text-[#101828]"
+                className="rounded-lg p-1 text-[#665F56] hover:bg-[#F1EDE5] hover:text-[#1C1A17]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -712,7 +712,7 @@ function AdminServicesContent() {
 
             {!editing && (
               <div className="mb-4">
-                <p className="mb-1.5 text-[11px] font-semibold text-[#344054]">
+                <p className="mb-1.5 text-[11px] font-semibold text-[#4A453E]">
                   Fill from template
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -721,7 +721,7 @@ function AdminServicesContent() {
                       key={tpl.label}
                       type="button"
                       onClick={() => setForm(tpl.form)}
-                      className="rounded-lg border border-[#DCE3EC] bg-[#EAEFF5] px-2 py-1 text-[11px] font-medium text-[#101828] hover:border-[#1B1F4B] hover:bg-[#EEF0FB] hover:text-[#1B1F4B]"
+                      className="rounded-lg border border-[#DDD6CA] bg-[#F1EDE5] px-2 py-1 text-[11px] font-medium text-[#1C1A17] hover:border-[#173328] hover:bg-[#E9F0EC] hover:text-[#173328]"
                     >
                       {tpl.label}
                     </button>
@@ -731,14 +731,14 @@ function AdminServicesContent() {
             )}
 
             {formError && (
-              <div className="mb-4 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] p-2.5 text-xs font-medium text-[#BE123C]">
+              <div className="mb-4 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] p-2.5 text-xs font-medium text-[#A61C2B]">
                 {formError}
               </div>
             )}
 
             <form onSubmit={handleSave} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#101828]">
+                <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">
                   Service Name
                 </label>
                 <input
@@ -747,12 +747,12 @@ function AdminServicesContent() {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g., Split AC Foam-Jet Service"
-                  className="w-full rounded-xl border border-[#7A869A] bg-[#F5F7FA] px-3 py-2 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1B1F4B]/20"
+                  className="w-full rounded-xl border border-[#857D71] bg-[#FAF8F4] px-3 py-2 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#173328]/20"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#101828]">Category</label>
+                <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">Category</label>
                 <input
                   type="text"
                   required
@@ -760,7 +760,7 @@ function AdminServicesContent() {
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   placeholder="e.g., AC Repair"
-                  className="w-full rounded-xl border border-[#7A869A] bg-[#F5F7FA] px-3 py-2 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1B1F4B]/20"
+                  className="w-full rounded-xl border border-[#857D71] bg-[#FAF8F4] px-3 py-2 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#173328]/20"
                 />
                 <datalist id="service-categories">
                   {SUGGESTED_CATEGORIES.map((c) => (
@@ -770,7 +770,7 @@ function AdminServicesContent() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#101828]">
+                <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">
                   Description
                 </label>
                 <textarea
@@ -779,13 +779,13 @@ function AdminServicesContent() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Scope of work and inclusions..."
-                  className="w-full rounded-xl border border-[#7A869A] bg-[#F5F7FA] px-3 py-2 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1B1F4B]/20"
+                  className="w-full rounded-xl border border-[#857D71] bg-[#FAF8F4] px-3 py-2 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#173328]/20"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#101828]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">
                     Base Price ($)
                   </label>
                   <input
@@ -796,11 +796,11 @@ function AdminServicesContent() {
                     value={form.basePrice}
                     onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
                     placeholder="49"
-                    className="w-full rounded-xl border border-[#7A869A] bg-[#F5F7FA] px-3 py-2 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1B1F4B]/20"
+                    className="w-full rounded-xl border border-[#857D71] bg-[#FAF8F4] px-3 py-2 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#173328]/20"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#101828]">
+                  <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">
                     Duration (mins)
                   </label>
                   <input
@@ -810,34 +810,34 @@ function AdminServicesContent() {
                     required
                     value={form.durationMinutes}
                     onChange={(e) => setForm({ ...form, durationMinutes: e.target.value })}
-                    className="w-full rounded-xl border border-[#7A869A] bg-[#F5F7FA] px-3 py-2 text-xs text-[#101828] outline-hidden transition focus:border-[#1B1F4B] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#1B1F4B]/20"
+                    className="w-full rounded-xl border border-[#857D71] bg-[#FAF8F4] px-3 py-2 text-xs text-[#1C1A17] outline-hidden transition focus:border-[#173328] focus:bg-[#FFFFFF] focus:ring-2 focus:ring-[#173328]/20"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 pt-1 text-xs font-medium text-[#101828]">
+              <label className="flex items-center gap-2 pt-1 text-xs font-medium text-[#1C1A17]">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="h-3.5 w-3.5 rounded border-[#7A869A] accent-[#1B1F4B]"
+                  className="h-3.5 w-3.5 rounded border-[#857D71] accent-[#173328]"
                 />
                 Published in customer catalog
               </label>
 
-              <div className="flex justify-end gap-2 border-t border-[#DCE3EC] pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#DDD6CA] pt-3">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={() => setModalOpen(false)}
-                  className="btn-press rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                  className="btn-press rounded-xl border border-[#173328] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#087F72] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#06675D] active:bg-[#05524A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                  className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C23B1D] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A82F15] active:bg-[#8E2610] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
                 >
                   {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Service'}
@@ -855,8 +855,8 @@ export default function AdminServicesPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#F5F7FA]">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#1B1F4B] border-t-transparent" />
+        <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4]">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#173328] border-t-transparent" />
         </div>
       }
     >

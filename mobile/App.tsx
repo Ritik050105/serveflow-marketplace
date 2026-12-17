@@ -172,7 +172,7 @@ export default function App() {
           />
           <ActivityIndicator
             size="small"
-            color={PALETTE_SPEC.brand.darkSpark}
+            color={PALETTE_SPEC.brand.darkKeystone}
             style={styles.bootSpinner}
           />
         </View>

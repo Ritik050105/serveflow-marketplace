@@ -6,46 +6,76 @@ import {
   ArrowRight,
   Briefcase,
   CalendarCheck,
-  CheckCircle2,
   Clock,
   Compass,
   LayoutGrid,
   LogIn,
   ShieldCheck,
-  Sparkles,
   Star,
-  Wrench,
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
 import { getServiceImage } from '@/lib/serviceImages';
 import type { ServiceItem, User } from '@/lib/types';
 
+const CORE_TRADES = [
+  {
+    num: '01',
+    name: 'Home Cleaning',
+    tag: 'Deep & Upholstery Care',
+    img: '/images/cat-cleaning.jpg',
+  },
+  {
+    num: '02',
+    name: 'Plumbing',
+    tag: 'Leaks, Drains & Fixtures',
+    img: '/images/cat-plumbing.jpg',
+  },
+  {
+    num: '03',
+    name: 'Electrician',
+    tag: 'Wiring, Fans & Panels',
+    img: '/images/cat-electrical.jpg',
+  },
+  {
+    num: '04',
+    name: 'AC Repair',
+    tag: 'Foam-Jet & Gas Service',
+    img: '/images/cat-ac.jpg',
+  },
+  {
+    num: '05',
+    name: 'Carpentry',
+    tag: 'Doors, Cabinets & Joinery',
+    img: '/images/cat-carpentry.jpg',
+  },
+];
+
 const HOW_IT_WORKS = [
   {
     step: '01',
     title: 'Choose a Verified Service',
     description:
-      'Browse transparent upfront rates, estimated job duration, and real customer ratings before you book.',
+      'Compare upfront base rates, job duration, and verified customer ratings before you schedule.',
     icon: Compass,
   },
   {
     step: '02',
-    title: 'Lock Your Arrival Slot',
+    title: 'Lock Your Arrival Window',
     description:
-      'Pick a convenient date and 2-hour arrival window protected by real-time slot conflict guards.',
+      'Select a convenient date and 2-hour arrival window protected by automated overlap prevention.',
     icon: CalendarCheck,
   },
   {
     step: '03',
     title: 'Track & Rate Completion',
     description:
-      'Follow your vetted pro from acceptance through completion, then leave a 1–5 star verified review.',
+      'Follow your vetted mender from dispatch through completion, then leave a 1–5 star review.',
     icon: ShieldCheck,
   },
 ];
 
-export default function HomeCraftLandingPage() {
+export default function MenderLandingPage() {
   const [featured, setFeatured] = useState<ServiceItem[]>([]);
   const [totalServices, setTotalServices] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
@@ -112,252 +142,225 @@ export default function HomeCraftLandingPage() {
 
   return (
     <PortalShell>
-      <div className="space-y-10 pb-8">
-        {/* Asymmetric Editorial Bento Hero with Architectural Grid & Glassmorphism */}
-        <section className="bento-card animate-fade-up relative overflow-hidden rounded-3xl p-6 sm:p-10 lg:p-12">
-          <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-85" />
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#087F72]/12 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#1B1F4B]/10 blur-3xl" />
-
-          <div className="relative grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
-            <div className="flex flex-col justify-between gap-6 lg:col-span-7">
+      <div className="space-y-12 pb-10">
+        {/* Editorial Studio Hero: Warm Gesso Canvas, Balanced 7:5 Grid & Crisp Folio Frame */}
+        <section className="animate-fade-up rounded-2xl border border-[#DDD6CA] bg-white p-6 sm:p-10 lg:p-12">
+          <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
+            {/* Left 7 Cols: Editorial Eyebrow, Optical Serif Headline & Assurance Ledger */}
+            <div className="flex flex-col justify-between gap-7 lg:col-span-7">
               <div className="space-y-5">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-3 py-1 text-xs font-semibold text-[#1B1F4B]">
-                    <Sparkles className="h-3.5 w-3.5 text-[#087F72]" />
-                    Conflict-Guarded Scheduling
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#173328]">
+                    <span className="h-px w-5 bg-[#C23B1D]" />
+                    Verified Home Repair &amp; Upkeep
                   </span>
 
-                  {/* Role-Aware Personalized Status Chip */}
                   {currentUser?.role === 'CUSTOMER' && (
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#5EEAD4] bg-[#CCFBF1]/70 px-3 py-1 text-xs font-semibold text-[#115E59]">
-                      <span className="h-2 w-2 rounded-full bg-[#087F72]" />
-                      Welcome back, {currentUser.name} · Customer
-                    </div>
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#B8CCC1] bg-[#E9F0EC] px-3 py-0.5 text-[11px] font-semibold text-[#173328]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1E4D3B]" />
+                      Welcome back, {currentUser.name}
+                    </span>
                   )}
 
                   {currentUser?.role === 'PROVIDER' && (
-                    <div
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+                    <span
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
                         currentUser.providerStatus === 'APPROVED'
-                          ? 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59]'
+                          ? 'border-[#B8CCC1] bg-[#E9F0EC] text-[#173328]'
                           : currentUser.providerStatus === 'SUSPENDED'
-                            ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C]'
-                            : 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
+                            ? 'border-[#F3C2C9] bg-[#FDECEF] text-[#A61C2B]'
+                            : 'border-[#E8D3A1] bg-[#FBF3E0] text-[#8C5A08]'
                       }`}
                     >
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          currentUser.providerStatus === 'APPROVED'
-                            ? 'bg-[#087F72]'
-                            : currentUser.providerStatus === 'SUSPENDED'
-                              ? 'bg-[#E11D48]'
-                              : 'bg-[#D97706]'
-                        }`}
-                      />
                       {currentUser.name} ·{' '}
                       {currentUser.providerStatus === 'APPROVED'
-                        ? 'Verified Pro'
+                        ? 'Verified Mender'
                         : currentUser.providerStatus === 'SUSPENDED'
                           ? 'Account Suspended'
                           : 'Pending Approval'}
-                    </div>
+                    </span>
                   )}
 
                   {currentUser?.role === 'ADMIN' && (
-                    <div className="inline-flex items-center gap-2 rounded-full border border-[#C7CDF0] bg-white px-3 py-1 text-xs font-semibold text-[#1B1F4B]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#087F72]" />
-                      {currentUser.name} · Administrator
-                    </div>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6CA] bg-[#F1EDE5] px-3 py-0.5 text-[11px] font-semibold text-[#1C1A17]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#173328]" />
+                      {currentUser.name} · Operations
+                    </span>
                   )}
                 </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-[#101828] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
-                Verified home services,{' '}
-                <span className="text-[#087F72]">scheduled on your time.</span>
-              </h1>
+                <h1 className="font-editorial text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#1C1A17] sm:text-5xl">
+                  Booked &amp; mended,{' '}
+                  <span className="text-[#C23B1D]">right on schedule.</span>
+                </h1>
 
-              <p className="max-w-xl text-sm leading-relaxed text-[#344054] sm:text-base">
-                Book vetted home cleaning, plumbing, electrical, AC repair, and carpentry specialists
-                with transparent upfront pricing and real-time progress tracking.
-              </p>
+                <p className="max-w-xl text-sm leading-relaxed text-[#4A453E] sm:text-base">
+                  Hire vetted specialists for home cleaning, plumbing, electrical, AC servicing, and
+                  carpentry—with upfront fixed rates, conflict-guarded arrival windows, and live
+                  progress tracking.
+                </p>
 
-              {/* Dynamic Role-Responsive Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                {!currentUser && (
-                  <>
-                    <Link
-                      href="/explore"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#087F72] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#06675D] active:bg-[#05524A]"
-                    >
-                      Explore Services
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/signup?role=PROVIDER"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#1B1F4B] px-5 py-3 text-sm font-semibold text-[#F5F7FA] shadow-sm hover:bg-[#14173A] active:bg-[#0E102B]"
-                    >
-                      <Briefcase className="h-4 w-4 text-[#2DD4BF]" />
-                      Join as Provider
-                    </Link>
-                    <Link
-                      href="/login"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#1B1F4B] bg-white px-5 py-3 text-sm font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB]"
-                    >
-                      <LogIn className="h-4 w-4" />
-                      Sign In
-                    </Link>
-                  </>
-                )}
+                {/* Role-Responsive Actions */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  {!currentUser && (
+                    <>
+                      <Link
+                        href="/explore"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15] active:bg-[#8E2610]"
+                      >
+                        Explore Services
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href="/signup?role=PROVIDER"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#173328] px-5 py-3 text-sm font-semibold text-[#FAF8F4] hover:bg-[#10241C]"
+                      >
+                        <Briefcase className="h-4 w-4 text-[#E0A334]" />
+                        Join as Mender
+                      </Link>
+                      <Link
+                        href="/login"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#173328] bg-white px-5 py-3 text-sm font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                      >
+                        <LogIn className="h-4 w-4" />
+                        Sign In
+                      </Link>
+                    </>
+                  )}
 
-                {currentUser?.role === 'CUSTOMER' && (
-                  <>
-                    <Link
-                      href="/explore"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#087F72] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#06675D] active:bg-[#05524A]"
-                    >
-                      Book a Service
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/my-bookings"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#1B1F4B] px-5 py-3 text-sm font-semibold text-[#F5F7FA] shadow-sm hover:bg-[#14173A] active:bg-[#0E102B]"
-                    >
-                      <CalendarCheck className="h-4 w-4 text-[#2DD4BF]" />
-                      My Bookings
-                    </Link>
-                  </>
-                )}
+                  {currentUser?.role === 'CUSTOMER' && (
+                    <>
+                      <Link
+                        href="/explore"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15]"
+                      >
+                        Book a Service
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href="/my-bookings"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#173328] px-5 py-3 text-sm font-semibold text-[#FAF8F4] hover:bg-[#10241C]"
+                      >
+                        <CalendarCheck className="h-4 w-4 text-[#E0A334]" />
+                        My Bookings
+                      </Link>
+                    </>
+                  )}
 
-                {currentUser?.role === 'PROVIDER' && (
-                  <>
-                    <Link
-                      href="/provider"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#087F72] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#06675D] active:bg-[#05524A]"
-                    >
-                      <Briefcase className="h-4 w-4" />
-                      Open Provider Workbench
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/explore"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#1B1F4B] bg-white px-5 py-3 text-sm font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB]"
-                    >
-                      <Compass className="h-4 w-4" />
-                      Browse Catalog
-                    </Link>
-                  </>
-                )}
+                  {currentUser?.role === 'PROVIDER' && (
+                    <>
+                      <Link
+                        href="/provider"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15]"
+                      >
+                        <Briefcase className="h-4 w-4" />
+                        Open Mender Workbench
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href="/explore"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#173328] bg-white px-5 py-3 text-sm font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                      >
+                        <Compass className="h-4 w-4" />
+                        Browse Catalog
+                      </Link>
+                    </>
+                  )}
 
-                {currentUser?.role === 'ADMIN' && (
-                  <>
-                    <Link
-                      href="/admin"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#087F72] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#06675D] active:bg-[#05524A]"
-                    >
-                      <LayoutGrid className="h-4 w-4" />
-                      Open Admin Console
-                      <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/bookings"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#1B1F4B] px-5 py-3 text-sm font-semibold text-[#F5F7FA] shadow-sm hover:bg-[#14173A] active:bg-[#0E102B]"
-                    >
-                      Dispatch Queue
-                    </Link>
-                    <Link
-                      href="/explore"
-                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#1B1F4B] bg-white px-5 py-3 text-sm font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB]"
-                    >
-                      Public Catalog
-                    </Link>
-                  </>
-                )}
+                  {currentUser?.role === 'ADMIN' && (
+                    <>
+                      <Link
+                        href="/admin"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15]"
+                      >
+                        <LayoutGrid className="h-4 w-4" />
+                        Open Admin Console
+                        <ArrowRight className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href="/bookings"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#173328] px-5 py-3 text-sm font-semibold text-[#FAF8F4] hover:bg-[#10241C]"
+                      >
+                        Dispatch Queue
+                      </Link>
+                      <Link
+                        href="/explore"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#173328] bg-white px-5 py-3 text-sm font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                      >
+                        Public Catalog
+                      </Link>
+                    </>
+                  )}
+                </div>
               </div>
-              </div>
 
-              {/* Balanced Bottom Assurance Strip to Align Column Baselines */}
-              <div className="grid grid-cols-3 gap-3 border-t border-[#DCE3EC] pt-5">
-                <div className="tactile-well rounded-xl px-3.5 py-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475467]">
+              {/* Balanced Bottom Editorial Assurance Ledger */}
+              <div className="grid grid-cols-3 border-t border-[#DDD6CA] pt-5">
+                <div className="pr-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#665F56]">
                     Pricing
                   </p>
-                  <p className="mt-0.5 text-xs font-bold text-[#101828]">Upfront Fixed Rates</p>
+                  <p className="mt-1 text-xs font-bold text-[#1C1A17] sm:text-sm">
+                    Upfront Fixed Rates
+                  </p>
                 </div>
-                <div className="tactile-well rounded-xl px-3.5 py-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475467]">
+                <div className="border-x border-[#DDD6CA] px-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#665F56]">
                     Quality
                   </p>
-                  <p className="mt-0.5 text-xs font-bold text-[#101828]">Admin-Vetted Pros</p>
-                </div>
-                <div className="tactile-well rounded-xl px-3.5 py-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475467]">
-                    Scheduling
+                  <p className="mt-1 text-xs font-bold text-[#1C1A17] sm:text-sm">
+                    Admin-Vetted Pros
                   </p>
-                  <p className="mt-0.5 text-xs font-bold text-[#101828]">Zero Double-Booking</p>
+                </div>
+                <div className="pl-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#665F56]">
+                    Arrival
+                  </p>
+                  <p className="mt-1 text-xs font-bold text-[#1C1A17] sm:text-sm">
+                    2-Hr Guarded Slots
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Right Editorial Hero Photo & Glassmorphic Architectural Indigo Trust Anchor */}
-            <div className="relative lg:col-span-5">
-              <div className="glass-dark flex h-full flex-col justify-between overflow-hidden rounded-2xl text-[#F5F7FA]">
-                <div className="relative h-48 w-full overflow-hidden sm:h-52">
+            {/* Right 5 Cols: Clean Gallery Photo Frame & Architectural Ledger Folio */}
+            <div className="lg:col-span-5">
+              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#DDD6CA] bg-[#FAF8F4] p-2.5">
+                <div className="overflow-hidden rounded-xl border border-[#DDD6CA] bg-[#F1EDE5]">
                   <img
                     src="/images/hero-home.jpg"
-                    alt="Verified HomeCraft home service specialist arriving at a sunlit modern home"
-                    className="h-full w-full object-cover object-center"
+                    alt="Verified Mender specialist arriving at a bright modern home"
+                    className="aspect-[4/3] w-full object-cover object-center"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E102B] via-[#1B1F4B]/35 to-transparent" />
-                  <div className="glass-pill animate-float-slow absolute left-4 top-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold text-[#1B1F4B]">
-                    <span className="h-2 w-2 rounded-full bg-[#087F72]" />
-                    {totalServices !== null
-                      ? `${totalServices} Verified Services Live`
-                      : 'Verified Services Live'}
-                  </div>
-                  <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between">
-                    <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-wider text-[#F59E0B]">
-                        HomeCraft Standard
-                      </p>
-                      <p className="font-display text-base font-bold text-white">
-                        Engineered for Reliability
-                      </p>
-                    </div>
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#C7CDF0]/25 bg-[#0E102B]/90 text-[#2DD4BF] backdrop-blur-xs">
-                      <Wrench className="h-4 w-4" />
-                    </span>
-                  </div>
                 </div>
 
-                <div className="p-5 sm:p-6">
-                  <ul className="space-y-3 text-xs text-[#CBD5E1] sm:text-sm">
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
-                      <span>Upfront base rates with zero surprise dispatch markups</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2DD4BF]" />
-                      <span>Admin-vetted specialists with verified ratings &amp; job history</span>
-                    </li>
-                    <li className="flex items-start gap-2.5">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#F59E0B]" />
-                      <span>2-hour arrival windows with automatic overlap prevention</span>
-                    </li>
-                  </ul>
+                <div className="px-2.5 pb-2 pt-4">
+                  <div className="flex items-center justify-between border-b border-[#DDD6CA] pb-3">
+                    <div>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C23B1D]">
+                        Mender Standard
+                      </p>
+                      <p className="font-editorial text-lg font-semibold text-[#1C1A17]">
+                        Built for the Modern Home
+                      </p>
+                    </div>
+                    <span className="rounded-lg border border-[#B8CCC1] bg-[#E9F0EC] px-2.5 py-1 font-mono-num text-xs font-bold text-[#173328]">
+                      {totalServices ?? 8} Live
+                    </span>
+                  </div>
 
-                  <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-[#2E346E] bg-[#0E102B]/90 p-3 text-center">
-                    <div>
-                      <p className="font-mono-num text-lg font-bold text-white">5</p>
-                      <p className="text-[11px] text-[#CBD5E1]">Daily Slots</p>
+                  <div className="mt-3 grid grid-cols-3 text-center">
+                    <div className="pr-2">
+                      <p className="font-mono-num text-lg font-bold text-[#173328]">5</p>
+                      <p className="text-[11px] text-[#665F56]">Daily Windows</p>
                     </div>
-                    <div className="border-x border-[#2E346E]">
-                      <p className="font-mono-num text-lg font-bold text-[#2DD4BF]">100%</p>
-                      <p className="text-[11px] text-[#CBD5E1]">Vetted Pros</p>
+                    <div className="border-x border-[#DDD6CA] px-2">
+                      <p className="font-mono-num text-lg font-bold text-[#173328]">100%</p>
+                      <p className="text-[11px] text-[#665F56]">Vetted Pros</p>
                     </div>
-                    <div>
-                      <p className="font-mono-num text-lg font-bold text-[#F59E0B]">5.0★</p>
-                      <p className="text-[11px] text-[#CBD5E1]">Review System</p>
+                    <div className="pl-2">
+                      <p className="font-mono-num text-lg font-bold text-[#8C5A08]">5.0★</p>
+                      <p className="text-[11px] text-[#665F56]">Rated Work</p>
                     </div>
                   </div>
                 </div>
@@ -366,49 +369,59 @@ export default function HomeCraftLandingPage() {
           </div>
         </section>
 
-        {/* Interactive Trade Category Bento Strip */}
-        <section className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { name: 'Home Cleaning', tag: 'Deep Clean & Sofa Care', img: '/images/cat-cleaning.jpg' },
-            { name: 'Plumbing', tag: 'Leaks, Drains & Fixtures', img: '/images/cat-plumbing.jpg' },
-            { name: 'Electrician', tag: 'Wiring, Fans & Panels', img: '/images/cat-electrical.jpg' },
-            { name: 'AC Repair', tag: 'Foam-Jet & Gas Service', img: '/images/cat-ac.jpg' },
-          ].map((cat) => (
+        {/* All 5 Core Trades Directory Strip */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between border-b border-[#DDD6CA] pb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#665F56]">
+              Browse by Specialty
+            </span>
             <Link
-              key={cat.name}
-              href={`/explore?category=${encodeURIComponent(cat.name)}`}
-              className="bento-card bento-card-interactive group flex items-center gap-3.5 rounded-2xl p-3.5"
+              href="/explore"
+              className="text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
             >
-              <img
-                src={cat.img}
-                alt={cat.name}
-                className="h-14 w-14 shrink-0 rounded-xl border border-[#DCE3EC] object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="font-display truncate text-sm font-bold text-[#101828] group-hover:text-[#087F72]">
-                  {cat.name}
-                </p>
-                <p className="truncate text-xs text-[#475467]">{cat.tag}</p>
-              </div>
-              <ArrowRight className="arrow-slide h-4 w-4 shrink-0 text-[#475467] group-hover:text-[#087F72]" />
+              All categories →
             </Link>
-          ))}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {CORE_TRADES.map((cat) => (
+              <Link
+                key={cat.name}
+                href={`/explore?category=${encodeURIComponent(cat.name)}`}
+                className="editorial-card bento-card-interactive group flex items-center gap-3 rounded-xl p-3"
+              >
+                <img
+                  src={cat.img}
+                  alt={cat.name}
+                  className="h-12 w-12 shrink-0 rounded-lg border border-[#DDD6CA] object-cover transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-mono-num text-[10px] font-semibold text-[#C23B1D]">
+                    {cat.num}
+                  </p>
+                  <p className="truncate text-sm font-bold text-[#1C1A17] group-hover:text-[#173328]">
+                    {cat.name}
+                  </p>
+                  <p className="truncate text-[11px] text-[#665F56]">{cat.tag}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </section>
 
-        {/* Live Featured Services Preview */}
+        {/* Live Featured Services Spotlight Grid */}
         <section className="space-y-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-                Live Marketplace Catalog
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C23B1D]">
+                Curated Service Ledger
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#101828]">
+              <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#1C1A17] sm:text-3xl">
                 Featured Home Services
               </h2>
             </div>
             <Link
               href={catalogHeaderCta.href}
-              className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#DCE3EC] bg-white px-4 py-2 text-xs font-semibold text-[#1B1F4B] hover:border-[#C7CDF0] hover:bg-[#EEF0FB] sm:self-auto"
+              className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#DDD6CA] bg-white px-4 py-2 text-xs font-semibold text-[#173328] hover:border-[#173328] hover:bg-[#F1EDE5] sm:self-auto"
             >
               {catalogHeaderCta.label}
               <ArrowRight className="h-3.5 w-3.5" />
@@ -417,32 +430,28 @@ export default function HomeCraftLandingPage() {
 
           {loading ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3].map((i) => (
+              {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className={`skeleton-shimmer h-80 rounded-2xl border border-[#DCE3EC] ${
+                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DDD6CA] ${
                     i === 1 ? 'sm:col-span-2 lg:col-span-2' : ''
                   }`}
                 />
               ))}
             </div>
           ) : featured.length === 0 ? (
-            <div className="material-card rounded-2xl p-8 text-center">
-              <p className="text-sm font-semibold text-[#101828]">
-                Explore our full catalog of home services
+            <div className="editorial-card rounded-2xl p-8 text-center">
+              <p className="text-sm font-semibold text-[#1C1A17]">
+                Explore our complete catalog of home services
               </p>
-              <p className="mt-1 text-xs text-[#475467]">
-                Cleaning, plumbing, electrical, AC maintenance, and carpentry ready to book.
+              <p className="mt-1 text-xs text-[#665F56]">
+                Cleaning, plumbing, electrical, AC maintenance, and carpentry ready to schedule.
               </p>
               <Link
                 href={catalogHeaderCta.href}
-                className="btn-press mt-4 inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#087F72] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06675D]"
+                className="btn-press mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#C23B1D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A82F15]"
               >
-                {currentUser?.role === 'PROVIDER'
-                  ? 'Open Provider Workbench'
-                  : currentUser?.role === 'ADMIN'
-                    ? 'Manage Services'
-                    : 'Open Service Catalog'}
+                Open Catalog
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -451,104 +460,114 @@ export default function HomeCraftLandingPage() {
               {featured.map((svc, idx) => {
                 const isSpotlight = featured.length >= 4 && idx === 0;
                 return (
-                <Link
-                  key={svc.id}
-                  href={cardActionMeta.href}
-                  style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                  className={`bento-card bento-card-interactive animate-fade-up group flex flex-col justify-between overflow-hidden rounded-2xl ${
-                    isSpotlight ? 'sm:col-span-2 lg:col-span-2' : ''
-                  }`}
-                >
-                  <div>
-                    <div className="relative h-40 w-full overflow-hidden bg-[#EAEFF5]">
+                  <Link
+                    key={svc.id}
+                    href={cardActionMeta.href}
+                    style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
+                    className={`editorial-card bento-card-interactive animate-fade-up group overflow-hidden rounded-2xl ${
+                      isSpotlight
+                        ? 'sm:col-span-2 sm:grid sm:grid-cols-12 lg:col-span-2'
+                        : 'flex flex-col justify-between'
+                    }`}
+                  >
+                    <div
+                      className={
+                        isSpotlight
+                          ? 'relative h-56 overflow-hidden bg-[#F1EDE5] sm:col-span-6 sm:h-full'
+                          : 'relative h-44 w-full overflow-hidden bg-[#F1EDE5]'
+                      }
+                    >
                       <img
                         src={getServiceImage(svc.name, svc.category)}
                         alt={`${svc.name} — ${svc.category}`}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B1F4B]/55 via-transparent to-transparent" />
-                      <span className="absolute bottom-2.5 left-3 rounded-lg border border-white/25 bg-[#1B1F4B]/85 px-2.5 py-1 text-[11px] font-semibold text-[#F5F7FA] backdrop-blur-xs">
-                        {svc.category}
-                      </span>
                     </div>
 
-                    <div className="p-5 pb-0">
-                      <div className="flex items-center justify-between gap-2 text-xs text-[#475467]">
-                        {svc.avgRating != null ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#101828] tabular-nums">
-                            <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
-                            {svc.avgRating}
-                            {svc.reviewCount ? (
-                              <span className="font-normal text-[#475467]">
-                                ({svc.reviewCount})
-                              </span>
-                            ) : null}
+                    <div
+                      className={
+                        isSpotlight
+                          ? 'flex flex-col justify-between p-6 sm:col-span-6'
+                          : 'flex flex-1 flex-col justify-between p-5'
+                      }
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#665F56]">
+                          <span className="rounded-md border border-[#B8CCC1] bg-[#E9F0EC] px-2 py-0.5 text-[11px] font-semibold text-[#173328]">
+                            {svc.category}
                           </span>
-                        ) : (
-                          <span className="text-[11px] font-medium text-[#475467]">Featured</span>
-                        )}
-                        <span className="inline-flex items-center gap-1 tabular-nums">
-                          <Clock className="h-3.5 w-3.5" />
-                          {svc.durationMinutes} min
+                          <div className="flex items-center gap-2">
+                            {svc.avgRating != null && (
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#1C1A17] tabular-nums">
+                                <Star className="h-3.5 w-3.5 fill-[#B5780C] text-[#B5780C]" />
+                                {svc.avgRating}
+                                {svc.reviewCount ? (
+                                  <span className="font-normal text-[#665F56]">
+                                    ({svc.reviewCount})
+                                  </span>
+                                ) : null}
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1 tabular-nums">
+                              <Clock className="h-3.5 w-3.5" />
+                              {svc.durationMinutes} min
+                            </span>
+                          </div>
+                        </div>
+
+                        <h3 className="mt-3 text-base font-bold text-[#1C1A17] transition group-hover:text-[#173328]">
+                          {svc.name}
+                        </h3>
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4A453E]">
+                          {svc.description}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 flex items-center justify-between border-t border-[#DDD6CA] pt-3.5">
+                        <div>
+                          <p className="text-[11px] text-[#665F56]">Starting at</p>
+                          <p className="font-mono-num text-lg font-bold text-[#1C1A17]">
+                            ${svc.basePrice}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C23B1D] transition group-hover:translate-x-0.5 group-hover:text-[#A82F15]">
+                          {cardActionMeta.label} <ArrowRight className="h-3.5 w-3.5" />
                         </span>
                       </div>
-                      <h3 className="mt-2.5 text-base font-bold text-[#101828] transition group-hover:text-[#1B1F4B]">
-                        {svc.name}
-                      </h3>
-                      <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#344054]">
-                        {svc.description}
-                      </p>
                     </div>
-                  </div>
-
-                  <div className="m-5 mb-5 mt-4 flex items-center justify-between border-t border-[#DCE3EC] pt-3.5">
-                    <div>
-                      <p className="text-[11px] text-[#475467]">Starting at</p>
-                      <p className="text-lg font-bold text-[#101828] tabular-nums">
-                        ${svc.basePrice}
-                      </p>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#087F72] transition group-hover:translate-x-0.5 group-hover:text-[#06675D]">
-                      {cardActionMeta.label} <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </Link>
+                  </Link>
                 );
               })}
             </div>
           )}
         </section>
 
-        {/* 3-Step How HomeCraft Works */}
-        <section className="space-y-5">
+        {/* 3-Step Workflow Ledger */}
+        <section className="space-y-5 border-t border-[#DDD6CA] pt-10">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#2563EB]">
-              Simple Workflow
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E4D3B]">
+              How It Works
             </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#101828]">
-              How HomeCraft Works
+            <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#1C1A17] sm:text-3xl">
+              Three steps from request to resolution
             </h2>
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            {HOW_IT_WORKS.map((item, idx) => {
+            {HOW_IT_WORKS.map((item) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.step}
-                  style={{ animationDelay: `${idx * 60}ms` }}
-                  className="material-card animate-fade-up rounded-2xl p-6"
-                >
+                <div key={item.step} className="editorial-card rounded-2xl p-6">
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1F4B] text-[#2DD4BF]">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <span className="text-xs font-bold tracking-widest text-[#475467] tabular-nums">
+                    <span className="font-mono-num text-xs font-bold text-[#C23B1D]">
                       STEP {item.step}
                     </span>
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD6CA] bg-[#F1EDE5] text-[#173328]">
+                      <Icon className="h-4 w-4" />
+                    </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#101828]">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#344054]">
+                  <h3 className="mt-4 text-base font-bold text-[#1C1A17]">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#4A453E]">
                     {item.description}
                   </p>
                 </div>

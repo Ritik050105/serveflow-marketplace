@@ -1,23 +1,23 @@
 {
   "expo": {
-    "name": "HomeCraft",
-    "slug": "homecraft-marketplace",
+    "name": "Mender",
+    "slug": "mender-marketplace",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/homecraft-icon.jpg",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/homecraft-icon.jpg",
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1B1F4B"
+      "backgroundColor": "#173328"
     },
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/homecraft-icon.jpg",
-        "backgroundColor": "#1B1F4B"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#173328"
       }
     },
     "plugins": [

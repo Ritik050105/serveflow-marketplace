@@ -33,10 +33,10 @@ import type {
 
 const STATUS_META: Array<{ key: BookingStatus; label: string; color: string }> = [
   { key: 'PENDING', label: 'Pending', color: 'bg-[#D97706]' },
-  { key: 'ACCEPTED', label: 'Accepted', color: 'bg-[#2563EB]' },
-  { key: 'IN_PROGRESS', label: 'In Progress', color: 'bg-[#1B1F4B]' },
-  { key: 'COMPLETED', label: 'Completed', color: 'bg-[#087F72]' },
-  { key: 'CANCELLED', label: 'Cancelled', color: 'bg-[#7A869A]' },
+  { key: 'ACCEPTED', label: 'Accepted', color: 'bg-[#1E4D3B]' },
+  { key: 'IN_PROGRESS', label: 'In Progress', color: 'bg-[#173328]' },
+  { key: 'COMPLETED', label: 'Completed', color: 'bg-[#C23B1D]' },
+  { key: 'CANCELLED', label: 'Cancelled', color: 'bg-[#857D71]' },
 ];
 
 function initialsOf(name: string) {
@@ -121,7 +121,7 @@ export default function AdminOverviewPage() {
 
   const categoryDonutSegments = useMemo(() => {
     if (!metrics?.categoryStats) return [];
-    const palette = ['#087F72', '#1B1F4B', '#2563EB', '#F59E0B', '#7C3AED'];
+    const palette = ['#173328', '#C23B1D', '#21568A', '#9E6610', '#6E3B63', '#4A8C6F'];
     return metrics.categoryStats.map((c, idx) => ({
       key: c.category,
       label: c.category,
@@ -149,7 +149,7 @@ export default function AdminOverviewPage() {
         <>
           <Link
             href="/services?new=1"
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#087F72] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#06675D] active:bg-[#05524A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FA]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-[#C23B1D] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A82F15] active:bg-[#8E2610] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4]"
           >
             <Plus className="h-3.5 w-3.5" />
             New Service
@@ -157,7 +157,7 @@ export default function AdminOverviewPage() {
           <button
             onClick={loadDashboard}
             disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FA] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#173328] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -166,14 +166,14 @@ export default function AdminOverviewPage() {
       }
     >
       {error && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-3 text-xs font-medium text-[#BE123C]">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-4 py-3 text-xs font-medium text-[#A61C2B]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
           <button
             onClick={loadDashboard}
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#FDA4AF] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#F3C2C9] bg-[#FFFFFF] px-3 py-1 text-xs font-semibold text-[#A61C2B] hover:bg-[#FAD6DC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328]"
           >
             <RefreshCw className="h-3 w-3" />
             Retry
@@ -185,12 +185,12 @@ export default function AdminOverviewPage() {
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="skeleton-shimmer h-28 rounded-2xl border border-[#DCE3EC]" />
+              <div key={i} className="skeleton-shimmer h-28 rounded-2xl border border-[#DDD6CA]" />
             ))}
           </div>
           <div className="grid gap-5 lg:grid-cols-3">
-            <div className="skeleton-shimmer h-64 rounded-2xl border border-[#DCE3EC] lg:col-span-2" />
-            <div className="skeleton-shimmer h-64 rounded-2xl border border-[#DCE3EC]" />
+            <div className="skeleton-shimmer h-64 rounded-2xl border border-[#DDD6CA] lg:col-span-2" />
+            <div className="skeleton-shimmer h-64 rounded-2xl border border-[#DDD6CA]" />
           </div>
         </div>
       ) : metrics ? (
@@ -202,14 +202,14 @@ export default function AdminOverviewPage() {
               style={{ animationDelay: '0ms' }}
               className="bento-card bento-card-interactive animate-fade-up group rounded-2xl p-5"
             >
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Registered Users</span>
-                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#EEF0FB] text-[#1B1F4B]">
+                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#E9F0EC] text-[#173328]">
                   <Users className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-end justify-between gap-2">
-                <p className="font-display text-2xl font-extrabold tracking-tight text-[#101828] tabular-nums">
+                <p className="font-display text-2xl font-extrabold tracking-tight text-[#1C1A17] tabular-nums">
                   {metrics.totalUsers}
                 </p>
                 <SparklineSvg
@@ -219,11 +219,11 @@ export default function AdminOverviewPage() {
                     metrics.totalUsers - 1,
                     metrics.totalUsers,
                   ]}
-                  color="#1B1F4B"
+                  color="#173328"
                   label="User growth"
                 />
               </div>
-              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#475467]">
+              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#665F56]">
                 {metrics.totalCustomers} customers · {metrics.totalProviders} pros
               </p>
             </Link>
@@ -233,14 +233,14 @@ export default function AdminOverviewPage() {
               style={{ animationDelay: '50ms' }}
               className="bento-card bento-card-interactive animate-fade-up group rounded-2xl p-5"
             >
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Verified Providers</span>
-                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#CCFBF1] text-[#087F72]">
+                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#E9F0EC] text-[#C23B1D]">
                   <UserCheck className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-end justify-between gap-2">
-                <p className="font-display text-2xl font-extrabold tracking-tight text-[#101828] tabular-nums">
+                <p className="font-display text-2xl font-extrabold tracking-tight text-[#1C1A17] tabular-nums">
                   {metrics.activeProviders}
                 </p>
                 <SparklineSvg
@@ -249,11 +249,11 @@ export default function AdminOverviewPage() {
                     metrics.activeProviders,
                     metrics.activeProviders + metrics.pendingProviders,
                   ]}
-                  color="#087F72"
+                  color="#C23B1D"
                   label="Provider capacity"
                 />
               </div>
-              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#475467]">
+              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#665F56]">
                 {metrics.pendingProviders} pending · {metrics.suspendedProviders} suspended
               </p>
             </Link>
@@ -263,14 +263,14 @@ export default function AdminOverviewPage() {
               style={{ animationDelay: '100ms' }}
               className="bento-card bento-card-interactive animate-fade-up group rounded-2xl p-5"
             >
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Total Bookings</span>
-                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#EEF0FB] text-[#2563EB]">
+                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#E9F0EC] text-[#1E4D3B]">
                   <CalendarClock className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-end justify-between gap-2">
-                <p className="font-display text-2xl font-extrabold tracking-tight text-[#101828] tabular-nums">
+                <p className="font-display text-2xl font-extrabold tracking-tight text-[#1C1A17] tabular-nums">
                   {metrics.totalBookings}
                 </p>
                 <SparklineSvg
@@ -279,11 +279,11 @@ export default function AdminOverviewPage() {
                       ? velocitySeries.map((v) => v.bookings)
                       : [1, Math.max(1, metrics.totalBookings)]
                   }
-                  color="#2563EB"
+                  color="#1E4D3B"
                   label="Booking velocity"
                 />
               </div>
-              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#475467]">
+              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#665F56]">
                 {metrics.activeServices} of {metrics.totalServices} services live
               </p>
             </Link>
@@ -293,14 +293,14 @@ export default function AdminOverviewPage() {
               style={{ animationDelay: '150ms' }}
               className="bento-card bento-card-interactive animate-fade-up group rounded-2xl p-5"
             >
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Completed Volume</span>
-                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
+                <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FBF3E0] text-[#8C5A08]">
                   <DollarSign className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2.5 flex items-end justify-between gap-2">
-                <p className="font-display text-2xl font-extrabold tracking-tight text-[#101828] tabular-nums">
+                <p className="font-display text-2xl font-extrabold tracking-tight text-[#1C1A17] tabular-nums">
                   ${metrics.completedRevenue.toFixed(0)}
                 </p>
                 <SparklineSvg
@@ -309,11 +309,11 @@ export default function AdminOverviewPage() {
                       ? velocitySeries.map((v) => v.revenue)
                       : [20, Math.max(20, metrics.completedRevenue)]
                   }
-                  color="#087F72"
+                  color="#C23B1D"
                   label="Completed revenue"
                 />
               </div>
-              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#475467]">
+              <p className="tactile-well mt-3 inline-flex rounded-lg px-2.5 py-1 text-[11px] font-medium text-[#665F56]">
                 Across {metrics.bookingsByStatus.COMPLETED} completed jobs
               </p>
             </Link>
@@ -349,19 +349,19 @@ export default function AdminOverviewPage() {
               <div className="bento-card animate-fade-up rounded-2xl p-5">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <h2 className="text-sm font-semibold text-[#101828]">Booking Pipeline</h2>
-                    <p className="text-xs text-[#475467]">Live breakdown across fulfillment stages</p>
+                    <h2 className="text-sm font-semibold text-[#1C1A17]">Booking Pipeline</h2>
+                    <p className="text-xs text-[#665F56]">Live breakdown across fulfillment stages</p>
                   </div>
                   <Link
                     href="/bookings"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1B1F4B]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
                   >
                     Open queue <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
 
                 {metrics.totalBookings > 0 && (
-                  <div className="mb-5 flex h-2.5 w-full overflow-hidden rounded-full bg-[#EAEFF5]">
+                  <div className="mb-5 flex h-2.5 w-full overflow-hidden rounded-full bg-[#F1EDE5]">
                     {STATUS_META.map(({ key, color }) => {
                       const count = metrics.bookingsByStatus[key] ?? 0;
                       const pct = (count / metrics.totalBookings) * 100;
@@ -384,13 +384,13 @@ export default function AdminOverviewPage() {
                       <Link
                         key={key}
                         href={`/bookings?status=${key}`}
-                        className="flex flex-col justify-between rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/70 p-3 transition hover:border-[#1B1F4B]/40 hover:bg-[#EEF0FB]"
+                        className="flex flex-col justify-between rounded-xl border border-[#DDD6CA] bg-[#F1EDE5]/70 p-3 transition hover:border-[#173328]/40 hover:bg-[#E9F0EC]"
                       >
-                        <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#344054]">
+                        <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#4A453E]">
                           <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
                           {label}
                         </div>
-                        <p className="mt-1.5 text-lg font-bold text-[#101828] tabular-nums">
+                        <p className="mt-1.5 text-lg font-bold text-[#1C1A17] tabular-nums">
                           {count}
                         </p>
                       </Link>
@@ -400,14 +400,14 @@ export default function AdminOverviewPage() {
 
                 {/* Category Demand */}
                 {metrics.categoryStats && metrics.categoryStats.length > 0 && (
-                  <div className="mt-6 border-t border-[#DCE3EC] pt-5">
+                  <div className="mt-6 border-t border-[#DDD6CA] pt-5">
                     <div className="mb-3 flex items-center justify-between">
-                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#344054]">
+                      <h3 className="text-xs font-semibold uppercase tracking-wider text-[#4A453E]">
                         Demand by Category
                       </h3>
                       <Link
                         href="/services"
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:text-[#1B1F4B]"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1E4D3B] hover:text-[#173328]"
                       >
                         <Layers className="h-3 w-3" /> Manage catalog
                       </Link>
@@ -419,15 +419,15 @@ export default function AdminOverviewPage() {
                         return (
                           <div key={cat.category} className="space-y-1">
                             <div className="flex items-center justify-between text-xs">
-                              <span className="font-medium text-[#101828]">{cat.category}</span>
-                              <span className="text-[#344054] tabular-nums">
+                              <span className="font-medium text-[#1C1A17]">{cat.category}</span>
+                              <span className="text-[#4A453E] tabular-nums">
                                 {cat.bookings} bookings · ${cat.revenue.toFixed(0)} completed
                               </span>
                             </div>
-                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EAEFF5]">
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1EDE5]">
                               <div
                                 className={`h-full rounded-full transition-all duration-500 ${
-                                  isTopDemand ? 'bg-[#087F72]' : 'bg-[#1B1F4B]'
+                                  isTopDemand ? 'bg-[#C23B1D]' : 'bg-[#173328]'
                                 }`}
                                 style={{ width: `${widthPct}%` }}
                               />
@@ -444,22 +444,22 @@ export default function AdminOverviewPage() {
               <div className="bento-card animate-fade-up rounded-2xl p-5">
                 <div className="mb-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Award className="h-4 w-4 text-[#1B1F4B]" />
+                    <Award className="h-4 w-4 text-[#173328]" />
                     <div>
-                      <h2 className="text-sm font-semibold text-[#101828]">Top Rated Providers</h2>
-                      <p className="text-xs text-[#475467]">Highest-rated verified service pros</p>
+                      <h2 className="text-sm font-semibold text-[#1C1A17]">Top Rated Providers</h2>
+                      <p className="text-xs text-[#665F56]">Highest-rated verified service pros</p>
                     </div>
                   </div>
                   <Link
                     href="/providers?status=APPROVED"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2563EB] hover:text-[#1B1F4B]"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
                   >
                     All pros <ArrowUpRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
 
                 {topProviders.length === 0 ? (
-                  <p className="py-4 text-xs text-[#475467]">
+                  <p className="py-4 text-xs text-[#665F56]">
                     No verified providers with completed ratings yet.
                   </p>
                 ) : (
@@ -468,23 +468,23 @@ export default function AdminOverviewPage() {
                       <Link
                         key={pro.id}
                         href="/providers?status=APPROVED"
-                        className="flex items-center justify-between gap-3 rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/60 p-3 transition hover:border-[#1B1F4B]/40 hover:bg-[#EEF0FB]"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[#DDD6CA] bg-[#F1EDE5]/60 p-3 transition hover:border-[#173328]/40 hover:bg-[#E9F0EC]"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1B1F4B]/20 bg-[#EEF0FB] text-xs font-semibold text-[#1B1F4B]">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#173328]/20 bg-[#E9F0EC] text-xs font-semibold text-[#173328]">
                             {initialsOf(pro.name)}
                           </div>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-[#101828]">
+                            <p className="truncate text-xs font-semibold text-[#1C1A17]">
                               {pro.name}
                             </p>
-                            <p className="truncate text-[11px] text-[#344054]">
+                            <p className="truncate text-[11px] text-[#4A453E]">
                               {pro.specialty ?? 'General Services'} · {pro.completedJobs} completed
                             </p>
                           </div>
                         </div>
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DCE3EC] bg-[#F5F7FA] px-2 py-0.5 text-xs font-semibold text-[#B45309] tabular-nums">
-                          <Star className="h-3 w-3 fill-[#B45309] text-[#B45309]" />
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#DDD6CA] bg-[#FAF8F4] px-2 py-0.5 text-xs font-semibold text-[#8C5A08] tabular-nums">
+                          <Star className="h-3 w-3 fill-[#8C5A08] text-[#8C5A08]" />
                           {pro.avgRating !== null ? pro.avgRating : '—'}
                         </span>
                       </Link>
@@ -497,14 +497,14 @@ export default function AdminOverviewPage() {
               <div className="bento-card rounded-2xl p-5">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
-                    <h2 className="font-display text-sm font-bold text-[#101828]">
+                    <h2 className="font-display text-sm font-bold text-[#1C1A17]">
                       Fulfillment &amp; Completion SLA
                     </h2>
-                    <p className="text-xs text-[#475467]">
+                    <p className="text-xs text-[#665F56]">
                       Live completion ratio, active pipeline &amp; average ticket
                     </p>
                   </div>
-                  <span className="rounded-lg border border-[#C7CDF0] bg-[#EEF0FB] px-2.5 py-1 text-xs font-bold text-[#1B1F4B] tabular-nums">
+                  <span className="rounded-lg border border-[#B8CCC1] bg-[#E9F0EC] px-2.5 py-1 text-xs font-bold text-[#173328] tabular-nums">
                     {metrics.totalBookings > 0
                       ? `${Math.round(((metrics.bookingsByStatus.COMPLETED ?? 0) / metrics.totalBookings) * 100)}%`
                       : '0%'}{' '}
@@ -514,16 +514,16 @@ export default function AdminOverviewPage() {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
-                    <p className="text-[11px] font-medium text-[#475467]">Avg Completed Ticket</p>
-                    <p className="mt-1 text-xl font-bold text-[#101828] tabular-nums">
+                    <p className="text-[11px] font-medium text-[#665F56]">Avg Completed Ticket</p>
+                    <p className="mt-1 text-xl font-bold text-[#1C1A17] tabular-nums">
                       $
                       {(metrics.bookingsByStatus.COMPLETED ?? 0) > 0
                         ? Math.round(metrics.completedRevenue / (metrics.bookingsByStatus.COMPLETED ?? 1))
                         : 0}
                     </p>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DDD6CA]">
                       <div
-                        className="h-full rounded-full bg-[#1B1F4B]"
+                        className="h-full rounded-full bg-[#173328]"
                         style={{
                           width: `${
                             (metrics.bookingsByStatus.COMPLETED ?? 0) > 0
@@ -544,14 +544,14 @@ export default function AdminOverviewPage() {
                   </div>
 
                   <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
-                    <p className="text-[11px] font-medium text-[#475467]">Active In-Flight Jobs</p>
-                    <p className="mt-1 text-xl font-bold text-[#101828] tabular-nums">
+                    <p className="text-[11px] font-medium text-[#665F56]">Active In-Flight Jobs</p>
+                    <p className="mt-1 text-xl font-bold text-[#1C1A17] tabular-nums">
                       {(metrics.bookingsByStatus.ACCEPTED ?? 0) +
                         (metrics.bookingsByStatus.IN_PROGRESS ?? 0)}
                     </p>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DDD6CA]">
                       <div
-                        className="h-full rounded-full bg-[#F59E0B]"
+                        className="h-full rounded-full bg-[#B5780C]"
                         style={{
                           width: `${
                             metrics.totalBookings > 0
@@ -572,14 +572,14 @@ export default function AdminOverviewPage() {
                   </div>
 
                   <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
-                    <p className="text-[11px] font-medium text-[#475467]">Catalog Utilization</p>
-                    <p className="mt-1 whitespace-nowrap text-xl font-bold text-[#101828] tabular-nums">
+                    <p className="text-[11px] font-medium text-[#665F56]">Catalog Utilization</p>
+                    <p className="mt-1 whitespace-nowrap text-xl font-bold text-[#1C1A17] tabular-nums">
                       {metrics.activeServices}/{metrics.totalServices}{' '}
-                      <span className="text-xs font-semibold text-[#475467]">live</span>
+                      <span className="text-xs font-semibold text-[#665F56]">live</span>
                     </p>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DDD6CA]">
                       <div
-                        className="h-full rounded-full bg-[#087F72]"
+                        className="h-full rounded-full bg-[#C23B1D]"
                         style={{
                           width: `${
                             metrics.totalServices > 0
@@ -597,43 +597,43 @@ export default function AdminOverviewPage() {
             <div className="space-y-5">
               {/* Operations Queue */}
               <div className="bento-card animate-fade-up rounded-2xl p-5">
-                <h2 className="text-sm font-semibold text-[#101828]">Action Required</h2>
-                <p className="text-xs text-[#475467]">Items awaiting operator review</p>
+                <h2 className="text-sm font-semibold text-[#1C1A17]">Action Required</h2>
+                <p className="text-xs text-[#665F56]">Items awaiting operator review</p>
 
-                <div className="mt-3 divide-y divide-[#DCE3EC]">
+                <div className="mt-3 divide-y divide-[#DDD6CA]">
                   <Link
                     href="/providers?status=PENDING"
-                    className="flex items-center justify-between rounded-lg px-1.5 py-3 transition hover:bg-[#DFE7F0]/60"
+                    className="flex items-center justify-between rounded-lg px-1.5 py-3 transition hover:bg-[#E6E0D5]/60"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-[#101828]">Provider applications</p>
-                      <p className="text-[11px] text-[#475467]">Verify & activate accounts</p>
+                      <p className="text-xs font-semibold text-[#1C1A17]">Provider applications</p>
+                      <p className="text-[11px] text-[#665F56]">Verify & activate accounts</p>
                     </div>
-                    <span className="rounded-md border border-[#087F72]/25 bg-[#CCFBF1] px-2 py-0.5 text-xs font-semibold text-[#087F72] tabular-nums">
+                    <span className="rounded-md border border-[#C23B1D]/25 bg-[#E9F0EC] px-2 py-0.5 text-xs font-semibold text-[#C23B1D] tabular-nums">
                       {metrics.pendingProviders}
                     </span>
                   </Link>
 
                   <Link
                     href="/bookings?status=PENDING"
-                    className="flex items-center justify-between rounded-lg px-1.5 py-3 transition hover:bg-[#DFE7F0]/60"
+                    className="flex items-center justify-between rounded-lg px-1.5 py-3 transition hover:bg-[#E6E0D5]/60"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-[#101828]">Unassigned requests</p>
-                      <p className="text-[11px] text-[#475467]">Pending pro dispatch</p>
+                      <p className="text-xs font-semibold text-[#1C1A17]">Unassigned requests</p>
+                      <p className="text-[11px] text-[#665F56]">Pending pro dispatch</p>
                     </div>
-                    <span className="rounded-md border border-[#DCE3EC] bg-[#EAEFF5] px-2 py-0.5 text-xs font-semibold text-[#101828] tabular-nums">
+                    <span className="rounded-md border border-[#DDD6CA] bg-[#F1EDE5] px-2 py-0.5 text-xs font-semibold text-[#1C1A17] tabular-nums">
                       {metrics.bookingsByStatus.PENDING}
                     </span>
                   </Link>
 
                   <Link
                     href="/services"
-                    className="flex items-center justify-between rounded-lg px-1.5 py-3 transition hover:bg-[#DFE7F0]/60"
+                    className="flex items-center justify-between rounded-lg px-1.5 py-3 transition hover:bg-[#E6E0D5]/60"
                   >
                     <div>
-                      <p className="text-xs font-semibold text-[#101828]">Published services</p>
-                      <p className="text-[11px] text-[#475467]">Pricing & availability</p>
+                      <p className="text-xs font-semibold text-[#1C1A17]">Published services</p>
+                      <p className="text-[11px] text-[#665F56]">Pricing & availability</p>
                     </div>
                     <span className="rounded-md border border-[#075985]/20 bg-[#E0F2FE] px-2 py-0.5 text-xs font-semibold text-[#075985] tabular-nums">
                       {metrics.activeServices}
@@ -644,30 +644,30 @@ export default function AdminOverviewPage() {
 
               {/* Recent Reviews */}
               <div className="bento-card animate-fade-up rounded-2xl p-5">
-                <h2 className="text-sm font-semibold text-[#101828]">Recent Reviews</h2>
-                <p className="text-xs text-[#475467]">Post-completion customer ratings</p>
+                <h2 className="text-sm font-semibold text-[#1C1A17]">Recent Reviews</h2>
+                <p className="text-xs text-[#665F56]">Post-completion customer ratings</p>
                 {!metrics.recentReviews || metrics.recentReviews.length === 0 ? (
-                  <p className="mt-4 text-xs text-[#475467]">No reviews submitted yet.</p>
+                  <p className="mt-4 text-xs text-[#665F56]">No reviews submitted yet.</p>
                 ) : (
                   <div className="mt-3 space-y-3">
                     {metrics.recentReviews.map((rev) => (
                       <div
                         key={rev.id}
-                        className="rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/60 p-3"
+                        className="rounded-xl border border-[#DDD6CA] bg-[#F1EDE5]/60 p-3"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-[#101828]">
+                          <span className="text-xs font-semibold text-[#1C1A17]">
                             {rev.customer.name}
                           </span>
-                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#B45309] tabular-nums">
-                            <Star className="h-3 w-3 fill-[#B45309] text-[#B45309]" />
+                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-[#8C5A08] tabular-nums">
+                            <Star className="h-3 w-3 fill-[#8C5A08] text-[#8C5A08]" />
                             {rev.rating}/5
                           </span>
                         </div>
-                        <p className="mt-1 line-clamp-2 text-xs text-[#344054]">
+                        <p className="mt-1 line-clamp-2 text-xs text-[#4A453E]">
                           &ldquo;{rev.comment}&rdquo;
                         </p>
-                        <p className="mt-1.5 text-[11px] text-[#475467]">
+                        <p className="mt-1.5 text-[11px] text-[#665F56]">
                           {rev.booking.service.name}
                           {rev.booking.provider ? ` · Pro: ${rev.booking.provider.name}` : ''}
                         </p>
@@ -682,21 +682,21 @@ export default function AdminOverviewPage() {
 
           {/* Recent Bookings Table */}
           <div className="bento-card animate-fade-up overflow-hidden rounded-2xl">
-            <div className="flex items-center justify-between border-b border-[#DCE3EC] px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-[#101828]">Recent Activity</h2>
+            <div className="flex items-center justify-between border-b border-[#DDD6CA] px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-[#1C1A17]">Recent Activity</h2>
               <Link
                 href="/bookings"
-                className="text-xs font-semibold text-[#2563EB] hover:text-[#1B1F4B]"
+                className="text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
               >
                 View all bookings →
               </Link>
             </div>
             {recentBookings.length === 0 ? (
-              <p className="p-8 text-center text-xs text-[#475467]">No bookings recorded yet.</p>
+              <p className="p-8 text-center text-xs text-[#665F56]">No bookings recorded yet.</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#DCE3EC] bg-[#EAEFF5] text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
+                  <thead className="border-b border-[#DDD6CA] bg-[#F1EDE5] text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
                     <tr>
                       <th className="px-5 py-2.5">Service</th>
                       <th className="px-5 py-2.5">Customer</th>
@@ -707,32 +707,32 @@ export default function AdminOverviewPage() {
                       <th className="px-5 py-2.5 text-right">Inspect</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#DCE3EC]">
+                  <tbody className="divide-y divide-[#DDD6CA]">
                     {recentBookings.map((b) => (
-                      <tr key={b.id} className="transition-colors hover:bg-[#DFE7F0]">
+                      <tr key={b.id} className="transition-colors hover:bg-[#E6E0D5]">
                         <td className="px-5 py-3">
-                          <p className="font-semibold text-[#101828]">{b.service.name}</p>
-                          <p className="text-[11px] text-[#475467]">{b.service.category}</p>
+                          <p className="font-semibold text-[#1C1A17]">{b.service.name}</p>
+                          <p className="text-[11px] text-[#665F56]">{b.service.category}</p>
                         </td>
                         <td className="px-5 py-3">
                           <div className="flex items-center gap-2">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#1B1F4B]/20 bg-[#EEF0FB] text-[10px] font-semibold text-[#1B1F4B]">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full border border-[#173328]/20 bg-[#E9F0EC] text-[10px] font-semibold text-[#173328]">
                               {initialsOf(b.customer.name)}
                             </span>
-                            <span className="text-[#344054]">{b.customer.name}</span>
+                            <span className="text-[#4A453E]">{b.customer.name}</span>
                           </div>
                         </td>
-                        <td className="px-5 py-3 text-[#344054] tabular-nums">
+                        <td className="px-5 py-3 text-[#4A453E] tabular-nums">
                           {b.scheduledDate} · {b.timeSlot}
                         </td>
-                        <td className="px-5 py-3 text-[#344054]">
+                        <td className="px-5 py-3 text-[#4A453E]">
                           {b.provider ? (
                             b.provider.name
                           ) : (
-                            <span className="text-[#475467]">Unassigned</span>
+                            <span className="text-[#665F56]">Unassigned</span>
                           )}
                         </td>
-                        <td className="px-5 py-3 font-semibold text-[#101828] tabular-nums">
+                        <td className="px-5 py-3 font-semibold text-[#1C1A17] tabular-nums">
                           ${b.totalPrice}
                         </td>
                         <td className="px-5 py-3">
@@ -741,7 +741,7 @@ export default function AdminOverviewPage() {
                         <td className="px-5 py-3 text-right">
                           <Link
                             href={`/bookings?inspect=${b.id}`}
-                            className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
+                            className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#173328] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328]"
                           >
                             <Eye className="h-3 w-3" />
                             Inspect

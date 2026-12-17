@@ -1,103 +1,120 @@
 export const PALETTE_SPEC = {
   bg: {
-    canvas: '#F5F7FA',
+    canvas: '#FAF8F4',
     surface: '#FFFFFF',
-    muted: '#EAEFF5',
-    hover: '#DFE7F0',
+    muted: '#F1EDE5',
+    disabled: '#EAE5DC',
+    hover: '#E6E0D5',
   },
   border: {
-    subtle: '#DCE3EC',
-    input: '#7A869A',
-    inverse: '#2E346E',
+    subtle: '#DDD6CA',
+    input: '#857D71',
+    inverse: '#2A5242',
   },
   text: {
-    primary: '#101828',
-    secondary: '#344054',
-    muted: '#475467',
-    link: '#2563EB',
-    inversePrimary: '#F5F7FA',
-    inverseSecondary: '#CBD5E1',
+    primary: '#1C1A17',
+    secondary: '#4A453E',
+    muted: '#665F56',
+    link: '#1E4D3B',
+    inversePrimary: '#FAF8F4',
+    inverseSecondary: '#C8D6CE',
   },
   trust: {
-    primary: '#1B1F4B',
-    hover: '#14173A',
-    active: '#0E102B',
-    tint: '#EEF0FB',
-    tintActive: '#DFE4F8',
-    border: '#C7CDF0',
+    primary: '#173328',
+    hover: '#10241C',
+    active: '#0B1A14',
+    tint: '#E9F0EC',
+    tintActive: '#DAE6DF',
+    border: '#B8CCC1',
   },
   cta: {
-    primary: '#087F72',
-    hover: '#06675D',
-    active: '#05524A',
+    primary: '#C23B1D',
+    hover: '#A82F15',
+    active: '#8E2610',
+    tint: '#FCECE8',
+    border: '#EBB8AC',
     text: '#FFFFFF',
-    disabledBg: '#EAEFF5',
-    disabledBorder: '#DCE3EC',
-    disabledText: '#475467',
+    disabledBg: '#EAE5DC',
+    disabledBorder: '#DDD6CA',
+    disabledText: '#665F56',
+  },
+  accent: {
+    brassLightText: '#8C5A08',
+    brassWash: '#FBF3E0',
+    brassBorder: '#E8D3A1',
+    brassStarLight: '#B5780C',
+    brassDarkSpark: '#E0A334',
   },
   danger: {
-    text: '#B91C1C',
-    bg: '#FEF2F2',
-    border: '#FECACA',
+    primary: '#A61C2B',
+    hover: '#8B1522',
+    active: '#70101B',
+    text: '#A61C2B',
+    bg: '#FDECEF',
+    border: '#F3C2C9',
   },
-  star: '#F59E0B',
+  star: '#B5780C',
+  starDarkSurface: '#E0A334',
   brand: {
-    lightHouse: '#1B1F4B',
-    lightSpark: '#087F72',
-    darkHouse: '#F5F7FA',
-    darkSpark: '#F59E0B',
+    lightLeftPillar: '#173328',
+    lightRightPillar: '#1C1A17',
+    lightKeystone: '#C23B1D',
+    darkLeftPillar: '#FAF8F4',
+    darkRightPillar: '#E6E0D5',
+    darkKeystone: '#E0A334',
   },
+  charts: ['#173328', '#C23B1D', '#21568A', '#9E6610', '#6E3B63', '#4A8C6F'],
   status: {
     PENDING: {
-      bg: '#FEF3C7',
-      text: '#92400E',
-      border: '#FDE68A',
-      dot: '#D97706',
+      bg: '#FBF3E0',
+      text: '#8C5A08',
+      border: '#E8D3A1',
+      dot: '#B5780C',
     },
     ACCEPTED: {
-      bg: '#E0F2FE',
-      text: '#075985',
-      border: '#BAE6FD',
-      dot: '#0284C7',
+      bg: '#E8F0F8',
+      text: '#21568A',
+      border: '#BCD0E6',
+      dot: '#21568A',
     },
     IN_PROGRESS: {
-      bg: '#EDE9FE',
-      text: '#5B21B6',
-      border: '#DDD6FE',
-      dot: '#7C3AED',
+      bg: '#F3EDF2',
+      text: '#6E3B63',
+      border: '#D8C3D3',
+      dot: '#6E3B63',
     },
     COMPLETED: {
-      bg: '#DCFCE7',
-      text: '#166534',
-      border: '#BBF7D0',
-      dot: '#16A34A',
+      bg: '#E9F0EC',
+      text: '#173328',
+      border: '#B8CCC1',
+      dot: '#1E4D3B',
     },
     APPROVED: {
-      bg: '#CCFBF1',
-      text: '#115E59',
-      border: '#5EEAD4',
-      dot: '#0D9488',
+      bg: '#E5F2EB',
+      text: '#1E4D3B',
+      border: '#B2D1C1',
+      dot: '#1E4D3B',
     },
     CANCELLED: {
-      bg: '#EAEFF5',
-      text: '#344054',
-      border: '#DCE3EC',
-      dot: '#7A869A',
+      bg: '#F1EDE5',
+      text: '#4A453E',
+      border: '#DDD6CA',
+      dot: '#665F56',
     },
     SUSPENDED: {
-      bg: '#FFF1F2',
-      text: '#BE123C',
-      border: '#FDA4AF',
-      dot: '#E11D48',
+      bg: '#FDECEF',
+      text: '#A61C2B',
+      border: '#F3C2C9',
+      dot: '#A61C2B',
     },
   },
   trades: {
-    cleaning: { fg: '#0E7490', bg: '#ECFEFF' },
-    plumbing: { fg: '#154E8A', bg: '#E8F2FC' },
-    electrical: { fg: '#9A4D06', bg: '#FEF4E2' },
-    acRepair: { fg: '#3730A3', bg: '#EEF2FF' },
-    carpentry: { fg: '#7C3D18', bg: '#F6EDE4' },
-    default: { fg: '#524B43', bg: '#F2EDE4' },
+    cleaning: { fg: '#1E4D3B', bg: '#E9F0EC' },
+    plumbing: { fg: '#21568A', bg: '#E8F0F8' },
+    electrical: { fg: '#8C5A08', bg: '#FBF3E0' },
+    acRepair: { fg: '#6E3B63', bg: '#F3EDF2' },
+    carpentry: { fg: '#8E2610', bg: '#FCECE8' },
+    default: { fg: '#4A453E', bg: '#F1EDE5' },
   },
 } as const;
 
@@ -119,58 +136,49 @@ export const COLORS = {
   background: PALETTE_SPEC.bg.canvas,
   surface: PALETTE_SPEC.bg.surface,
   surfaceMuted: PALETTE_SPEC.bg.muted,
-  surfaceHover: PALETTE_SPEC.bg.hover,
-  border: PALETTE_SPEC.border.subtle,
-  borderInput: PALETTE_SPEC.border.input,
-  borderInverse: PALETTE_SPEC.border.inverse,
-  textPrimary: PALETTE_SPEC.text.primary,
+  card: PALETTE_SPEC.bg.surface,
+  primary: PALETTE_SPEC.trust.primary,
+  primaryDark: PALETTE_SPEC.trust.hover,
+  accent: PALETTE_SPEC.cta.primary,
+  text: PALETTE_SPEC.text.primary,
   textSecondary: PALETTE_SPEC.text.secondary,
   textMuted: PALETTE_SPEC.text.muted,
-  textLink: PALETTE_SPEC.text.link,
-  textInversePrimary: PALETTE_SPEC.text.inversePrimary,
-  textInverseSecondary: PALETTE_SPEC.text.inverseSecondary,
-  successBg: PALETTE_SPEC.status.COMPLETED.bg,
-  successText: PALETTE_SPEC.status.COMPLETED.text,
-  successBorder: PALETTE_SPEC.status.COMPLETED.border,
-  successSolid: PALETTE_SPEC.status.COMPLETED.dot,
+  border: PALETTE_SPEC.border.subtle,
+  success: PALETTE_SPEC.status.APPROVED.dot,
+  successBg: PALETTE_SPEC.status.APPROVED.bg,
+  warning: PALETTE_SPEC.status.PENDING.dot,
   warningBg: PALETTE_SPEC.status.PENDING.bg,
-  warningText: PALETTE_SPEC.status.PENDING.text,
-  warningBorder: PALETTE_SPEC.status.PENDING.border,
-  infoBg: PALETTE_SPEC.status.ACCEPTED.bg,
-  infoText: PALETTE_SPEC.status.ACCEPTED.text,
-  infoBorder: PALETTE_SPEC.status.ACCEPTED.border,
+  danger: PALETTE_SPEC.danger.text,
   dangerBg: PALETTE_SPEC.danger.bg,
-  dangerText: PALETTE_SPEC.danger.text,
-  dangerBorder: PALETTE_SPEC.danger.border,
 } as const;
 
 export function getCategoryVisual(category: string): {
-  icon: 'home-outline' | 'water-outline' | 'flash-outline' | 'snow-outline' | 'hammer-outline' | 'construct-outline';
-  bg: string;
+  icon: 'sparkles' | 'water' | 'flash' | 'snow' | 'hammer' | 'construct';
   fg: string;
+  bg: string;
 } {
-  const key = category.toLowerCase();
+  const key = category.trim().toLowerCase();
   if (key.includes('clean')) {
-    return { icon: 'home-outline', ...PALETTE_SPEC.trades.cleaning };
+    return { icon: 'sparkles', ...PALETTE_SPEC.trades.cleaning };
   }
   if (key.includes('plumb')) {
-    return { icon: 'water-outline', ...PALETTE_SPEC.trades.plumbing };
+    return { icon: 'water', ...PALETTE_SPEC.trades.plumbing };
   }
   if (key.includes('electr')) {
-    return { icon: 'flash-outline', ...PALETTE_SPEC.trades.electrical };
+    return { icon: 'flash', ...PALETTE_SPEC.trades.electrical };
   }
-  if (key.includes('ac') || key.includes('cool')) {
-    return { icon: 'snow-outline', ...PALETTE_SPEC.trades.acRepair };
+  if (key.includes('ac')) {
+    return { icon: 'snow', ...PALETTE_SPEC.trades.acRepair };
   }
   if (key.includes('carp')) {
-    return { icon: 'hammer-outline', ...PALETTE_SPEC.trades.carpentry };
+    return { icon: 'hammer', ...PALETTE_SPEC.trades.carpentry };
   }
-  return { icon: 'construct-outline', ...PALETTE_SPEC.trades.default };
+  return { icon: 'construct', ...PALETTE_SPEC.trades.default };
 }
 
 export function formatDuration(minutes: number): string {
-  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 60) return `${minutes} min`;
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;
-  return mins > 0 ? `${hrs}h ${mins}m` : `${hrs} hr${hrs > 1 ? 's' : ''}`;
+  return mins === 0 ? `${hrs} hr` : `${hrs} hr ${mins} min`;
 }

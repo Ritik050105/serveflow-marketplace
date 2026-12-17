@@ -18,7 +18,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
 
   if (data.length === 0) {
     return (
-      <div className="flex h-52 items-center justify-center rounded-xl border border-dashed border-[#DCE3EC] bg-[#EAEFF5]/50 text-xs text-[#475467]">
+      <div className="flex h-52 items-center justify-center rounded-xl border border-dashed border-[#DDD6CA] bg-[#F1EDE5]/50 text-xs text-[#665F56]">
         Schedule activity will plot here as bookings arrive.
       </div>
     );
@@ -66,22 +66,22 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-4">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#344054]">
-            <span className="h-2.5 w-2.5 rounded-xs bg-[#1B1F4B]/80" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#4A453E]">
+            <span className="h-2.5 w-2.5 rounded-xs bg-[#173328]/80" />
             Bookings Volume
           </span>
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#344054]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#087F72]" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#4A453E]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#C23B1D]" />
             Scheduled Value ($)
           </span>
         </div>
         {active ? (
-          <span className="glass-pill rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#1B1F4B] tabular-nums">
+          <span className="glass-pill rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#173328] tabular-nums">
             {active.fullLabel}: {active.bookings} job{active.bookings === 1 ? '' : 's'} · $
             {active.revenue}
           </span>
         ) : (
-          <span className="text-[11px] text-[#475467]">Hover bars or points for breakdown</span>
+          <span className="text-[11px] text-[#665F56]">Hover bars or points for breakdown</span>
         )}
       </div>
 
@@ -94,8 +94,8 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
         >
           <defs>
             <linearGradient id="hcVelocityArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#087F72" stopOpacity="0.26" />
-              <stop offset="100%" stopColor="#087F72" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="#C23B1D" stopOpacity="0.18" />
+              <stop offset="100%" stopColor="#C23B1D" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -108,7 +108,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
                 x2={width - padX}
                 y1={y}
                 y2={y}
-                stroke="#DCE3EC"
+                stroke="#DDD6CA"
                 strokeDasharray="3 4"
                 strokeWidth={1}
               />
@@ -129,9 +129,9 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
                   y={c.barY}
                   width={barW}
                   height={Math.max(4, c.barH)}
-                  rx={5}
-                  fill="#1B1F4B"
-                  fillOpacity={isHovered ? 0.92 : 0.25}
+                  rx={4}
+                  fill="#173328"
+                  fillOpacity={isHovered ? 0.92 : 0.28}
                 />
                 <text
                   x={c.x}
@@ -139,7 +139,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
                   textAnchor="middle"
                   fontSize="10"
                   fontWeight={isHovered ? '700' : '600'}
-                  fill={isHovered ? '#1B1F4B' : '#475467'}
+                  fill={isHovered ? '#173328' : '#665F56'}
                 >
                   {c.label}
                 </text>
@@ -152,8 +152,8 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
             <path
               d={linePath}
               fill="none"
-              stroke="#087F72"
-              strokeWidth={2.6}
+              stroke="#C23B1D"
+              strokeWidth={2.5}
               strokeLinecap="round"
             />
           )}
@@ -164,7 +164,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
               cx={c.x}
               cy={c.revY}
               r={hoveredIdx === idx ? 5.5 : 3.8}
-              fill={hoveredIdx === idx ? '#F59E0B' : '#087F72'}
+              fill={hoveredIdx === idx ? '#173328' : '#C23B1D'}
               stroke="#FFFFFF"
               strokeWidth={2}
               onMouseEnter={() => setHoveredIdx(idx)}

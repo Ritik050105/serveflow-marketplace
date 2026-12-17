@@ -10,15 +10,16 @@ interface BrandLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { box: 'h-9 w-9', icon: 26, title: 'text-base', sub: 'text-[10px]' },
-  md: { box: 'h-10 w-10', icon: 28, title: 'text-lg', sub: 'text-[11px]' },
-  lg: { box: 'h-12 w-12', icon: 34, title: 'text-xl', sub: 'text-xs' },
+  sm: { svg: 24, title: 'text-lg', gap: 'gap-2.5', sub: 'text-[10px]' },
+  md: { svg: 28, title: 'text-xl', gap: 'gap-2.5', sub: 'text-[10px]' },
+  lg: { svg: 34, title: 'text-2xl', gap: 'gap-3', sub: 'text-[11px]' },
 };
 
 /**
- * HomeCraft "Gable-H Hex-Wrench" Monogram:
- * Pure-vector architectural Home silhouette + "H" pillars with an open-end
- * Craftsman Teal "C" wrench-jaw crossbar & Brass cleanliness spark.
+ * Mender — "The Open Threshold & Hearth Keystone"
+ * Bespoke, unboxed 2-path solid geometric identity designed on a 32x32 optical grid.
+ * Encodes Home (pitched architectural gable + broken joinery threshold) + Mending (interlocked Signal Vermilion keystone).
+ * Zero rounded-box containers, zero sparkles, unified single-ink wordmark.
  */
 export function BrandLogo({
   size = 'md',
@@ -31,73 +32,55 @@ export function BrandLogo({
   const s = SIZE_MAP[size];
   const isDark = tone === 'dark' || inverted;
 
+  const primaryStroke = isDark ? '#FAF8F4' : '#173328';
+  const keystoneFill = isDark ? '#E0A334' : '#C23B1D';
+
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      <span
-        className={`inline-flex ${s.box} shrink-0 items-center justify-center rounded-xl border shadow-xs ${
-          isDark
-            ? 'border-[#C7CDF0]/25 bg-gradient-to-br from-[#1B1F4B] to-[#0E102B] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
-            : 'border-[#C7CDF0] bg-gradient-to-br from-[#1B1F4B] to-[#14173A] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-        }`}
+    <div className={`inline-flex items-center ${s.gap} select-none`}>
+      <svg
+        width={s.svg}
+        height={s.svg}
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        className="shrink-0"
       >
-        <svg
-          width={s.icon}
-          height={s.icon}
-          viewBox="0 0 40 40"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          {/* Left & Right Architectural Gable Pillars forming "H" + Roofline */}
-          <path
-            d="M11 32V17.5L20 9.5L29 17.5V32"
-            stroke="#F5F7FA"
-            strokeWidth="2.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          {/* Crossbar shaped into a Craftsman Teal C-Wrench Jaw cradling a Hex Nut */}
-          <path
-            d="M11 22.5H16.2C17.1 20.4 19.2 19.3 21.4 19.7C22.6 19.9 23.6 20.6 24.3 21.5H20.8L19.6 23L20.8 24.5H24.3C23.5 25.5 22.3 26.1 20.9 26.1C18.8 26.1 17 24.8 16.2 22.9"
-            stroke="#2DD4BF"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M24.2 23H29"
-            stroke="#2DD4BF"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-          />
-          {/* 4-Point Brass Cleanliness & Quality Spark */}
-          <path
-            d="M31.5 6.5L32.4 9.1L35 10L32.4 10.9L31.5 13.5L30.6 10.9L28 10L30.6 9.1L31.5 6.5Z"
-            fill="#F59E0B"
-          />
-        </svg>
-      </span>
+        {/* Path 1: Architectural Gable & Offset Joinery Pier */}
+        <path
+          d="M4 13.5L16 3.5L28 13.5H22.8L16 8.2L9.2 13.5V28H4V13.5ZM22.8 17.5H28V28H22.8V17.5Z"
+          fill={primaryStroke}
+        />
+        {/* Path 2: Grounded Hearth Keystone Seam */}
+        <path
+          d="M13.2 20.8L16 18.47L18.8 20.8V28H13.2V20.8Z"
+          fill={keystoneFill}
+        />
+      </svg>
 
       {!markOnly && (
-        <div className="leading-tight">
-          <div className="flex items-baseline">
-            <span
-              className={`font-display ${s.title} font-extrabold tracking-[-0.03em] ${
-                isDark ? 'text-[#F5F7FA]' : 'text-[#1B1F4B]'
-              }`}
-            >
-              Home
-              <span className={isDark ? 'text-[#2DD4BF]' : 'text-[#087F72]'}>Craft</span>
-            </span>
-          </div>
+        <div className="flex items-center gap-2.5 leading-none">
+          <span
+            className={`font-editorial ${s.title} font-bold tracking-[-0.03em] ${
+              isDark ? 'text-[#FAF8F4]' : 'text-[#173328]'
+            }`}
+          >
+            Mender
+          </span>
           {showSubtitle && (
-            <p
-              className={`${s.sub} font-semibold uppercase tracking-[0.12em] ${
-                isDark ? 'text-[#CBD5E1]' : 'text-[#475467]'
-              }`}
-            >
-              {subtitle}
-            </p>
+            <>
+              <span
+                className={`h-3.5 w-px ${isDark ? 'bg-[#2A5242]' : 'bg-[#DDD6CA]'}`}
+                aria-hidden="true"
+              />
+              <span
+                className={`${s.sub} font-semibold uppercase tracking-[0.15em] ${
+                  isDark ? 'text-[#C8D6CE]' : 'text-[#665F56]'
+                }`}
+              >
+                {subtitle}
+              </span>
+            </>
           )}
         </div>
       )}

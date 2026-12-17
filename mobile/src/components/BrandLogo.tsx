@@ -1,6 +1,5 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { PALETTE_SPEC } from '../theme/tokens';
 
 interface MobileBrandLogoProps {
@@ -13,6 +12,10 @@ interface MobileBrandLogoProps {
   subtitle?: string;
 }
 
+/**
+ * Mender — Naked Geometric "Joined Gable & Hearth Keystone" Mark
+ * Zero enclosing box, zero sparkles, unified single-ink wordmark.
+ */
 export function MobileBrandLogo({
   size = 'md',
   tone = 'light',
@@ -24,53 +27,112 @@ export function MobileBrandLogo({
 }: MobileBrandLogoProps) {
   const isDark = tone === 'dark' || inverted;
   const resolvedSize = compact ? 'sm' : size;
-  const boxSize = resolvedSize === 'lg' ? 46 : resolvedSize === 'sm' ? 34 : 40;
-  const titleSize = resolvedSize === 'lg' ? 22 : resolvedSize === 'sm' ? 16 : 19;
+  const markSize = resolvedSize === 'lg' ? 30 : resolvedSize === 'sm' ? 22 : 26;
+  const titleSize = resolvedSize === 'lg' ? 23 : resolvedSize === 'sm' ? 18 : 20;
+
+  const primaryInk = isDark ? PALETTE_SPEC.text.inversePrimary : PALETTE_SPEC.trust.primary;
+  const keystoneInk = isDark ? PALETTE_SPEC.accent.brassDarkSpark : PALETTE_SPEC.cta.primary;
+
+  const pierW = Math.round(markSize * 0.22);
+  const keystoneW = Math.round(markSize * 0.24);
+  const roofThickness = Math.max(3, Math.round(markSize * 0.16));
 
   return (
     <View style={styles.row}>
-      <View
-        style={[
-          styles.badge,
-          {
-            width: boxSize,
-            height: boxSize,
-            borderRadius: 12,
-            backgroundColor: isDark ? '#0E102B' : '#1B1F4B',
-            borderColor: isDark ? '#2E346E' : '#C7CDF0',
-          },
-        ]}
-      >
-        <Ionicons name="home-outline" size={resolvedSize === 'sm' ? 17 : 20} color="#F5F7FA" />
-        <View style={styles.wrenchPill}>
-          <Ionicons name="build" size={8} color="#FFFFFF" />
-        </View>
-        <View style={styles.sparkDot} />
+      {/* Unboxed Architectural Joined Gable */}
+      <View style={{ width: markSize, height: markSize, position: 'relative' }}>
+        {/* Left & Right Roof Slopes */}
+        <View
+          style={{
+            position: 'absolute',
+            top: Math.round(markSize * 0.12),
+            left: 0,
+            width: Math.round(markSize * 0.56),
+            height: roofThickness,
+            backgroundColor: primaryInk,
+            transform: [{ rotate: '-34deg' }],
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            top: Math.round(markSize * 0.12),
+            right: 0,
+            width: Math.round(markSize * 0.56),
+            height: roofThickness,
+            backgroundColor: primaryInk,
+            transform: [{ rotate: '34deg' }],
+          }}
+        />
+        {/* Left Full Pier & Right Split Structural Pier */}
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: Math.round(markSize * 0.1),
+            width: pierW,
+            height: Math.round(markSize * 0.56),
+            backgroundColor: primaryInk,
+          }}
+        />
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            right: Math.round(markSize * 0.1),
+            width: pierW,
+            height: Math.round(markSize * 0.38),
+            backgroundColor: primaryInk,
+          }}
+        />
+        {/* Grounded Keystone Hearth Seam */}
+        <View
+          style={{
+            position: 'absolute',
+            bottom: 0,
+            left: Math.round((markSize - keystoneW) / 2),
+            width: keystoneW,
+            height: Math.round(markSize * 0.34),
+            backgroundColor: keystoneInk,
+          }}
+        />
       </View>
 
       {!hideWordmark ? (
-        <View>
+        <View style={styles.wordRow}>
           <Text
             style={[
               styles.wordmark,
-              {
-                fontSize: titleSize,
-                color: isDark ? '#F5F7FA' : PALETTE_SPEC.trust.primary,
-              },
+              { fontSize: titleSize, color: primaryInk },
             ]}
           >
-            Home
-            <Text style={{ color: isDark ? '#2DD4BF' : PALETTE_SPEC.cta.primary }}>Craft</Text>
+            Mender
           </Text>
           {showSubtitle ? (
-            <Text
-              style={[
-                styles.subtitle,
-                { color: isDark ? '#CBD5E1' : PALETTE_SPEC.text.muted },
-              ]}
-            >
-              {subtitle}
-            </Text>
+            <>
+              <View
+                style={[
+                  styles.vRule,
+                  {
+                    backgroundColor: isDark
+                      ? PALETTE_SPEC.border.inverse
+                      : PALETTE_SPEC.border.subtle,
+                  },
+                ]}
+              />
+              <Text
+                style={[
+                  styles.subtitle,
+                  {
+                    color: isDark
+                      ? PALETTE_SPEC.text.inverseSecondary
+                      : PALETTE_SPEC.text.muted,
+                  },
+                ]}
+              >
+                {subtitle}
+              </Text>
+            </>
           ) : null}
         </View>
       ) : null}
@@ -84,41 +146,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  badge: {
-    borderWidth: 1,
+  wordRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  wrenchPill: {
-    position: 'absolute',
-    bottom: 3,
-    right: 3,
-    width: 14,
-    height: 14,
-    borderRadius: 7,
-    backgroundColor: '#087F72',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  sparkDot: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#F59E0B',
+    gap: 8,
   },
   wordmark: {
-    fontWeight: '800',
-    letterSpacing: -0.4,
+    fontWeight: '700',
+    letterSpacing: -0.6,
+  },
+  vRule: {
+    width: 1,
+    height: 13,
   },
   subtitle: {
     fontSize: 10,
     fontWeight: '600',
-    letterSpacing: 0.8,
+    letterSpacing: 1.2,
     textTransform: 'uppercase',
-    marginTop: 1,
   },
 });

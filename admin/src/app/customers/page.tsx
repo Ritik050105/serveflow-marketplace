@@ -113,21 +113,21 @@ export default function AdminCustomersPage() {
         label: 'First-Time (0–1)',
         value: oneTime.length,
         sublabel: `$${oneTime.reduce((s, c) => s + c.totalSpent, 0)}`,
-        color: '#2563EB',
+        color: '#21568A',
       },
       {
         key: 'repeat',
         label: 'Repeat (2–3)',
         value: repeat.length,
         sublabel: `$${repeat.reduce((s, c) => s + c.totalSpent, 0)}`,
-        color: '#087F72',
+        color: '#173328',
       },
       {
         key: 'vip',
         label: 'Loyal VIP (4+)',
         value: vip.length,
         sublabel: `$${vip.reduce((s, c) => s + c.totalSpent, 0)}`,
-        color: '#1B1F4B',
+        color: '#C23B1D',
       },
     ];
   }, [customers]);
@@ -158,7 +158,7 @@ export default function AdminCustomersPage() {
         <button
           onClick={loadCustomers}
           disabled={loading}
-          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FA] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#173328] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -166,7 +166,7 @@ export default function AdminCustomersPage() {
       }
     >
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-2.5 text-xs font-medium text-[#BE123C]">
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-4 py-2.5 text-xs font-medium text-[#A61C2B]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
@@ -176,51 +176,51 @@ export default function AdminCustomersPage() {
         <div className="mb-6 space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="skeleton-shimmer h-28 rounded-2xl border border-[#DCE3EC]" />
+              <div key={i} className="skeleton-shimmer h-28 rounded-2xl border border-[#DDD6CA]" />
             ))}
           </div>
           <div className="grid gap-5 lg:grid-cols-12">
-            <div className="skeleton-shimmer h-56 rounded-2xl border border-[#DCE3EC] lg:col-span-5" />
-            <div className="skeleton-shimmer h-56 rounded-2xl border border-[#DCE3EC] lg:col-span-7" />
+            <div className="skeleton-shimmer h-56 rounded-2xl border border-[#DDD6CA] lg:col-span-5" />
+            <div className="skeleton-shimmer h-56 rounded-2xl border border-[#DDD6CA] lg:col-span-7" />
           </div>
         </div>
       ) : (
         <>
           <div className="mb-6 grid gap-4 sm:grid-cols-3">
             <div className="bento-card animate-fade-up rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Total Customers</span>
-                <Users className="h-4 w-4 text-[#475467]" />
+                <Users className="h-4 w-4 text-[#665F56]" />
               </div>
-              <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
+              <p className="mt-2 text-2xl font-bold text-[#1C1A17] tabular-nums">
                 {customers.length}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-[#475467]">
+              <p className="mt-1 text-[11px] font-medium text-[#665F56]">
                 Active customer accounts
               </p>
             </div>
             <div className="bento-card animate-fade-up rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Repeat Customers (2+ bookings)</span>
-                <CalendarClock className="h-4 w-4 text-[#2563EB]" />
+                <CalendarClock className="h-4 w-4 text-[#1E4D3B]" />
               </div>
-              <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
+              <p className="mt-2 text-2xl font-bold text-[#1C1A17] tabular-nums">
                 {repeatCustomers}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-[#475467]">
+              <p className="mt-1 text-[11px] font-medium text-[#665F56]">
                 {customers.length > 0 ? Math.round((repeatCustomers / customers.length) * 100) : 0}% repeat conversion
               </p>
             </div>
             <div className="bento-card animate-fade-up rounded-2xl p-4">
-              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+              <div className="flex items-center justify-between text-xs font-medium text-[#4A453E]">
                 <span>Completed Customer Spend</span>
-                <DollarSign className="h-4 w-4 text-[#087F72]" />
+                <DollarSign className="h-4 w-4 text-[#C23B1D]" />
               </div>
-              <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
+              <p className="mt-2 text-2xl font-bold text-[#1C1A17] tabular-nums">
                 ${totalRevenue.toFixed(0)}
               </p>
-              <p className="mt-1 text-[11px] font-medium text-[#475467]">
-                Avg LTV: <span className="font-bold text-[#087F72]">${avgLtv}</span> per customer
+              <p className="mt-1 text-[11px] font-medium text-[#665F56]">
+                Avg LTV: <span className="font-bold text-[#C23B1D]">${avgLtv}</span> per customer
               </p>
             </div>
           </div>
@@ -255,27 +255,27 @@ export default function AdminCustomersPage() {
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] max-w-sm flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customers by name, email, or phone..."
-              className="w-full rounded-xl border border-[#7A869A] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/20"
+              className="w-full rounded-xl border border-[#857D71] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/20"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-2 rounded p-0.5 text-[#475467] hover:bg-[#EAEFF5] hover:text-[#101828]"
+                className="absolute right-2.5 top-2 rounded p-0.5 text-[#665F56] hover:bg-[#F1EDE5] hover:text-[#1C1A17]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#DCE3EC] bg-[#FFFFFF] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#DDD6CA] bg-[#FFFFFF] p-0.5">
             {(
               [
                 { key: 'ALL', label: 'All' },
@@ -286,10 +286,10 @@ export default function AdminCustomersPage() {
               <button
                 key={item.key}
                 onClick={() => setSegment(item.key)}
-                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] ${
+                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] ${
                   segment === item.key
-                    ? 'bg-[#1B1F4B] text-[#FFFFFF] hover:bg-[#14173A]'
-                    : 'text-[#344054] hover:bg-[#EAEFF5] hover:text-[#101828]'
+                    ? 'bg-[#173328] text-[#FFFFFF] hover:bg-[#10241C]'
+                    : 'text-[#4A453E] hover:bg-[#F1EDE5] hover:text-[#1C1A17]'
                 }`}
               >
                 {item.label}
@@ -299,12 +299,12 @@ export default function AdminCustomersPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-[#475467]" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#665F56]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort customers"
-            className="rounded-xl border border-[#7A869A] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#101828] outline-hidden transition focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/20"
+            className="rounded-xl border border-[#857D71] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1C1A17] outline-hidden transition focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/20"
           >
             <option value="spend_desc">Sort: Completed Spend</option>
             <option value="bookings_desc">Total Bookings</option>
@@ -317,19 +317,19 @@ export default function AdminCustomersPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton-shimmer h-16 rounded-2xl border border-[#DCE3EC]" />
+            <div key={i} className="skeleton-shimmer h-16 rounded-2xl border border-[#DDD6CA]" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DCE3EC] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
-          <p className="text-sm font-semibold text-[#101828]">No customers found</p>
-          <p className="mt-1 text-xs text-[#475467]">Try clearing your search or segment filter.</p>
+        <div className="rounded-2xl border border-dashed border-[#DDD6CA] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
+          <p className="text-sm font-semibold text-[#1C1A17]">No customers found</p>
+          <p className="mt-1 text-xs text-[#665F56]">Try clearing your search or segment filter.</p>
         </div>
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DDD6CA] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#DCE3EC] bg-[#EAEFF5] text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
+              <thead className="border-b border-[#DDD6CA] bg-[#F1EDE5] text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
                 <tr>
                   <th className="px-5 py-3">Customer</th>
                   <th className="px-5 py-3">Phone</th>
@@ -339,35 +339,35 @@ export default function AdminCustomersPage() {
                   <th className="px-5 py-3 text-right">Inspect</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DCE3EC]">
+              <tbody className="divide-y divide-[#DDD6CA]">
                 {filtered.map((c) => (
                   <tr
                     key={c.id}
                     onClick={() => setInspecting(c)}
-                    className="cursor-pointer transition-colors hover:bg-[#DFE7F0]"
+                    className="cursor-pointer transition-colors hover:bg-[#E6E0D5]"
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1B1F4B]/20 bg-[#EEF0FB] text-xs font-semibold text-[#1B1F4B]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#173328]/20 bg-[#E9F0EC] text-xs font-semibold text-[#173328]">
                           {initialsOf(c.name)}
                         </div>
                         <div>
-                          <p className="font-semibold text-[#101828]">{c.name}</p>
-                          <p className="text-[11px] text-[#475467]">{c.email}</p>
+                          <p className="font-semibold text-[#1C1A17]">{c.name}</p>
+                          <p className="text-[11px] text-[#665F56]">{c.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-[#344054] tabular-nums">
-                      {c.phone ?? <span className="text-[#475467]">—</span>}
+                    <td className="px-5 py-3.5 text-[#4A453E] tabular-nums">
+                      {c.phone ?? <span className="text-[#665F56]">—</span>}
                     </td>
-                    <td className="px-5 py-3.5 text-[#344054] tabular-nums">
+                    <td className="px-5 py-3.5 text-[#4A453E] tabular-nums">
                       {c.totalBookings} total · {c.completedBookings} completed
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-[#101828] tabular-nums">
+                    <td className="px-5 py-3.5 font-semibold text-[#1C1A17] tabular-nums">
                       ${c.totalSpent.toFixed(0)}
                     </td>
-                    <td className="px-5 py-3.5 text-[#344054] tabular-nums">
-                      {c.lastBookedDate ?? <span className="text-[#475467]">Never</span>}
+                    <td className="px-5 py-3.5 text-[#4A453E] tabular-nums">
+                      {c.lastBookedDate ?? <span className="text-[#665F56]">Never</span>}
                     </td>
                     <td
                       className="px-5 py-3.5 text-right"
@@ -375,7 +375,7 @@ export default function AdminCustomersPage() {
                     >
                       <button
                         onClick={() => setInspecting(c)}
-                        className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
+                        className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#173328] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328]"
                       >
                         <Eye className="h-3 w-3" />
                         Inspect
@@ -391,17 +391,17 @@ export default function AdminCustomersPage() {
 
       {/* Slide-Over Customer Inspector Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#1B1F4B]/35 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#173328]/35 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#DCE3EC] bg-[#FFFFFF] p-6 shadow-2xl">
+          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#DDD6CA] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="space-y-5 overflow-y-auto">
-              <div className="flex items-start justify-between border-b border-[#DCE3EC] pb-4">
+              <div className="flex items-start justify-between border-b border-[#DDD6CA] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#1B1F4B]/20 bg-[#EEF0FB] text-sm font-semibold text-[#1B1F4B]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#173328]/20 bg-[#E9F0EC] text-sm font-semibold text-[#173328]">
                     {initialsOf(inspecting.name)}
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-[#101828]">{inspecting.name}</h2>
+                    <h2 className="text-base font-bold text-[#1C1A17]">{inspecting.name}</h2>
                     <span className="mt-0.5 inline-flex items-center rounded-md bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-semibold text-[#075985]">
                       {inspecting.totalBookings >= 2 ? 'Repeat Customer' : 'Customer'}
                     </span>
@@ -410,65 +410,65 @@ export default function AdminCustomersPage() {
                 <button
                   onClick={() => setInspecting(null)}
                   aria-label="Close customer inspector"
-                  className="rounded-lg p-1 text-[#475467] hover:bg-[#EAEFF5] hover:text-[#101828]"
+                  className="rounded-lg p-1 text-[#665F56] hover:bg-[#F1EDE5] hover:text-[#1C1A17]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-[#DCE3EC] p-3">
-                  <p className="text-[11px] text-[#475467]">Total Bookings</p>
-                  <p className="mt-1 text-lg font-bold text-[#101828] tabular-nums">
+                <div className="rounded-xl border border-[#DDD6CA] p-3">
+                  <p className="text-[11px] text-[#665F56]">Total Bookings</p>
+                  <p className="mt-1 text-lg font-bold text-[#1C1A17] tabular-nums">
                     {inspecting.totalBookings}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#DCE3EC] p-3">
-                  <p className="text-[11px] text-[#475467]">Completed</p>
-                  <p className="mt-1 text-lg font-bold text-[#101828] tabular-nums">
+                <div className="rounded-xl border border-[#DDD6CA] p-3">
+                  <p className="text-[11px] text-[#665F56]">Completed</p>
+                  <p className="mt-1 text-lg font-bold text-[#1C1A17] tabular-nums">
                     {inspecting.completedBookings}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#DCE3EC] p-3">
-                  <p className="text-[11px] text-[#475467]">Total Spend</p>
-                  <p className="mt-1 text-lg font-bold text-[#2563EB] tabular-nums">
+                <div className="rounded-xl border border-[#DDD6CA] p-3">
+                  <p className="text-[11px] text-[#665F56]">Total Spend</p>
+                  <p className="mt-1 text-lg font-bold text-[#1E4D3B] tabular-nums">
                     ${inspecting.totalSpent.toFixed(0)}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-xl border border-[#DCE3EC] p-4 text-xs">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
+              <div className="space-y-2.5 rounded-xl border border-[#DDD6CA] p-4 text-xs">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
                   Contact Details
                 </p>
-                <p className="flex items-center gap-2 text-[#101828]">
-                  <Mail className="h-3.5 w-3.5 text-[#475467]" />
+                <p className="flex items-center gap-2 text-[#1C1A17]">
+                  <Mail className="h-3.5 w-3.5 text-[#665F56]" />
                   {inspecting.email}
                 </p>
-                <p className="flex items-center gap-2 text-[#101828] tabular-nums">
-                  <Phone className="h-3.5 w-3.5 text-[#475467]" />
+                <p className="flex items-center gap-2 text-[#1C1A17] tabular-nums">
+                  <Phone className="h-3.5 w-3.5 text-[#665F56]" />
                   {inspecting.phone ?? 'No phone listed'}
                 </p>
-                <div className="flex justify-between border-t border-[#DCE3EC] pt-2">
-                  <span className="text-[#475467]">Member Since</span>
-                  <span className="font-semibold text-[#101828] tabular-nums">
+                <div className="flex justify-between border-t border-[#DDD6CA] pt-2">
+                  <span className="text-[#665F56]">Member Since</span>
+                  <span className="font-semibold text-[#1C1A17] tabular-nums">
                     {new Date(inspecting.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#475467]">Last Scheduled</span>
-                  <span className="font-semibold text-[#101828] tabular-nums">
+                  <span className="text-[#665F56]">Last Scheduled</span>
+                  <span className="font-semibold text-[#1C1A17] tabular-nums">
                     {inspecting.lastBookedDate ?? 'Never'}
                   </span>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
                   Recent Bookings
                 </p>
                 {!inspecting.recentBookings || inspecting.recentBookings.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#DCE3EC] bg-[#EAEFF5]/60 p-4 text-center text-xs text-[#475467]">
+                  <div className="rounded-xl border border-dashed border-[#DDD6CA] bg-[#F1EDE5]/60 p-4 text-center text-xs text-[#665F56]">
                     No recent booking history recorded.
                   </div>
                 ) : (
@@ -478,25 +478,25 @@ export default function AdminCustomersPage() {
                       return (
                       <div
                         key={rb.id}
-                        className="rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/60 p-3 text-xs"
+                        className="rounded-xl border border-[#DDD6CA] bg-[#F1EDE5]/60 p-3 text-xs"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-semibold text-[#101828]">
+                            <p className="font-semibold text-[#1C1A17]">
                               {rb.service?.name ?? rb.serviceName ?? 'Home Service'}
                             </p>
                             {category && (
-                              <p className="text-[11px] font-medium text-[#2563EB]">{category}</p>
+                              <p className="text-[11px] font-medium text-[#1E4D3B]">{category}</p>
                             )}
                           </div>
                           <BookingStatusBadge status={rb.status} />
                         </div>
-                        <div className="mt-2 flex items-center justify-between text-[11px] text-[#344054] tabular-nums">
+                        <div className="mt-2 flex items-center justify-between text-[11px] text-[#4A453E] tabular-nums">
                           <span>
                             {rb.scheduledDate}
                             {rb.timeSlot ? ` · ${rb.timeSlot}` : ''}
                           </span>
-                          <span className="font-semibold text-[#101828]">${rb.totalPrice}</span>
+                          <span className="font-semibold text-[#1C1A17]">${rb.totalPrice}</span>
                         </div>
                       </div>
                       );
@@ -506,10 +506,10 @@ export default function AdminCustomersPage() {
               </div>
             </div>
 
-            <div className="border-t border-[#DCE3EC] pt-4">
+            <div className="border-t border-[#DDD6CA] pt-4">
               <button
                 onClick={() => setInspecting(null)}
-                className="btn-press w-full rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
+                className="btn-press w-full rounded-xl border border-[#173328] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328]"
               >
                 Close Inspector
               </button>

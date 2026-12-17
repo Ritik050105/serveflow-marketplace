@@ -289,7 +289,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 999,
-    backgroundColor: 'rgba(8, 127, 114, 0.22)',
+    backgroundColor: 'rgba(224, 163, 52, 0.16)',
   },
   avatar: {
     width: 60,

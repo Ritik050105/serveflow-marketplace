@@ -11,34 +11,34 @@ export default function PrivacyPage() {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:text-[#1B1F4B]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Home
           </Link>
-          <span className="rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-3 py-1 text-[11px] font-semibold text-[#1B1F4B]">
+          <span className="rounded-full border border-[#B8CCC1] bg-[#E9F0EC] px-3 py-1 text-[11px] font-semibold text-[#173328]">
             Effective Dec 2026
           </span>
         </div>
 
         <div className="material-card rounded-2xl p-6 sm:p-8">
-          <div className="flex items-center gap-3 border-b border-[#DCE3EC] pb-5">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B1F4B] text-[#F8FAFC]">
+          <div className="flex items-center gap-3 border-b border-[#DDD6CA] pb-5">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#173328] text-[#F8FAFC]">
               <Lock className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#101828]">
+              <h1 className="text-2xl font-bold tracking-tight text-[#1C1A17]">
                 Privacy Policy
               </h1>
-              <p className="text-xs text-[#475467]">
-                How HomeCraft protects your account and booking data
+              <p className="text-xs text-[#665F56]">
+                How Mender protects your account and booking data
               </p>
             </div>
           </div>
 
-          <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#344054]">
+          <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#4A453E]">
             <section>
-              <h2 className="text-base font-bold text-[#101828]">1. Information We Collect</h2>
+              <h2 className="text-base font-bold text-[#1C1A17]">1. Information We Collect</h2>
               <p className="mt-1.5">
                 We collect your name, email address, optional phone number, service addresses, and
                 booking history solely to coordinate scheduled home services and verify accounts.
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[#101828]">2. How Data Is Shared</h2>
+              <h2 className="text-base font-bold text-[#1C1A17]">2. How Data Is Shared</h2>
               <p className="mt-1.5">
                 Your service address and contact details are shared with your assigned Provider only
                 after a booking is accepted so they can fulfill the scheduled visit.
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[#101828]">3. Security &amp; Retention</h2>
+              <h2 className="text-base font-bold text-[#1C1A17]">3. Security &amp; Retention</h2>
               <p className="mt-1.5">
                 Passwords are stored using industry-standard cryptographic hashing, and API
                 sessions are authenticated with signed tokens. You may update your profile details
@@ -63,12 +63,12 @@ export default function PrivacyPage() {
             </section>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE3EC] bg-[#EAEFF5] p-4 text-xs">
-            <span className="inline-flex items-center gap-2 font-medium text-[#344054]">
-              <ShieldCheck className="h-4 w-4 text-[#1B1F4B]" />
-              HomeCraft never sells personal customer or provider data.
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DDD6CA] bg-[#F1EDE5] p-4 text-xs">
+            <span className="inline-flex items-center gap-2 font-medium text-[#4A453E]">
+              <ShieldCheck className="h-4 w-4 text-[#173328]" />
+              Mender never sells personal customer or provider data.
             </span>
-            <Link href="/terms" className="font-semibold text-[#2563EB] hover:text-[#1B1F4B]">
+            <Link href="/terms" className="font-semibold text-[#1E4D3B] hover:text-[#173328]">
               Read Terms of Service →
             </Link>
           </div>
