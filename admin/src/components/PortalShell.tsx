@@ -169,13 +169,16 @@ export function PortalShell({
           <div className="flex items-center gap-2">
             {user ? (
               <>
-                <div className="hidden items-center gap-2 rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2.5 py-1 sm:flex">
+                <Link
+                  href="/profile"
+                  className="hidden items-center gap-2 rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2.5 py-1 transition hover:border-[#123752] hover:bg-white sm:flex"
+                >
                   <span className="h-2 w-2 rounded-full bg-[#C2481B]" />
                   <span className="text-xs font-semibold text-[#1E1B18]">{user.name}</span>
                   <span className="rounded bg-[#F2EDE4] px-1.5 py-0.5 text-[10px] font-semibold text-[#524B43]">
                     {user.role}
                   </span>
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
