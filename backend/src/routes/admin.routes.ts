@@ -1,0 +1,303 @@
+import { Router } from 'express';
+import { BookingStatus, Prisma, ProviderStatus, Role } from '@prisma/client';
+import { z } from 'zod';
+import { prisma } from '../lib/prisma';
+import { AppError } from '../lib/errors';
+import { slotsOverlap } from '../lib/slots';
+import { authenticate, requireRole } from '../middleware/auth';
+
+const router = Router();
+
+router.use(authenticate, requireRole(Role.ADMIN));
+
+const providerStatusSchema = z.object({
+  status: z.nativeEnum(ProviderStatus),
+});
+
+const reassignSchema = z.object({
+  providerId: z.string().uuid('Valid providerId is required'),
+});
+
+router.get('/metrics', async (_req, res, next) => {
+  try {
+    const [
+      totalUsers,
+      totalCustomers,
+      totalProviders,
+      activeProviders,
+      pendingProviders,
+      suspendedProviders,
+      totalServices,
+      activeServices,
+      statusGroups,
+      completedAggregate,
+    ] = await Promise.all([
+      prisma.user.count(),
+      prisma.user.count({ where: { role: Role.CUSTOMER } }),
+      prisma.user.count({ where: { role: Role.PROVIDER } }),
+      prisma.user.count({ where: { role: Role.PROVIDER, providerStatus: ProviderStatus.APPROVED } }),
+      prisma.user.count({ where: { role: Role.PROVIDER, providerStatus: ProviderStatus.PENDING } }),
+      prisma.user.count({ where: { role: Role.PROVIDER, providerStatus: ProviderStatus.SUSPENDED } }),
+      prisma.service.count(),
+      prisma.service.count({ where: { isActive: true } }),
+      prisma.booking.groupBy({
+        by: ['status'],
+        _count: { _all: true },
+      }),
+      prisma.booking.aggregate({
+        where: { status: BookingStatus.COMPLETED },
+        _sum: { totalPrice: true },
+      }),
+    ]);
+
+    const bookingsByStatus: Record<BookingStatus, number> = {
+      PENDING: 0,
+      ACCEPTED: 0,
+      IN_PROGRESS: 0,
+      COMPLETED: 0,
+      CANCELLED: 0,
+    };
+
+    let totalBookings = 0;
+    for (const row of statusGroups) {
+      bookingsByStatus[row.status] = row._count._all;
+      totalBookings += row._count._all;
+    }
+
+    res.json({
+      metrics: {
+        totalUsers,
+        totalCustomers,
+        totalProviders,
+        activeProviders,
+        pendingProviders,
+        suspendedProviders,
+        totalServices,
+        activeServices,
+        totalBookings,
+        bookingsByStatus,
+        completedRevenue: completedAggregate._sum.totalPrice ?? 0,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/services', async (_req, res, next) => {
+  try {
+    const services = await prisma.service.findMany({
+      include: {
+        _count: { select: { bookings: true } },
+      },
+      orderBy: [{ createdAt: 'desc' }],
+    });
+    res.json({ services });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/providers', async (_req, res, next) => {
+  try {
+    const providers = await prisma.user.findMany({
+      where: { role: Role.PROVIDER },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        providerStatus: true,
+        specialty: true,
+        createdAt: true,
+        providerBookings: {
+          select: {
+            id: true,
+            status: true,
+            review: { select: { rating: true } },
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'desc' }],
+    });
+
+    const formatted = providers.map((p) => {
+      const ratings = p.providerBookings
+        .map((b) => b.review?.rating)
+        .filter((r): r is number => typeof r === 'number');
+      const avgRating =
+        ratings.length > 0
+          ? Number((ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1))
+          : null;
+
+      return {
+        id: p.id,
+        name: p.name,
+        email: p.email,
+        phone: p.phone,
+        providerStatus: p.providerStatus,
+        specialty: p.specialty,
+        createdAt: p.createdAt,
+        totalJobs: p.providerBookings.length,
+        completedJobs: p.providerBookings.filter((b) => b.status === BookingStatus.COMPLETED).length,
+        avgRating,
+      };
+    });
+
+    res.json({ providers: formatted });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/providers/:id/status', async (req, res, next) => {
+  try {
+    const id = String(req.params.id);
+    const body = providerStatusSchema.parse(req.body);
+
+    const existing = await prisma.user.findUnique({ where: { id } });
+    if (!existing || existing.role !== Role.PROVIDER) {
+      throw new AppError(404, 'Provider not found', 'NOT_FOUND');
+    }
+
+    const provider = await prisma.user.update({
+      where: { id },
+      data: { providerStatus: body.status },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        providerStatus: true,
+        specialty: true,
+      },
+    });
+
+    res.json({ provider });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/bookings', async (req, res, next) => {
+  try {
+    const statusParam = typeof req.query.status === 'string' ? req.query.status.trim() : '';
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+    const where: Prisma.BookingWhereInput = {};
+    if (statusParam && statusParam !== 'ALL' && statusParam in BookingStatus) {
+      where.status = statusParam as BookingStatus;
+    }
+
+    if (q) {
+      where.OR = [
+        { address: { contains: q, mode: 'insensitive' } },
+        { customer: { name: { contains: q, mode: 'insensitive' } } },
+        { service: { name: { contains: q, mode: 'insensitive' } } },
+        { provider: { name: { contains: q, mode: 'insensitive' } } },
+      ];
+    }
+
+    const bookings = await prisma.booking.findMany({
+      where,
+      include: {
+        service: { select: { id: true, name: true, category: true, basePrice: true } },
+        customer: { select: { id: true, name: true, email: true, phone: true } },
+        provider: { select: { id: true, name: true, email: true, phone: true } },
+        review: true,
+      },
+      orderBy: [{ createdAt: 'desc' }],
+    });
+
+    res.json({ bookings });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/bookings/:id/reassign', async (req, res, next) => {
+  try {
+    const bookingId = String(req.params.id);
+    const body = reassignSchema.parse(req.body);
+
+    const booking = await prisma.$transaction(async (tx) => {
+      const existingBooking = await tx.booking.findUnique({ where: { id: bookingId } });
+      if (!existingBooking) {
+        throw new AppError(404, 'Booking not found', 'NOT_FOUND');
+      }
+
+      if (
+        existingBooking.status === BookingStatus.COMPLETED ||
+        existingBooking.status === BookingStatus.CANCELLED
+      ) {
+        throw new AppError(
+          400,
+          `Cannot reassign a booking in ${existingBooking.status} status`,
+          'INVALID_STATUS_TRANSITION',
+        );
+      }
+
+      const targetProvider = await tx.user.findUnique({ where: { id: body.providerId } });
+      if (!targetProvider || targetProvider.role !== Role.PROVIDER) {
+        throw new AppError(404, 'Target provider not found', 'NOT_FOUND');
+      }
+
+      if (targetProvider.providerStatus !== ProviderStatus.APPROVED) {
+        throw new AppError(
+          400,
+          'Cannot assign booking to an unapproved or suspended provider',
+          'PROVIDER_NOT_APPROVED',
+        );
+      }
+
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${body.providerId} FOR UPDATE`;
+
+      const overlappingCandidates = await tx.booking.findMany({
+        where: {
+          id: { not: bookingId },
+          providerId: body.providerId,
+          scheduledDate: existingBooking.scheduledDate,
+          status: { in: [BookingStatus.ACCEPTED, BookingStatus.IN_PROGRESS] },
+        },
+        select: { id: true, timeSlot: true },
+      });
+
+      const conflict = overlappingCandidates.find((c) =>
+        slotsOverlap(c.timeSlot, existingBooking.timeSlot),
+      );
+      if (conflict) {
+        throw new AppError(
+          409,
+          `Provider already has an overlapping booking during ${conflict.timeSlot} on ${existingBooking.scheduledDate}`,
+          'SLOT_CONFLICT',
+        );
+      }
+
+      const nextStatus =
+        existingBooking.status === BookingStatus.PENDING
+          ? BookingStatus.ACCEPTED
+          : existingBooking.status;
+
+      return tx.booking.update({
+        where: { id: bookingId },
+        data: {
+          providerId: body.providerId,
+          status: nextStatus,
+        },
+        include: {
+          service: { select: { id: true, name: true, category: true, basePrice: true } },
+          customer: { select: { id: true, name: true, email: true, phone: true } },
+          provider: { select: { id: true, name: true, email: true, phone: true } },
+          review: true,
+        },
+      });
+    });
+
+    res.json({ booking });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;
