@@ -155,9 +155,9 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Glassmorphic Top Navbar (Warm Hearth surface, Harbor Navy ink, Copper CTA) */}
+      {/* Glassmorphic Top Navbar (Spotless Mineral, Architectural Indigo, Craftsman Teal) */}
       <header className="glass-panel sticky top-0 z-40 border-b border-[#DCE3EC]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <Link href="/">
               <BrandLogo size="sm" showSubtitle subtitle="Marketplace" />
@@ -272,10 +272,10 @@ export function PortalShell({
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
 
       <footer className="border-t border-[#DCE3EC] bg-white/75 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-[#475467] sm:flex-row sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-[#475467] sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-[#087F72]" />
             <span className="font-semibold text-[#101828]">HomeCraft Home Services</span>

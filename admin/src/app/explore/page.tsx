@@ -592,9 +592,9 @@ export default function CustomerExplorePage() {
 
       {/* Service Grid */}
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-[#DCE3EC]" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <div key={i} className="skeleton-shimmer h-64 rounded-2xl border border-[#DCE3EC]" />
           ))}
         </div>
       ) : sortedServices.length === 0 ? (
@@ -604,7 +604,7 @@ export default function CustomerExplorePage() {
           <p className="mt-1 text-xs text-[#475467]">Try clearing your category or search query.</p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {sortedServices.map((svc, idx) => {
             const catMeta = getCategoryMeta(svc.category);
             const CatIcon = catMeta.Icon;

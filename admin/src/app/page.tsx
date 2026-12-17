@@ -75,7 +75,7 @@ export default function HomeCraftLandingPage() {
       try {
         const res = await apiRequest<{ services: ServiceItem[] }>('/services?sort=featured');
         if (active) {
-          setFeatured(res.services.slice(0, 6));
+          setFeatured(res.services.slice(0, 5));
         }
       } catch {
         if (active) {
@@ -111,7 +111,7 @@ export default function HomeCraftLandingPage() {
 
   return (
     <PortalShell>
-      <div className="space-y-12 pb-6">
+      <div className="space-y-10 pb-8">
         {/* Asymmetric Editorial Bento Hero with Architectural Grid & Glassmorphism */}
         <section className="bento-card animate-fade-up relative overflow-hidden rounded-3xl p-6 sm:p-10 lg:p-12">
           <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-85" />
@@ -417,12 +417,16 @@ export default function HomeCraftLandingPage() {
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((svc, idx) => (
+              {featured.map((svc, idx) => {
+                const isSpotlight = featured.length >= 4 && idx === 0;
+                return (
                 <Link
                   key={svc.id}
                   href={cardActionMeta.href}
                   style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                  className="material-card material-card-hover animate-fade-up group flex flex-col justify-between overflow-hidden rounded-2xl"
+                  className={`bento-card bento-card-interactive animate-fade-up group flex flex-col justify-between overflow-hidden rounded-2xl ${
+                    isSpotlight ? 'sm:col-span-2 lg:col-span-2' : ''
+                  }`}
                 >
                   <div>
                     <div className="relative h-40 w-full overflow-hidden bg-[#EAEFF5]">
@@ -478,7 +482,8 @@ export default function HomeCraftLandingPage() {
                     </span>
                   </div>
                 </Link>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>

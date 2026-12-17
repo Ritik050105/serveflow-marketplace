@@ -228,6 +228,40 @@ export default function CustomerMyBookingsPage() {
         </div>
       )}
 
+      {/* Customer Bookings Telemetry Strip */}
+      {!loading && bookings.length > 0 && (
+        <div className="mb-5 grid gap-3.5 sm:grid-cols-3">
+          <div className="bento-card rounded-2xl p-4">
+            <p className="text-xs font-medium text-[#475467]">Active Bookings</p>
+            <p className="font-display mt-1 text-2xl font-extrabold text-[#1B1F4B] tabular-nums">
+              {
+                bookings.filter(
+                  (b) =>
+                    b.status === 'PENDING' ||
+                    b.status === 'ACCEPTED' ||
+                    b.status === 'IN_PROGRESS',
+                ).length
+              }
+            </p>
+          </div>
+          <div className="bento-card rounded-2xl p-4">
+            <p className="text-xs font-medium text-[#475467]">Completed Services</p>
+            <p className="font-display mt-1 text-2xl font-extrabold text-[#087F72] tabular-nums">
+              {bookings.filter((b) => b.status === 'COMPLETED').length}
+            </p>
+          </div>
+          <div className="bento-card rounded-2xl p-4">
+            <p className="text-xs font-medium text-[#475467]">Total Completed Spend</p>
+            <p className="font-display mt-1 text-2xl font-extrabold text-[#101828] tabular-nums">
+              $
+              {bookings
+                .filter((b) => b.status === 'COMPLETED')
+                .reduce((sum, b) => sum + b.totalPrice, 0)}
+            </p>
+          </div>
+        </div>
+      )}
+
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
           <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
