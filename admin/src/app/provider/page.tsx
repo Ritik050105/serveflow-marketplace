@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
+import { ProviderAnalyticsCards } from '@/components/charts/ProviderAnalyticsCards';
 import { BookingStatusBadge, ProviderStatusBadge } from '@/components/StatusBadge';
 import { apiRequest, ApiError, getStoredToken, setAuthSession } from '@/lib/api';
 import type { BookingItem, ProviderStatus, User } from '@/lib/types';
@@ -168,21 +169,23 @@ export default function ProviderWorkbenchPage() {
 
   return (
     <PortalShell requireAuth allowedRoles={['PROVIDER']}>
-      {/* Harbor Navy #1D3557 Provider Summary Header */}
-      <section className="animate-fade-up mb-6 rounded-2xl border border-[#2C4B75] bg-[#1D3557] p-6 text-[#FBF9F5] shadow-md">
+      {/* Architectural Indigo .glass-dark Provider Command Banner */}
+      <section className="glass-dark animate-fade-up relative mb-6 overflow-hidden rounded-2xl p-6 text-[#F5F7FA]">
+        <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-20" />
+        <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#087F72]/25 blur-3xl" />
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2C4B75] bg-[#112138] px-3 py-1 text-[11px] font-semibold text-[#EDE8E0]">
-                <Briefcase className="h-3.5 w-3.5 text-[#E06D4B]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2E346E] bg-[#0E102B] px-3 py-1 text-[11px] font-semibold text-[#CBD5E1]">
+                <Briefcase className="h-3.5 w-3.5 text-[#2DD4BF]" />
                 {providerUser?.specialty ?? 'Service Specialist'}
               </span>
               <ProviderStatusBadge status={providerStatus} />
             </div>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[#FBF9F5]">
+            <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[#F5F7FA]">
               Provider Workbench{providerUser ? ` · ${providerUser.name}` : ''}
             </h1>
-            <p className="mt-1 text-xs text-[#EDE8E0]">
+            <p className="mt-1 text-xs text-[#CBD5E1]">
               Accept available requests, manage your time slots, and complete scheduled jobs
             </p>
           </div>
@@ -190,7 +193,7 @@ export default function ProviderWorkbenchPage() {
             type="button"
             onClick={loadJobs}
             disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#2C4B75] bg-[#112138] px-4 py-2 text-xs font-semibold text-[#FBF9F5] hover:bg-[#112138] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C] sm:self-auto"
+            className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#2E346E] bg-[#0E102B] px-4 py-2 text-xs font-semibold text-[#F5F7FA] hover:bg-[#0E102B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] sm:self-auto"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Refreshing...' : 'Refresh'}
@@ -198,19 +201,19 @@ export default function ProviderWorkbenchPage() {
         </div>
 
         {providerStatus === 'APPROVED' && (
-          <div className="mt-5 grid gap-3 border-t border-[#2C4B75] pt-5 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#2C4B75] bg-[#112138] p-4">
-              <p className="text-xs text-[#EDE8E0]/80">Available Requests</p>
-              <p className="mt-1 text-2xl font-bold text-[#FBF9F5] tabular-nums">
+          <div className="mt-5 grid gap-3 border-t border-[#2E346E] pt-5 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B] p-4">
+              <p className="text-xs text-[#CBD5E1]/80">Available Requests</p>
+              <p className="mt-1 text-2xl font-bold text-[#F5F7FA] tabular-nums">
                 {incoming.length}
               </p>
             </div>
-            <div className="rounded-xl border border-[#2C4B75] bg-[#112138] p-4">
-              <p className="text-xs text-[#EDE8E0]/80">Active Scheduled</p>
-              <p className="mt-1 text-2xl font-bold text-[#E06D4B] tabular-nums">{activeJobs}</p>
+            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B] p-4">
+              <p className="text-xs text-[#CBD5E1]/80">Active Scheduled</p>
+              <p className="mt-1 text-2xl font-bold text-[#2DD4BF] tabular-nums">{activeJobs}</p>
             </div>
-            <div className="rounded-xl border border-[#2C4B75] bg-[#112138] p-4">
-              <p className="text-xs text-[#EDE8E0]/80">Completed Jobs</p>
+            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B] p-4">
+              <p className="text-xs text-[#CBD5E1]/80">Completed Jobs</p>
               <p className="mt-1 text-2xl font-bold text-[#5EEAD4] tabular-nums">
                 {completedJobs}
               </p>
@@ -245,12 +248,12 @@ export default function ProviderWorkbenchPage() {
           ) : (
             <Ban className="mx-auto h-10 w-10 text-[#BE123C]" />
           )}
-          <h2 className="mt-3 text-lg font-bold text-[#1C1917]">
+          <h2 className="mt-3 text-lg font-bold text-[#101828]">
             {providerStatus === 'PENDING'
               ? 'Provider Verification Pending'
               : 'Provider Account Suspended'}
           </h2>
-          <p className="mt-1.5 text-sm text-[#44403C]">
+          <p className="mt-1.5 text-sm text-[#344054]">
             {providerStatus === 'PENDING'
               ? 'An administrator must approve your account before you can accept customer bookings.'
               : 'Your provider account is currently suspended. Contact an administrator.'}
@@ -259,7 +262,7 @@ export default function ProviderWorkbenchPage() {
             type="button"
             disabled={loading}
             onClick={loadJobs}
-            className="btn-press mt-5 inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1D3557] px-5 py-2.5 text-xs font-semibold text-[#FBF9F5] hover:bg-[#162A47] active:bg-[#112138] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+            className="btn-press mt-5 inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1B1F4B] px-5 py-2.5 text-xs font-semibold text-[#F5F7FA] hover:bg-[#14173A] active:bg-[#0E102B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
           >
             {loading && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {loading ? 'Checking...' : 'Check Approval Status'}
@@ -267,8 +270,10 @@ export default function ProviderWorkbenchPage() {
         </div>
       ) : (
         <>
+          <ProviderAnalyticsCards incoming={incoming} assigned={assigned} />
+
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="inline-flex self-start rounded-xl border border-[#E4DDD0] bg-white p-1">
+            <div className="inline-flex self-start rounded-xl border border-[#DCE3EC] bg-white p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -277,8 +282,8 @@ export default function ProviderWorkbenchPage() {
                 }}
                 className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
                   tab === 'incoming'
-                    ? 'bg-[#1D3557] text-[#FBF9F5]'
-                    : 'text-[#44403C] hover:text-[#1C1917]'
+                    ? 'bg-[#1B1F4B] text-[#F5F7FA]'
+                    : 'text-[#344054] hover:text-[#101828]'
                 }`}
               >
                 Incoming Requests ({incoming.length})
@@ -291,8 +296,8 @@ export default function ProviderWorkbenchPage() {
                 }}
                 className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
                   tab === 'assigned'
-                    ? 'bg-[#1D3557] text-[#FBF9F5]'
-                    : 'text-[#44403C] hover:text-[#1C1917]'
+                    ? 'bg-[#1B1F4B] text-[#F5F7FA]'
+                    : 'text-[#344054] hover:text-[#101828]'
                 }`}
               >
                 My Schedule ({assigned.length})
@@ -300,7 +305,7 @@ export default function ProviderWorkbenchPage() {
             </div>
 
             {tab === 'assigned' && (
-              <div className="inline-flex self-start rounded-xl border border-[#E4DDD0] bg-white p-1">
+              <div className="inline-flex self-start rounded-xl border border-[#DCE3EC] bg-white p-1">
                 {(
                   [
                     { key: 'ALL', label: 'All' },
@@ -314,8 +319,8 @@ export default function ProviderWorkbenchPage() {
                     onClick={() => setScheduleFilter(item.key)}
                     className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold ${
                       scheduleFilter === item.key
-                        ? 'bg-[#E85D04] text-white'
-                        : 'text-[#44403C] hover:text-[#1C1917]'
+                        ? 'bg-[#087F72] text-white'
+                        : 'text-[#344054] hover:text-[#101828]'
                     }`}
                   >
                     {item.label}
@@ -329,20 +334,20 @@ export default function ProviderWorkbenchPage() {
           <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-1 flex-wrap items-center gap-2.5">
               <div className="relative min-w-[220px] max-w-sm flex-1">
-                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#78716C]" />
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search service, customer, address..."
-                  className="w-full rounded-xl border border-[#8C8275] bg-white py-2 pl-9 pr-8 text-xs text-[#1C1917] outline-hidden transition placeholder:text-[#78716C] focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/15"
+                  className="w-full rounded-xl border border-[#7A869A] bg-white py-2 pl-9 pr-8 text-xs text-[#101828] outline-hidden transition placeholder:text-[#475467] focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/15"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-2 rounded p-0.5 text-[#78716C] hover:bg-[#EAE3D5] hover:text-[#1C1917]"
+                    className="absolute right-2.5 top-2 rounded p-0.5 text-[#475467] hover:bg-[#DFE7F0] hover:text-[#101828]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -353,7 +358,7 @@ export default function ProviderWorkbenchPage() {
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
                 aria-label="Filter by category"
-                className="rounded-xl border border-[#8C8275] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] outline-hidden focus:border-[#1D3557]"
+                className="rounded-xl border border-[#7A869A] bg-white px-3 py-2 text-xs font-semibold text-[#101828] outline-hidden focus:border-[#1B1F4B]"
               >
                 {categories.map((cat) => (
                   <option key={cat} value={cat}>
@@ -364,12 +369,12 @@ export default function ProviderWorkbenchPage() {
             </div>
 
             <div className="flex items-center gap-2">
-              <ArrowUpDown className="h-3.5 w-3.5 text-[#78716C]" />
+              <ArrowUpDown className="h-3.5 w-3.5 text-[#475467]" />
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
                 aria-label="Sort jobs"
-                className="rounded-xl border border-[#8C8275] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] outline-hidden focus:border-[#1D3557]"
+                className="rounded-xl border border-[#7A869A] bg-white px-3 py-2 text-xs font-semibold text-[#101828] outline-hidden focus:border-[#1B1F4B]"
               >
                 <option value="soonest">Sort: Soonest Slot</option>
                 <option value="payout_desc">Highest Payout</option>
@@ -380,15 +385,15 @@ export default function ProviderWorkbenchPage() {
           {loading ? (
             <div className="grid gap-4 md:grid-cols-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-[#E4DDD0]" />
+                <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-[#DCE3EC]" />
               ))}
             </div>
           ) : filteredList.length === 0 ? (
             <div className="material-card rounded-2xl p-12 text-center">
-              <p className="text-sm font-semibold text-[#1C1917]">
+              <p className="text-sm font-semibold text-[#101828]">
                 {tab === 'incoming' ? 'No matching open requests' : 'No matching scheduled jobs'}
               </p>
-              <p className="mt-1 text-xs text-[#78716C]">
+              <p className="mt-1 text-xs text-[#475467]">
                 {search || categoryFilter !== 'ALL'
                   ? 'Try clearing your search or category filter.'
                   : tab === 'incoming'
@@ -410,10 +415,10 @@ export default function ProviderWorkbenchPage() {
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <span className="text-[11px] font-semibold text-[#1E4E8C]">
+                          <span className="text-[11px] font-semibold text-[#2563EB]">
                             {job.service.category}
                           </span>
-                          <h3 className="text-base font-bold text-[#1C1917]">{job.service.name}</h3>
+                          <h3 className="text-base font-bold text-[#101828]">{job.service.name}</h3>
                         </div>
                         <div className="flex flex-col items-end gap-1">
                           <BookingStatusBadge status={job.status} />
@@ -426,29 +431,29 @@ export default function ProviderWorkbenchPage() {
                         </div>
                       </div>
 
-                      <div className="mt-3 space-y-1.5 rounded-xl border border-[#E4DDD0] bg-[#FBF9F5] p-3 text-xs text-[#44403C]">
+                      <div className="mt-3 space-y-1.5 rounded-xl border border-[#DCE3EC] bg-[#F5F7FA] p-3 text-xs text-[#344054]">
                         <p className="flex items-center gap-2 tabular-nums">
-                          <Calendar className="h-3.5 w-3.5 text-[#78716C]" />
+                          <Calendar className="h-3.5 w-3.5 text-[#475467]" />
                           {job.scheduledDate} · {job.timeSlot}
                         </p>
                         <p className="flex items-center gap-2">
-                          <UserIcon className="h-3.5 w-3.5 text-[#78716C]" />
+                          <UserIcon className="h-3.5 w-3.5 text-[#475467]" />
                           Customer: {job.customer.name}
                         </p>
                         {tab === 'assigned' && job.customer.phone && (
-                          <p className="flex items-center gap-2 font-semibold text-[#1C1917] tabular-nums">
-                            <Phone className="h-3.5 w-3.5 text-[#1D3557]" />
+                          <p className="flex items-center gap-2 font-semibold text-[#101828] tabular-nums">
+                            <Phone className="h-3.5 w-3.5 text-[#1B1F4B]" />
                             {job.customer.phone}
                           </p>
                         )}
                         <p className="flex items-center gap-2">
-                          <MapPin className="h-3.5 w-3.5 text-[#78716C]" />
+                          <MapPin className="h-3.5 w-3.5 text-[#475467]" />
                           {job.address}
                         </p>
                       </div>
 
                       {job.notes && (
-                        <p className="mt-2.5 text-xs italic text-[#44403C]">
+                        <p className="mt-2.5 text-xs italic text-[#344054]">
                           Note: &ldquo;{job.notes}&rdquo;
                         </p>
                       )}
@@ -464,8 +469,8 @@ export default function ProviderWorkbenchPage() {
                       )}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#E4DDD0] pt-3.5">
-                      <span className="text-base font-bold text-[#1C1917] tabular-nums">
+                    <div className="mt-4 flex items-center justify-between border-t border-[#DCE3EC] pt-3.5">
+                      <span className="text-base font-bold text-[#101828] tabular-nums">
                         ${job.totalPrice}
                       </span>
 
@@ -474,7 +479,7 @@ export default function ProviderWorkbenchPage() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => runAction(job.id, 'accept')}
-                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#E85D04] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C84B00] active:bg-[#A63D00] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#087F72] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06675D] active:bg-[#05524A] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
                         >
                           {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                           {isBusy ? 'Accepting...' : 'Accept Request'}
@@ -485,12 +490,12 @@ export default function ProviderWorkbenchPage() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => runAction(job.id, 'start')}
-                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1D3557] px-4 py-2 text-xs font-semibold text-[#FBF9F5] hover:bg-[#162A47] active:bg-[#112138] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1B1F4B] px-4 py-2 text-xs font-semibold text-[#F5F7FA] hover:bg-[#14173A] active:bg-[#0E102B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
                         >
                           {isBusy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
                           ) : (
-                            <Play className="h-3.5 w-3.5 text-[#E06D4B]" />
+                            <Play className="h-3.5 w-3.5 text-[#2DD4BF]" />
                           )}
                           {isBusy ? 'Starting...' : 'Start Service'}
                         </button>
@@ -500,7 +505,7 @@ export default function ProviderWorkbenchPage() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => runAction(job.id, 'complete')}
-                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#E85D04] px-4 py-2 text-xs font-semibold text-white hover:bg-[#C84B00] active:bg-[#A63D00] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#087F72] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06675D] active:bg-[#05524A] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
                         >
                           {isBusy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />

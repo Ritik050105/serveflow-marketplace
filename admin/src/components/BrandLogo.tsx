@@ -4,6 +4,7 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
   tone?: 'light' | 'dark';
   inverted?: boolean;
+  markOnly?: boolean;
   showSubtitle?: boolean;
   subtitle?: string;
 }
@@ -14,10 +15,16 @@ const SIZE_MAP = {
   lg: { box: 'h-12 w-12', icon: 34, title: 'text-xl', sub: 'text-xs' },
 };
 
+/**
+ * HomeCraft "Gable-H Hex-Wrench" Monogram:
+ * Pure-vector architectural Home silhouette + "H" pillars with an open-end
+ * Craftsman Teal "C" wrench-jaw crossbar & Brass cleanliness spark.
+ */
 export function BrandLogo({
   size = 'md',
   tone = 'light',
   inverted = false,
+  markOnly = false,
   showSubtitle = false,
   subtitle = 'Home Services',
 }: BrandLogoProps) {
@@ -29,11 +36,10 @@ export function BrandLogo({
       <span
         className={`inline-flex ${s.box} shrink-0 items-center justify-center rounded-xl border shadow-xs ${
           isDark
-            ? 'border-[#2C4B75] bg-[#112138]'
-            : 'border-[#DCE7F5] bg-[#1D3557]'
+            ? 'border-[#C7CDF0]/25 bg-gradient-to-br from-[#1B1F4B] to-[#0E102B] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]'
+            : 'border-[#C7CDF0] bg-gradient-to-br from-[#1B1F4B] to-[#14173A] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
         }`}
       >
-        {/* Home Roofline + Wrench/Flow + SF Alphanumeric Emblem */}
         <svg
           width={s.icon}
           height={s.icon}
@@ -42,63 +48,59 @@ export function BrandLogo({
           xmlns="http://www.w3.org/2000/svg"
           aria-hidden="true"
         >
-          {/* Pitched Home Roofline */}
+          {/* Left & Right Architectural Gable Pillars forming "H" + Roofline */}
           <path
-            d="M6.5 18.5L20 7L33.5 18.5"
-            stroke="#FBF9F5"
+            d="M11 32V17.5L20 9.5L29 17.5V32"
+            stroke="#F5F7FA"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          {/* Crossbar shaped into a Craftsman Teal C-Wrench Jaw cradling a Hex Nut */}
+          <path
+            d="M11 22.5H16.2C17.1 20.4 19.2 19.3 21.4 19.7C22.6 19.9 23.6 20.6 24.3 21.5H20.8L19.6 23L20.8 24.5H24.3C23.5 25.5 22.3 26.1 20.9 26.1C18.8 26.1 17 24.8 16.2 22.9"
+            stroke="#2DD4BF"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M24.2 23H29"
+            stroke="#2DD4BF"
             strokeWidth="2.6"
             strokeLinecap="round"
-            strokeLinejoin="round"
           />
-          {/* House Walls */}
+          {/* 4-Point Brass Cleanliness & Quality Spark */}
           <path
-            d="M10.5 16.5V31C10.5 32.1 11.4 33 12.5 33H27.5C28.6 33 29.5 32.1 29.5 31V16.5"
-            stroke="#BBD0EA"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M31.5 6.5L32.4 9.1L35 10L32.4 10.9L31.5 13.5L30.6 10.9L28 10L30.6 9.1L31.5 6.5Z"
+            fill="#F59E0B"
           />
-          {/* Precision Wrench / Service Tool Diagonal */}
-          <path
-            d="M23.8 18.2C22.4 17.5 20.6 17.8 19.6 19.1L15.1 24.6C14.6 25.2 14.7 26.1 15.3 26.6C15.9 27.1 16.8 27 17.3 26.4L21.8 20.9C22.7 21.3 23.9 21 24.5 20.1C24.9 19.5 24.6 18.6 23.8 18.2Z"
-            fill="#E85D04"
-          />
-          {/* Alphanumeric SF Mark */}
-          <text
-            x="20"
-            y="30.2"
-            textAnchor="middle"
-            fill="#FBF9F5"
-            fontSize="7.2"
-            fontWeight="800"
-            fontFamily="system-ui, -apple-system, sans-serif"
-            letterSpacing="0.8"
-          >
-            SF
-          </text>
         </svg>
       </span>
 
-      <div className="leading-tight">
-        <div className="flex items-baseline gap-1">
-          <span
-            className={`${s.title} font-extrabold tracking-tight ${
-              isDark ? 'text-[#FBF9F5]' : 'text-[#1D3557]'
-            }`}
-          >
-            Serve<span className={isDark ? 'text-[#FB923C]' : 'text-[#E85D04]'}>Flow</span>
-          </span>
+      {!markOnly && (
+        <div className="leading-tight">
+          <div className="flex items-baseline">
+            <span
+              className={`font-display ${s.title} font-extrabold tracking-[-0.03em] ${
+                isDark ? 'text-[#F5F7FA]' : 'text-[#1B1F4B]'
+              }`}
+            >
+              Home
+              <span className={isDark ? 'text-[#2DD4BF]' : 'text-[#087F72]'}>Craft</span>
+            </span>
+          </div>
+          {showSubtitle && (
+            <p
+              className={`${s.sub} font-semibold uppercase tracking-[0.12em] ${
+                isDark ? 'text-[#CBD5E1]' : 'text-[#475467]'
+              }`}
+            >
+              {subtitle}
+            </p>
+          )}
         </div>
-        {showSubtitle && (
-          <p
-            className={`${s.sub} font-medium ${
-              isDark ? 'text-[#E2E8F0]' : 'text-[#78716C]'
-            }`}
-          >
-            {subtitle}
-          </p>
-        )}
-      </div>
+      )}
     </div>
   );
 }

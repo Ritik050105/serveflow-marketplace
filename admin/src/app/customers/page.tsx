@@ -15,6 +15,9 @@ import {
   X,
 } from 'lucide-react';
 import { AdminShell } from '@/components/AdminShell';
+import { ChartCard } from '@/components/charts/ChartCard';
+import { DonutRingChart } from '@/components/charts/DonutRingChart';
+import { LtvDistributionChart } from '@/components/charts/LtvDistributionChart';
 import { BookingStatusBadge } from '@/components/StatusBadge';
 import { apiRequest, ApiError } from '@/lib/api';
 import type { CustomerSummary } from '@/lib/types';
@@ -98,6 +101,54 @@ export default function AdminCustomersPage() {
 
   const repeatCustomers = customers.filter((c) => c.totalBookings >= 2).length;
   const totalRevenue = customers.reduce((sum, c) => sum + c.totalSpent, 0);
+  const avgLtv = customers.length > 0 ? Math.round(totalRevenue / customers.length) : 0;
+
+  const cohortSegments = useMemo(() => {
+    const oneTime = customers.filter((c) => c.totalBookings <= 1);
+    const repeat = customers.filter((c) => c.totalBookings >= 2 && c.totalBookings <= 3);
+    const vip = customers.filter((c) => c.totalBookings >= 4);
+    return [
+      {
+        key: 'one-time',
+        label: 'First-Time (0–1)',
+        value: oneTime.length,
+        sublabel: `$${oneTime.reduce((s, c) => s + c.totalSpent, 0)}`,
+        color: '#2563EB',
+      },
+      {
+        key: 'repeat',
+        label: 'Repeat (2–3)',
+        value: repeat.length,
+        sublabel: `$${repeat.reduce((s, c) => s + c.totalSpent, 0)}`,
+        color: '#087F72',
+      },
+      {
+        key: 'vip',
+        label: 'Loyal VIP (4+)',
+        value: vip.length,
+        sublabel: `$${vip.reduce((s, c) => s + c.totalSpent, 0)}`,
+        color: '#1B1F4B',
+      },
+    ];
+  }, [customers]);
+
+  const ltvBuckets = useMemo(() => {
+    const defs = [
+      { label: '$0', min: 0, max: 0, highlight: false },
+      { label: '$1–$99', min: 1, max: 99, highlight: false },
+      { label: '$100–$249', min: 100, max: 249, highlight: true },
+      { label: '$250+', min: 250, max: Infinity, highlight: true },
+    ];
+    return defs.map((d) => {
+      const matched = customers.filter((c) => c.totalSpent >= d.min && c.totalSpent <= d.max);
+      return {
+        label: d.label,
+        count: matched.length,
+        revenue: Math.round(matched.reduce((s, c) => s + c.totalSpent, 0)),
+        highlight: d.highlight,
+      };
+    });
+  }, [customers]);
 
   return (
     <AdminShell
@@ -107,7 +158,7 @@ export default function AdminCustomersPage() {
         <button
           onClick={loadCustomers}
           disabled={loading}
-          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1D3557] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF9F5] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F7FA] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -122,59 +173,87 @@ export default function AdminCustomersPage() {
       )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="animate-fade-up rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#44403C]">
+        <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
             <span>Total Customers</span>
-            <Users className="h-4 w-4 text-[#78716C]" />
+            <Users className="h-4 w-4 text-[#475467]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#1C1917] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
             {customers.length}
           </p>
         </div>
-        <div className="animate-fade-up rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#44403C]">
+        <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
             <span>Repeat Customers (2+ bookings)</span>
-            <CalendarClock className="h-4 w-4 text-[#1E4E8C]" />
+            <CalendarClock className="h-4 w-4 text-[#2563EB]" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#1C1917] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
             {repeatCustomers}
           </p>
         </div>
-        <div className="animate-fade-up rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#44403C]">
+        <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+          <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
             <span>Completed Customer Spend</span>
             <DollarSign className="h-4 w-4 text-emerald-700" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#1C1917] tabular-nums">
+          <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
             ${totalRevenue.toFixed(0)}
           </p>
+          <p className="mt-1 text-[11px] font-medium text-[#475467]">
+            Avg LTV: <span className="font-bold text-[#087F72]">${avgLtv}</span> per customer
+          </p>
         </div>
+      </div>
+
+      {/* Customer Retention & LTV Charts */}
+      <div className="mb-6 grid gap-5 lg:grid-cols-12">
+        <ChartCard
+          title="Retention Cohorts"
+          subtitle="First-time vs repeat vs VIP accounts"
+          badge={`${customers.length > 0 ? Math.round((repeatCustomers / customers.length) * 100) : 0}% Repeat`}
+          className="lg:col-span-5"
+        >
+          <DonutRingChart
+            segments={cohortSegments}
+            centerValue={`${customers.length}`}
+            centerLabel="Accounts"
+          />
+        </ChartCard>
+
+        <ChartCard
+          title="Customer Spend Distribution"
+          subtitle="Lifetime completed spend buckets across directory"
+          badge={`$${totalRevenue.toFixed(0)} Total`}
+          className="lg:col-span-7"
+        >
+          <LtvDistributionChart buckets={ltvBuckets} />
+        </ChartCard>
       </div>
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[220px] max-w-sm flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#78716C]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customers by name, email, or phone..."
-              className="w-full rounded-xl border border-[#8C8275] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#1C1917] placeholder:text-[#78716C] outline-hidden transition focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/20"
+              className="w-full rounded-xl border border-[#7A869A] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#101828] placeholder:text-[#475467] outline-hidden transition focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/20"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-2 rounded p-0.5 text-[#78716C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
+                className="absolute right-2.5 top-2 rounded p-0.5 text-[#475467] hover:bg-[#EAEFF5] hover:text-[#101828]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
             )}
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#E4DDD0] bg-[#FFFFFF] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#DCE3EC] bg-[#FFFFFF] p-0.5">
             {(
               [
                 { key: 'ALL', label: 'All' },
@@ -185,10 +264,10 @@ export default function AdminCustomersPage() {
               <button
                 key={item.key}
                 onClick={() => setSegment(item.key)}
-                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] ${
+                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] ${
                   segment === item.key
-                    ? 'bg-[#1D3557] text-[#FFFFFF] hover:bg-[#162A47]'
-                    : 'text-[#44403C] hover:bg-[#F3EFE6] hover:text-[#1C1917]'
+                    ? 'bg-[#1B1F4B] text-[#FFFFFF] hover:bg-[#14173A]'
+                    : 'text-[#344054] hover:bg-[#EAEFF5] hover:text-[#101828]'
                 }`}
               >
                 {item.label}
@@ -198,12 +277,12 @@ export default function AdminCustomersPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-[#78716C]" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#475467]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort customers"
-            className="rounded-xl border border-[#8C8275] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1C1917] outline-hidden transition focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/20"
+            className="rounded-xl border border-[#7A869A] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#101828] outline-hidden transition focus:border-[#1B1F4B] focus:ring-2 focus:ring-[#1B1F4B]/20"
           >
             <option value="spend_desc">Sort: Completed Spend</option>
             <option value="bookings_desc">Total Bookings</option>
@@ -216,19 +295,19 @@ export default function AdminCustomersPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton-shimmer h-16 rounded-2xl border border-[#E4DDD0]" />
+            <div key={i} className="skeleton-shimmer h-16 rounded-2xl border border-[#DCE3EC]" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E4DDD0] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
-          <p className="text-sm font-semibold text-[#1C1917]">No customers found</p>
-          <p className="mt-1 text-xs text-[#78716C]">Try clearing your search or segment filter.</p>
+        <div className="rounded-2xl border border-dashed border-[#DCE3EC] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
+          <p className="text-sm font-semibold text-[#101828]">No customers found</p>
+          <p className="mt-1 text-xs text-[#475467]">Try clearing your search or segment filter.</p>
         </div>
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E4DDD0] bg-[#F3EFE6] text-[11px] font-semibold uppercase tracking-wider text-[#44403C]">
+              <thead className="border-b border-[#DCE3EC] bg-[#EAEFF5] text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
                 <tr>
                   <th className="px-5 py-3">Customer</th>
                   <th className="px-5 py-3">Phone</th>
@@ -238,35 +317,35 @@ export default function AdminCustomersPage() {
                   <th className="px-5 py-3 text-right">Inspect</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E4DDD0]">
+              <tbody className="divide-y divide-[#DCE3EC]">
                 {filtered.map((c) => (
                   <tr
                     key={c.id}
                     onClick={() => setInspecting(c)}
-                    className="cursor-pointer transition-colors hover:bg-[#EAE3D5]"
+                    className="cursor-pointer transition-colors hover:bg-[#DFE7F0]"
                   >
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1D3557]/20 bg-[#EDF2F9] text-xs font-semibold text-[#1D3557]">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#1B1F4B]/20 bg-[#EEF0FB] text-xs font-semibold text-[#1B1F4B]">
                           {initialsOf(c.name)}
                         </div>
                         <div>
-                          <p className="font-semibold text-[#1C1917]">{c.name}</p>
-                          <p className="text-[11px] text-[#78716C]">{c.email}</p>
+                          <p className="font-semibold text-[#101828]">{c.name}</p>
+                          <p className="text-[11px] text-[#475467]">{c.email}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-5 py-3.5 text-[#44403C] tabular-nums">
-                      {c.phone ?? <span className="text-[#78716C]">—</span>}
+                    <td className="px-5 py-3.5 text-[#344054] tabular-nums">
+                      {c.phone ?? <span className="text-[#475467]">—</span>}
                     </td>
-                    <td className="px-5 py-3.5 text-[#44403C] tabular-nums">
+                    <td className="px-5 py-3.5 text-[#344054] tabular-nums">
                       {c.totalBookings} total · {c.completedBookings} completed
                     </td>
-                    <td className="px-5 py-3.5 font-semibold text-[#1C1917] tabular-nums">
+                    <td className="px-5 py-3.5 font-semibold text-[#101828] tabular-nums">
                       ${c.totalSpent.toFixed(0)}
                     </td>
-                    <td className="px-5 py-3.5 text-[#44403C] tabular-nums">
-                      {c.lastBookedDate ?? <span className="text-[#78716C]">Never</span>}
+                    <td className="px-5 py-3.5 text-[#344054] tabular-nums">
+                      {c.lastBookedDate ?? <span className="text-[#475467]">Never</span>}
                     </td>
                     <td
                       className="px-5 py-3.5 text-right"
@@ -274,7 +353,7 @@ export default function AdminCustomersPage() {
                     >
                       <button
                         onClick={() => setInspecting(c)}
-                        className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1D3557] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557]"
+                        className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
                       >
                         <Eye className="h-3 w-3" />
                         Inspect
@@ -290,17 +369,17 @@ export default function AdminCustomersPage() {
 
       {/* Slide-Over Customer Inspector Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#1D3557]/35 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#1B1F4B]/35 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#E4DDD0] bg-[#FFFFFF] p-6 shadow-2xl">
+          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#DCE3EC] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="space-y-5 overflow-y-auto">
-              <div className="flex items-start justify-between border-b border-[#E4DDD0] pb-4">
+              <div className="flex items-start justify-between border-b border-[#DCE3EC] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#1D3557]/20 bg-[#EDF2F9] text-sm font-semibold text-[#1D3557]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#1B1F4B]/20 bg-[#EEF0FB] text-sm font-semibold text-[#1B1F4B]">
                     {initialsOf(inspecting.name)}
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-[#1C1917]">{inspecting.name}</h2>
+                    <h2 className="text-base font-bold text-[#101828]">{inspecting.name}</h2>
                     <span className="mt-0.5 inline-flex items-center rounded-md bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-semibold text-[#075985]">
                       {inspecting.totalBookings >= 2 ? 'Repeat Customer' : 'Customer'}
                     </span>
@@ -309,65 +388,65 @@ export default function AdminCustomersPage() {
                 <button
                   onClick={() => setInspecting(null)}
                   aria-label="Close customer inspector"
-                  className="rounded-lg p-1 text-[#78716C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
+                  className="rounded-lg p-1 text-[#475467] hover:bg-[#EAEFF5] hover:text-[#101828]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-[#E4DDD0] p-3">
-                  <p className="text-[11px] text-[#78716C]">Total Bookings</p>
-                  <p className="mt-1 text-lg font-bold text-[#1C1917] tabular-nums">
+                <div className="rounded-xl border border-[#DCE3EC] p-3">
+                  <p className="text-[11px] text-[#475467]">Total Bookings</p>
+                  <p className="mt-1 text-lg font-bold text-[#101828] tabular-nums">
                     {inspecting.totalBookings}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#E4DDD0] p-3">
-                  <p className="text-[11px] text-[#78716C]">Completed</p>
-                  <p className="mt-1 text-lg font-bold text-[#1C1917] tabular-nums">
+                <div className="rounded-xl border border-[#DCE3EC] p-3">
+                  <p className="text-[11px] text-[#475467]">Completed</p>
+                  <p className="mt-1 text-lg font-bold text-[#101828] tabular-nums">
                     {inspecting.completedBookings}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#E4DDD0] p-3">
-                  <p className="text-[11px] text-[#78716C]">Total Spend</p>
-                  <p className="mt-1 text-lg font-bold text-[#1E4E8C] tabular-nums">
+                <div className="rounded-xl border border-[#DCE3EC] p-3">
+                  <p className="text-[11px] text-[#475467]">Total Spend</p>
+                  <p className="mt-1 text-lg font-bold text-[#2563EB] tabular-nums">
                     ${inspecting.totalSpent.toFixed(0)}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-xl border border-[#E4DDD0] p-4 text-xs">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#44403C]">
+              <div className="space-y-2.5 rounded-xl border border-[#DCE3EC] p-4 text-xs">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
                   Contact Details
                 </p>
-                <p className="flex items-center gap-2 text-[#1C1917]">
-                  <Mail className="h-3.5 w-3.5 text-[#78716C]" />
+                <p className="flex items-center gap-2 text-[#101828]">
+                  <Mail className="h-3.5 w-3.5 text-[#475467]" />
                   {inspecting.email}
                 </p>
-                <p className="flex items-center gap-2 text-[#1C1917] tabular-nums">
-                  <Phone className="h-3.5 w-3.5 text-[#78716C]" />
+                <p className="flex items-center gap-2 text-[#101828] tabular-nums">
+                  <Phone className="h-3.5 w-3.5 text-[#475467]" />
                   {inspecting.phone ?? 'No phone listed'}
                 </p>
-                <div className="flex justify-between border-t border-[#E4DDD0] pt-2">
-                  <span className="text-[#78716C]">Member Since</span>
-                  <span className="font-semibold text-[#1C1917] tabular-nums">
+                <div className="flex justify-between border-t border-[#DCE3EC] pt-2">
+                  <span className="text-[#475467]">Member Since</span>
+                  <span className="font-semibold text-[#101828] tabular-nums">
                     {new Date(inspecting.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#78716C]">Last Scheduled</span>
-                  <span className="font-semibold text-[#1C1917] tabular-nums">
+                  <span className="text-[#475467]">Last Scheduled</span>
+                  <span className="font-semibold text-[#101828] tabular-nums">
                     {inspecting.lastBookedDate ?? 'Never'}
                   </span>
                 </div>
               </div>
 
               <div>
-                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#44403C]">
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#344054]">
                   Recent Bookings
                 </p>
                 {!inspecting.recentBookings || inspecting.recentBookings.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#E4DDD0] bg-[#F3EFE6]/60 p-4 text-center text-xs text-[#78716C]">
+                  <div className="rounded-xl border border-dashed border-[#DCE3EC] bg-[#EAEFF5]/60 p-4 text-center text-xs text-[#475467]">
                     No recent booking history recorded.
                   </div>
                 ) : (
@@ -377,25 +456,25 @@ export default function AdminCustomersPage() {
                       return (
                       <div
                         key={rb.id}
-                        className="rounded-xl border border-[#E4DDD0] bg-[#F3EFE6]/60 p-3 text-xs"
+                        className="rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/60 p-3 text-xs"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-semibold text-[#1C1917]">
+                            <p className="font-semibold text-[#101828]">
                               {rb.service?.name ?? rb.serviceName ?? 'Home Service'}
                             </p>
                             {category && (
-                              <p className="text-[11px] font-medium text-[#1E4E8C]">{category}</p>
+                              <p className="text-[11px] font-medium text-[#2563EB]">{category}</p>
                             )}
                           </div>
                           <BookingStatusBadge status={rb.status} />
                         </div>
-                        <div className="mt-2 flex items-center justify-between text-[11px] text-[#44403C] tabular-nums">
+                        <div className="mt-2 flex items-center justify-between text-[11px] text-[#344054] tabular-nums">
                           <span>
                             {rb.scheduledDate}
                             {rb.timeSlot ? ` · ${rb.timeSlot}` : ''}
                           </span>
-                          <span className="font-semibold text-[#1C1917]">${rb.totalPrice}</span>
+                          <span className="font-semibold text-[#101828]">${rb.totalPrice}</span>
                         </div>
                       </div>
                       );
@@ -405,10 +484,10 @@ export default function AdminCustomersPage() {
               </div>
             </div>
 
-            <div className="border-t border-[#E4DDD0] pt-4">
+            <div className="border-t border-[#DCE3EC] pt-4">
               <button
                 onClick={() => setInspecting(null)}
-                className="btn-press w-full rounded-xl border border-[#1D3557] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557]"
+                className="btn-press w-full rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-4 py-2.5 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
               >
                 Close Inspector
               </button>

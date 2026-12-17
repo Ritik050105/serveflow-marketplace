@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     width: 220,
     height: 220,
     borderRadius: 999,
-    backgroundColor: 'rgba(194, 72, 27, 0.08)',
+    backgroundColor: 'rgba(8, 127, 114, 0.08)',
   },
   shapeNavyArc: {
     position: 'absolute',
@@ -338,7 +338,7 @@ const styles = StyleSheet.create({
     width: 150,
     height: 150,
     borderRadius: 999,
-    backgroundColor: 'rgba(18, 55, 82, 0.07)',
+    backgroundColor: 'rgba(27, 31, 75, 0.07)',
   },
   shapeNavyDiamond: {
     position: 'absolute',
