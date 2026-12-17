@@ -55,14 +55,15 @@ cd backend
 npm test
 ```
 
-Covers:
+Covers (8 automated tests):
 - `403 Forbidden` role & provider-ownership guards
 - Invalid booking status transitions (`PENDING -> COMPLETED`, late customer cancel)
 - Duplicate customer slot bookings & overlapping provider slot conflict guards (`409 Conflict`)
 - Post-completion review rules & single-review-per-booking enforcement
-- Service catalog category/search filtering & admin metrics
+- Service catalog category/search filtering, `sort` options & rating aggregations
+- Enriched provider stats in `/bookings/my`, admin metrics/customers, and UTC-west slot date tolerance
 
-### 4. Start Admin Panel (`/admin`)
+### 4. Start Web App & Admin Panel (`/admin`)
 
 ```bash
 cd admin
@@ -70,7 +71,12 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open `http://localhost:3000`:
+- `/` — Public Landing Page & Featured Services
+- `/signup` & `/login` — Role-aware authentication (`CUSTOMER`, `PROVIDER`, `ADMIN`)
+- `/explore` & `/my-bookings` — Customer catalog, slot booking & post-completion reviews
+- `/provider` — Service Provider workbench (accept, start, complete jobs)
+- `/admin`, `/bookings`, `/providers`, `/customers`, `/services` — Admin Operations Console
 
 ### 5. Start Mobile App (`/mobile`)
 
