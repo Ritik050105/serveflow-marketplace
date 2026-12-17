@@ -1,0 +1,13 @@
+{
+  "name": "service-marketplace-mvp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "On-Demand Home Service Marketplace MVP (Mobile + Admin + Backend)",
+  "scripts": {
+    "backend:dev": "npm --prefix backend run dev",
+    "backend:test": "npm --prefix backend test",
+    "backend:seed": "npm --prefix backend run seed",
+    "admin:dev": "npm --prefix admin run dev",
+    "mobile:start": "npm --prefix mobile run start"
+  }
+}
