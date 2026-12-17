@@ -517,7 +517,11 @@ export function CustomerBookingsScreen({
                   onPress={() => confirmCancel(detailBooking)}
                   disabled={busyId === detailBooking.id}
                 >
-                  <Text style={styles.cancelText}>Cancel Request</Text>
+                  {busyId === detailBooking.id ? (
+                    <ActivityIndicator size="small" color={PALETTE_SPEC.danger.text} />
+                  ) : (
+                    <Text style={styles.cancelText}>Cancel Request</Text>
+                  )}
                 </TouchableOpacity>
               )}
 
@@ -528,7 +532,7 @@ export function CustomerBookingsScreen({
                   onPress={() => {
                     const target = detailBooking;
                     setDetailBooking(null);
-                    setReviewBooking(target);
+                    setTimeout(() => setReviewBooking(target), 180);
                   }}
                 >
                   <Ionicons name="star-outline" size={15} color={PALETTE_SPEC.cta.text} />

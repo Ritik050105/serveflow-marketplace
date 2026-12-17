@@ -102,6 +102,7 @@ export default function AdminOverviewPage() {
   const velocitySeries = useMemo(() => {
     const grouped = new Map<string, { bookings: number; revenue: number }>();
     for (const b of allBookings) {
+      if (b.status === 'CANCELLED') continue;
       const cur = grouped.get(b.scheduledDate) ?? { bookings: 0, revenue: 0 };
       cur.bookings += 1;
       cur.revenue += b.totalPrice;
@@ -345,7 +346,7 @@ export default function AdminOverviewPage() {
           {/* Pipeline & Operations Queue */}
           <div className="grid gap-5 lg:grid-cols-3">
             <div className="space-y-5 lg:col-span-2">
-              <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+              <div className="bento-card animate-fade-up rounded-2xl p-5">
                 <div className="mb-4 flex items-center justify-between">
                   <div>
                     <h2 className="text-sm font-semibold text-[#101828]">Booking Pipeline</h2>
@@ -376,17 +377,17 @@ export default function AdminOverviewPage() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
                   {STATUS_META.map(({ key, label, color }) => {
                     const count = metrics.bookingsByStatus[key] ?? 0;
                     return (
                       <Link
                         key={key}
                         href={`/bookings?status=${key}`}
-                        className="rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/70 p-3 transition hover:border-[#1B1F4B]/40 hover:bg-[#EEF0FB]"
+                        className="flex flex-col justify-between rounded-xl border border-[#DCE3EC] bg-[#EAEFF5]/70 p-3 transition hover:border-[#1B1F4B]/40 hover:bg-[#EEF0FB]"
                       >
-                        <div className="flex items-center gap-1.5 text-xs text-[#344054]">
-                          <span className={`h-2 w-2 rounded-full ${color}`} />
+                        <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#344054]">
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
                           {label}
                         </div>
                         <p className="mt-1.5 text-lg font-bold text-[#101828] tabular-nums">
@@ -440,7 +441,7 @@ export default function AdminOverviewPage() {
               </div>
 
               {/* Top Rated Providers Panel */}
-              <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+              <div className="bento-card animate-fade-up rounded-2xl p-5">
                 <div className="mb-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Award className="h-4 w-4 text-[#1B1F4B]" />
@@ -512,7 +513,7 @@ export default function AdminOverviewPage() {
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="tactile-well rounded-xl p-3.5">
+                  <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-[#475467]">Avg Completed Ticket</p>
                     <p className="mt-1 text-xl font-bold text-[#101828] tabular-nums">
                       $
@@ -542,7 +543,7 @@ export default function AdminOverviewPage() {
                     </div>
                   </div>
 
-                  <div className="tactile-well rounded-xl p-3.5">
+                  <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-[#475467]">Active In-Flight Jobs</p>
                     <p className="mt-1 text-xl font-bold text-[#101828] tabular-nums">
                       {(metrics.bookingsByStatus.ACCEPTED ?? 0) +
@@ -570,10 +571,11 @@ export default function AdminOverviewPage() {
                     </div>
                   </div>
 
-                  <div className="tactile-well rounded-xl p-3.5">
+                  <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
                     <p className="text-[11px] font-medium text-[#475467]">Catalog Utilization</p>
-                    <p className="mt-1 text-xl font-bold text-[#101828] tabular-nums">
-                      {metrics.activeServices}/{metrics.totalServices} Active
+                    <p className="mt-1 whitespace-nowrap text-xl font-bold text-[#101828] tabular-nums">
+                      {metrics.activeServices}/{metrics.totalServices}{' '}
+                      <span className="text-xs font-semibold text-[#475467]">live</span>
                     </p>
                     <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
                       <div
@@ -594,7 +596,7 @@ export default function AdminOverviewPage() {
 
             <div className="space-y-5">
               {/* Operations Queue */}
-              <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+              <div className="bento-card animate-fade-up rounded-2xl p-5">
                 <h2 className="text-sm font-semibold text-[#101828]">Action Required</h2>
                 <p className="text-xs text-[#475467]">Items awaiting operator review</p>
 
@@ -641,7 +643,7 @@ export default function AdminOverviewPage() {
               </div>
 
               {/* Recent Reviews */}
-              <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+              <div className="bento-card animate-fade-up rounded-2xl p-5">
                 <h2 className="text-sm font-semibold text-[#101828]">Recent Reviews</h2>
                 <p className="text-xs text-[#475467]">Post-completion customer ratings</p>
                 {!metrics.recentReviews || metrics.recentReviews.length === 0 ? (
@@ -679,7 +681,7 @@ export default function AdminOverviewPage() {
           </div>
 
           {/* Recent Bookings Table */}
-          <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+          <div className="bento-card animate-fade-up overflow-hidden rounded-2xl">
             <div className="flex items-center justify-between border-b border-[#DCE3EC] px-5 py-3.5">
               <h2 className="text-sm font-semibold text-[#101828]">Recent Activity</h2>
               <Link
@@ -738,7 +740,7 @@ export default function AdminOverviewPage() {
                         </td>
                         <td className="px-5 py-3 text-right">
                           <Link
-                            href={`/bookings?status=${b.status}`}
+                            href={`/bookings?inspect=${b.id}`}
                             className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B]"
                           >
                             <Eye className="h-3 w-3" />

@@ -204,7 +204,13 @@ export function ProfileScreen({
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>Account Role</Text>
           <Text style={styles.infoValue}>
-            {user.role === 'CUSTOMER' ? 'Homeowner / Customer' : 'Verified Field Pro'}
+            {user.role === 'CUSTOMER'
+              ? 'Homeowner / Customer'
+              : user.providerStatus === 'APPROVED'
+                ? 'Verified Field Pro'
+                : user.providerStatus === 'SUSPENDED'
+                  ? 'Account Suspended'
+                  : 'Pending Approval'}
           </Text>
         </View>
         {user.role === 'PROVIDER' && user.specialty ? (
@@ -283,7 +289,7 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 999,
-    backgroundColor: 'rgba(224, 109, 75, 0.2)',
+    backgroundColor: 'rgba(8, 127, 114, 0.22)',
   },
   avatar: {
     width: 60,

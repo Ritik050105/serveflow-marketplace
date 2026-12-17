@@ -20,6 +20,7 @@ const CATEGORY_IMAGE_MAP: Record<string, string> = {
   Electrician: '/images/cat-electrical.jpg',
   Electrical: '/images/cat-electrical.jpg',
   'AC Repair': '/images/cat-ac.jpg',
+  'Appliance Repair': '/images/cat-ac.jpg',
   Carpentry: '/images/cat-carpentry.jpg',
 };
 

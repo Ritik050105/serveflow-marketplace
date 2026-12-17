@@ -58,19 +58,19 @@ function getCategoryMeta(cat: string) {
   if (key === 'all') {
     return { Icon: LayoutGrid, iconColor: '#1B1F4B', discBg: '#EEF0FB' };
   }
-  if (key === 'cleaning') {
+  if (key.includes('clean')) {
     return { Icon: Sparkles, iconColor: '#0E7490', discBg: '#ECFEFF' };
   }
-  if (key === 'plumbing') {
+  if (key.includes('plumb')) {
     return { Icon: Droplets, iconColor: '#154E8A', discBg: '#E8F2FC' };
   }
-  if (key === 'electrical') {
+  if (key.includes('electr')) {
     return { Icon: Zap, iconColor: '#9A4D06', discBg: '#FEF4E2' };
   }
-  if (key === 'ac repair') {
+  if (key.includes('ac')) {
     return { Icon: Snowflake, iconColor: '#3730A3', discBg: '#EEF2FF' };
   }
-  if (key === 'carpentry') {
+  if (key.includes('carpent')) {
     return { Icon: Hammer, iconColor: '#7C3D18', discBg: '#F6EDE4' };
   }
   return { Icon: Wrench, iconColor: '#1B1F4B', discBg: '#EEF0FB' };
@@ -406,13 +406,13 @@ export default function CustomerExplorePage() {
   }
 
   function renderRoleActionButton(svc: ServiceItem, size: 'card' | 'modal') {
-    const pad = size === 'modal' ? 'px-5 py-2' : 'px-4 py-2';
+    const pad = size === 'modal' ? 'px-5 py-2' : 'px-3 py-2';
 
     if (!currentUser) {
       return (
         <Link
           href="/login?next=/explore"
-          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#087F72] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#06675D] active:bg-[#05524A]`}
+          className={`btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#087F72] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#06675D] active:bg-[#05524A]`}
         >
           <LogIn className="h-3.5 w-3.5" />
           Sign in to Book
@@ -424,7 +424,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/provider"
-          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1B1F4B] ${pad} text-xs font-semibold text-[#F5F7FA] shadow-xs hover:bg-[#14173A] active:bg-[#0E102B]`}
+          className={`btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#1B1F4B] ${pad} text-xs font-semibold text-[#F5F7FA] shadow-xs hover:bg-[#14173A] active:bg-[#0E102B]`}
         >
           <Briefcase className="h-3.5 w-3.5 text-[#2DD4BF]" />
           Open Workbench
@@ -436,7 +436,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/services"
-          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1B1F4B] ${pad} text-xs font-semibold text-[#F5F7FA] shadow-xs hover:bg-[#14173A] active:bg-[#0E102B]`}
+          className={`btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#1B1F4B] ${pad} text-xs font-semibold text-[#F5F7FA] shadow-xs hover:bg-[#14173A] active:bg-[#0E102B]`}
         >
           <Settings2 className="h-3.5 w-3.5 text-[#2DD4BF]" />
           Manage in Admin
@@ -449,7 +449,7 @@ export default function CustomerExplorePage() {
       <button
         type="button"
         onClick={() => openBookingModal(svc)}
-        className={`btn-press rounded-xl border border-transparent bg-[#087F72] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#06675D] active:bg-[#05524A]`}
+        className={`btn-press whitespace-nowrap rounded-xl border border-transparent bg-[#087F72] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#06675D] active:bg-[#05524A]`}
       >
         {hasActive ? 'Book Another' : 'Select Slot'}
       </button>
@@ -474,7 +474,7 @@ export default function CustomerExplorePage() {
             </p>
           </div>
 
-          <div className="flex w-full max-w-md items-center rounded-xl border border-[#2E346E] bg-[#0E102B] p-1.5">
+          <div className="flex w-full max-w-md items-center rounded-xl border border-[#2E346E] bg-[#0E102B] p-1.5 transition focus-within:border-[#2DD4BF] focus-within:ring-2 focus-within:ring-[#2DD4BF]/25">
             <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#CBD5E1]/80" />
             <input
               type="text"
@@ -594,7 +594,7 @@ export default function CustomerExplorePage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-            <div key={i} className="skeleton-shimmer h-64 rounded-2xl border border-[#DCE3EC]" />
+            <div key={i} className="skeleton-shimmer h-80 rounded-2xl border border-[#DCE3EC]" />
           ))}
         </div>
       ) : sortedServices.length === 0 ? (
@@ -626,26 +626,28 @@ export default function CustomerExplorePage() {
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B1F4B]/55 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#F5F7FA]/95 px-2 py-1 text-[11px] font-semibold text-[#101828] backdrop-blur-xs">
-                      <span
-                        className="inline-flex h-4 w-4 items-center justify-center rounded-full"
-                        style={{ backgroundColor: catMeta.discBg, color: catMeta.iconColor }}
-                      >
-                        <CatIcon className="h-2.5 w-2.5" />
-                      </span>
-                      {svc.category}
-                    </span>
-                    <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 rounded-lg bg-[#1B1F4B]/85 px-2 py-1 text-[11px] font-semibold text-[#F5F7FA] backdrop-blur-xs tabular-nums">
-                      {svc.avgRating != null && (
-                        <span className="inline-flex items-center gap-0.5 text-[#FDE68A]">
-                          <Star className="h-3 w-3 fill-[#FDE68A] text-[#FDE68A]" />
-                          {svc.avgRating}
+                    <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-lg border border-white/25 bg-[#F5F7FA]/95 px-2 py-1 text-[11px] font-semibold text-[#101828] backdrop-blur-xs">
+                        <span
+                          className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
+                          style={{ backgroundColor: catMeta.discBg, color: catMeta.iconColor }}
+                        >
+                          <CatIcon className="h-2.5 w-2.5" />
                         </span>
-                      )}
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {svc.durationMinutes}m
+                        <span className="truncate">{svc.category}</span>
                       </span>
+                      <div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#1B1F4B]/85 px-2 py-1 text-[11px] font-semibold text-[#F5F7FA] backdrop-blur-xs tabular-nums">
+                        {svc.avgRating != null && (
+                          <span className="inline-flex items-center gap-0.5 text-[#FDE68A]">
+                            <Star className="h-3 w-3 fill-[#FDE68A] text-[#FDE68A]" />
+                            {svc.avgRating}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {svc.durationMinutes}m
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -669,7 +671,7 @@ export default function CustomerExplorePage() {
                 </div>
 
                 <div
-                  className="m-5 mb-5 mt-4 flex items-center justify-between border-t border-[#DCE3EC] pt-4"
+                  className="mx-5 mb-5 mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE3EC] pt-3.5"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div>
@@ -680,7 +682,7 @@ export default function CustomerExplorePage() {
                     <button
                       type="button"
                       onClick={() => openDetailModal(svc)}
-                      className="btn-press inline-flex items-center gap-1 rounded-xl border border-[#DCE3EC] bg-white px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#DFE7F0]"
+                      className="btn-press inline-flex items-center gap-1 whitespace-nowrap rounded-xl border border-[#DCE3EC] bg-white px-3 py-2 text-xs font-semibold text-[#101828] hover:bg-[#DFE7F0]"
                     >
                       <Info className="h-3.5 w-3.5 text-[#344054]" />
                       Details
@@ -726,15 +728,15 @@ export default function CustomerExplorePage() {
 
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {currentUser?.role === 'CUSTOMER' &&
-                    activeBookingServiceIds.has(detailService.id) && (
+                {currentUser?.role === 'CUSTOMER' &&
+                  activeBookingServiceIds.has(detailService.id) && (
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-2 py-0.5 text-[10px] font-semibold text-[#1B1F4B]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
                         Active Booking
                       </span>
-                    )}
-                </div>
+                    </div>
+                  )}
                 <h2 className="text-lg font-bold text-[#101828]">{detailService.name}</h2>
                 <p className="mt-0.5 text-xs text-[#475467] tabular-nums">
                   Est. {detailService.durationMinutes} min · ${detailService.basePrice} base rate

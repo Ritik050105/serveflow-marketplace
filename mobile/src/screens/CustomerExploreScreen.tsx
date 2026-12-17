@@ -551,7 +551,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                 onPress={() => {
                   const chosen = detailService;
                   setDetailService(null);
-                  setBookingService(chosen);
+                  setTimeout(() => setBookingService(chosen), 180);
                 }}
               >
                 <Text style={styles.detailCtaText}>

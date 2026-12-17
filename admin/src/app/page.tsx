@@ -16,7 +16,6 @@ import {
   Star,
   Wrench,
 } from 'lucide-react';
-import { BrandLogo } from '@/components/BrandLogo';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
 import { getServiceImage } from '@/lib/serviceImages';
@@ -48,6 +47,7 @@ const HOW_IT_WORKS = [
 
 export default function HomeCraftLandingPage() {
   const [featured, setFeatured] = useState<ServiceItem[]>([]);
+  const [totalServices, setTotalServices] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
 
@@ -75,6 +75,7 @@ export default function HomeCraftLandingPage() {
       try {
         const res = await apiRequest<{ services: ServiceItem[] }>('/services?sort=featured');
         if (active) {
+          setTotalServices(res.services.length);
           setFeatured(res.services.slice(0, 5));
         }
       } catch {
@@ -118,58 +119,58 @@ export default function HomeCraftLandingPage() {
           <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#087F72]/12 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full bg-[#1B1F4B]/10 blur-3xl" />
 
-          <div className="relative grid items-center gap-10 lg:grid-cols-12">
-            <div className="space-y-6 lg:col-span-7">
-              <div className="flex flex-wrap items-center gap-3">
-                <BrandLogo size="md" showSubtitle subtitle="On-Demand Home Services" />
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-3 py-1 text-xs font-semibold text-[#1B1F4B]">
-                  <Sparkles className="h-3.5 w-3.5 text-[#087F72]" />
-                  Conflict-Guarded Scheduling
-                </span>
-              </div>
+          <div className="relative grid items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="flex flex-col justify-between gap-6 lg:col-span-7">
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-3 py-1 text-xs font-semibold text-[#1B1F4B]">
+                    <Sparkles className="h-3.5 w-3.5 text-[#087F72]" />
+                    Conflict-Guarded Scheduling
+                  </span>
 
-              {/* Role-Aware Personalized Status Chip */}
-              {currentUser?.role === 'CUSTOMER' && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-3.5 py-1.5 text-xs font-semibold text-[#1B1F4B]">
-                  <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
-                  Welcome back, {currentUser.name} · Customer
-                </div>
-              )}
+                  {/* Role-Aware Personalized Status Chip */}
+                  {currentUser?.role === 'CUSTOMER' && (
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#5EEAD4] bg-[#CCFBF1]/70 px-3 py-1 text-xs font-semibold text-[#115E59]">
+                      <span className="h-2 w-2 rounded-full bg-[#087F72]" />
+                      Welcome back, {currentUser.name} · Customer
+                    </div>
+                  )}
 
-              {currentUser?.role === 'PROVIDER' && (
-                <div
-                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
-                    currentUser.providerStatus === 'APPROVED'
-                      ? 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59]'
-                      : currentUser.providerStatus === 'SUSPENDED'
-                        ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C]'
-                        : 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
-                  }`}
-                >
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      currentUser.providerStatus === 'APPROVED'
-                        ? 'bg-[#0D9488]'
+                  {currentUser?.role === 'PROVIDER' && (
+                    <div
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${
+                        currentUser.providerStatus === 'APPROVED'
+                          ? 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59]'
+                          : currentUser.providerStatus === 'SUSPENDED'
+                            ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C]'
+                            : 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
+                      }`}
+                    >
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          currentUser.providerStatus === 'APPROVED'
+                            ? 'bg-[#087F72]'
+                            : currentUser.providerStatus === 'SUSPENDED'
+                              ? 'bg-[#E11D48]'
+                              : 'bg-[#D97706]'
+                        }`}
+                      />
+                      {currentUser.name} ·{' '}
+                      {currentUser.providerStatus === 'APPROVED'
+                        ? 'Verified Pro'
                         : currentUser.providerStatus === 'SUSPENDED'
-                          ? 'bg-[#E11D48]'
-                          : 'bg-[#D97706]'
-                    }`}
-                  />
-                  {currentUser.name} ·{' '}
-                  {currentUser.providerStatus === 'APPROVED'
-                    ? 'Verified Pro'
-                    : currentUser.providerStatus === 'SUSPENDED'
-                      ? 'Account Suspended'
-                      : 'Pending Approval'}
-                </div>
-              )}
+                          ? 'Account Suspended'
+                          : 'Pending Approval'}
+                    </div>
+                  )}
 
-              {currentUser?.role === 'ADMIN' && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#C7CDF0] bg-[#EEF0FB] px-3.5 py-1.5 text-xs font-semibold text-[#1B1F4B]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#087F72]" />
-                  {currentUser.name} · Administrator
+                  {currentUser?.role === 'ADMIN' && (
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#C7CDF0] bg-white px-3 py-1 text-xs font-semibold text-[#1B1F4B]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#087F72]" />
+                      {currentUser.name} · Administrator
+                    </div>
+                  )}
                 </div>
-              )}
 
               <h1 className="text-3xl font-bold tracking-tight text-[#101828] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
                 Verified home services,{' '}
@@ -273,12 +274,35 @@ export default function HomeCraftLandingPage() {
                   </>
                 )}
               </div>
+              </div>
+
+              {/* Balanced Bottom Assurance Strip to Align Column Baselines */}
+              <div className="grid grid-cols-3 gap-3 border-t border-[#DCE3EC] pt-5">
+                <div className="tactile-well rounded-xl px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475467]">
+                    Pricing
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold text-[#101828]">Upfront Fixed Rates</p>
+                </div>
+                <div className="tactile-well rounded-xl px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475467]">
+                    Quality
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold text-[#101828]">Admin-Vetted Pros</p>
+                </div>
+                <div className="tactile-well rounded-xl px-3.5 py-2.5">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#475467]">
+                    Scheduling
+                  </p>
+                  <p className="mt-0.5 text-xs font-bold text-[#101828]">Zero Double-Booking</p>
+                </div>
+              </div>
             </div>
 
             {/* Right Editorial Hero Photo & Glassmorphic Architectural Indigo Trust Anchor */}
             <div className="relative lg:col-span-5">
-              <div className="glass-dark overflow-hidden rounded-2xl text-[#F5F7FA]">
-                <div className="relative h-56 w-full overflow-hidden sm:h-64">
+              <div className="glass-dark flex h-full flex-col justify-between overflow-hidden rounded-2xl text-[#F5F7FA]">
+                <div className="relative h-48 w-full overflow-hidden sm:h-52">
                   <img
                     src="/images/hero-home.jpg"
                     alt="Verified HomeCraft home service specialist arriving at a sunlit modern home"
@@ -287,7 +311,9 @@ export default function HomeCraftLandingPage() {
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E102B] via-[#1B1F4B]/35 to-transparent" />
                   <div className="glass-pill animate-float-slow absolute left-4 top-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold text-[#1B1F4B]">
                     <span className="h-2 w-2 rounded-full bg-[#087F72]" />
-                    {featured.length || 8} Verified Services Live
+                    {totalServices !== null
+                      ? `${totalServices} Verified Services Live`
+                      : 'Verified Services Live'}
                   </div>
                   <div className="absolute bottom-3 left-5 right-5 flex items-center justify-between">
                     <div>
@@ -392,7 +418,12 @@ export default function HomeCraftLandingPage() {
           {loading ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-[#DCE3EC]" />
+                <div
+                  key={i}
+                  className={`skeleton-shimmer h-80 rounded-2xl border border-[#DCE3EC] ${
+                    i === 1 ? 'sm:col-span-2 lg:col-span-2' : ''
+                  }`}
+                />
               ))}
             </div>
           ) : featured.length === 0 ? (

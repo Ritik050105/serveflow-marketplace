@@ -518,12 +518,12 @@ function AdminServicesContent() {
                     </span>
                     <span
                       className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
-                        svc.isActive ? 'text-emerald-700' : 'text-[#475467]'
+                        svc.isActive ? 'text-[#087F72]' : 'text-[#475467]'
                       }`}
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          svc.isActive ? 'bg-emerald-600' : 'bg-[#7A869A]'
+                          svc.isActive ? 'bg-[#087F72]' : 'bg-[#7A869A]'
                         }`}
                       />
                       {svc.isActive ? 'Active' : 'Archived'}
@@ -547,11 +547,11 @@ function AdminServicesContent() {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex gap-1.5">
+                  <div className="mt-3 grid grid-cols-[1fr_auto_1fr] gap-1.5">
                     <button
                       disabled={isRowBusy}
                       onClick={() => openEditModal(svc)}
-                      className="btn-press flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                      className="btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[#1B1F4B] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#1B1F4B] hover:bg-[#EEF0FB] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
                     >
                       <Edit3 className="h-3 w-3" />
                       Edit
@@ -568,10 +568,10 @@ function AdminServicesContent() {
                     <button
                       disabled={isRowBusy}
                       onClick={() => toggleActive(svc)}
-                      className={`btn-press flex flex-1 items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] ${
+                      className={`btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] ${
                         svc.isActive
                           ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]'
-                          : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                          : 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59] hover:bg-[#99F6E4]/60'
                       }`}
                     >
                       {isRowBusy ? (
@@ -636,14 +636,14 @@ function AdminServicesContent() {
                         <span
                           className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                             svc.isActive
-                              ? 'bg-emerald-50 text-emerald-700'
+                              ? 'bg-[#CCFBF1] text-[#115E59]'
                               : 'bg-[#EAEFF5] text-[#344054]'
                           }`}
                         >
                           {svc.isActive ? 'Active' : 'Archived'}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-right">
+                      <td className="whitespace-nowrap px-5 py-3 text-right">
                         <div className="inline-flex gap-1.5">
                           <button
                             disabled={isRowBusy}
@@ -665,7 +665,7 @@ function AdminServicesContent() {
                             className={`btn-press inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] ${
                               svc.isActive
                                 ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]'
-                                : 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                                : 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59] hover:bg-[#99F6E4]/60'
                             }`}
                           >
                             {isRowBusy && <Loader2 className="h-3 w-3 animate-spin" />}

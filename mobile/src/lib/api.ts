@@ -79,7 +79,11 @@ export async function apiFetch<T>(
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiError(response.status, data.error ?? 'Something went wrong', data.code);
+    const firstDetail =
+      Array.isArray(data.details) && data.details[0]?.message
+        ? String(data.details[0].message)
+        : null;
+    throw new ApiError(response.status, firstDetail ?? data.error ?? 'Something went wrong', data.code);
   }
 
   return data as T;

@@ -132,7 +132,7 @@ export function ProviderAnalyticsCards({
             </span>
             <span className="text-[#475467]">{active.length} active slot(s)</span>
           </div>
-          <div className="grid grid-cols-5 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
             {slots.map((slot) => {
               const slotActive = active.filter((b) => b.timeSlot === slot).length;
               const slotIncoming = incoming.filter((b) => b.timeSlot === slot).length;

@@ -68,7 +68,11 @@ export async function apiRequest<T>(
       clearAuthSession();
       window.location.href = '/login';
     }
-    throw new ApiError(res.status, data.error ?? 'Request failed', data.code);
+    const firstDetail =
+      Array.isArray(data.details) && data.details[0]?.message
+        ? String(data.details[0].message)
+        : null;
+    throw new ApiError(res.status, firstDetail ?? data.error ?? 'Request failed', data.code);
   }
 
   return data as T;

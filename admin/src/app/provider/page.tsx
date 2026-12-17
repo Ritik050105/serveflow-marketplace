@@ -173,7 +173,7 @@ export default function ProviderWorkbenchPage() {
       <section className="glass-dark animate-fade-up relative mb-6 overflow-hidden rounded-2xl p-6 text-[#F5F7FA]">
         <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-20" />
         <div className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#087F72]/25 blur-3xl" />
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2E346E] bg-[#0E102B] px-3 py-1 text-[11px] font-semibold text-[#CBD5E1]">
@@ -193,7 +193,7 @@ export default function ProviderWorkbenchPage() {
             type="button"
             onClick={loadJobs}
             disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#2E346E] bg-[#0E102B] px-4 py-2 text-xs font-semibold text-[#F5F7FA] hover:bg-[#0E102B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] sm:self-auto"
+            className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#2E346E] bg-[#0E102B] px-4 py-2 text-xs font-semibold text-[#F5F7FA] hover:border-[#C7CDF0]/40 hover:bg-[#1B1F4B] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467] sm:self-auto"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Refreshing...' : 'Refresh'}
@@ -201,19 +201,19 @@ export default function ProviderWorkbenchPage() {
         </div>
 
         {providerStatus === 'APPROVED' && (
-          <div className="mt-5 grid gap-3 border-t border-[#2E346E] pt-5 sm:grid-cols-3">
-            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B] p-4">
-              <p className="text-xs text-[#CBD5E1]/80">Available Requests</p>
+          <div className="relative mt-5 grid gap-3 border-t border-[#2E346E] pt-5 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B]/90 px-4 py-3">
+              <p className="text-xs text-[#CBD5E1]">Available Requests</p>
               <p className="mt-1 text-2xl font-bold text-[#F5F7FA] tabular-nums">
                 {incoming.length}
               </p>
             </div>
-            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B] p-4">
-              <p className="text-xs text-[#CBD5E1]/80">Active Scheduled</p>
+            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B]/90 px-4 py-3">
+              <p className="text-xs text-[#CBD5E1]">Active Scheduled</p>
               <p className="mt-1 text-2xl font-bold text-[#2DD4BF] tabular-nums">{activeJobs}</p>
             </div>
-            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B] p-4">
-              <p className="text-xs text-[#CBD5E1]/80">Completed Jobs</p>
+            <div className="rounded-xl border border-[#2E346E] bg-[#0E102B]/90 px-4 py-3">
+              <p className="text-xs text-[#CBD5E1]">Completed Jobs</p>
               <p className="mt-1 text-2xl font-bold text-[#5EEAD4] tabular-nums">
                 {completedJobs}
               </p>
@@ -272,7 +272,7 @@ export default function ProviderWorkbenchPage() {
         <>
           <ProviderAnalyticsCards incoming={incoming} assigned={assigned} />
 
-          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex self-start rounded-xl border border-[#DCE3EC] bg-white p-1">
               <button
                 type="button"
@@ -414,13 +414,13 @@ export default function ProviderWorkbenchPage() {
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
-                        <div>
+                        <div className="min-w-0">
                           <span className="text-[11px] font-semibold text-[#2563EB]">
-                            {job.service.category}
+                            {job.service.category} · {job.service.durationMinutes} min
                           </span>
                           <h3 className="text-base font-bold text-[#101828]">{job.service.name}</h3>
                         </div>
-                        <div className="flex flex-col items-end gap-1">
+                        <div className="flex shrink-0 flex-col items-end gap-1">
                           <BookingStatusBadge status={job.status} />
                           {overlapWarning && (
                             <span className="inline-flex items-center gap-1 rounded-md border border-[#FDE68A] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
@@ -469,7 +469,7 @@ export default function ProviderWorkbenchPage() {
                       )}
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#DCE3EC] pt-3.5">
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#DCE3EC] pt-3.5">
                       <span className="text-base font-bold text-[#101828] tabular-nums">
                         ${job.totalPrice}
                       </span>
@@ -477,12 +477,16 @@ export default function ProviderWorkbenchPage() {
                       {job.status === 'PENDING' && (
                         <button
                           type="button"
-                          disabled={isBusy}
+                          disabled={isBusy || overlapWarning}
                           onClick={() => runAction(job.id, 'accept')}
-                          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#087F72] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06675D] active:bg-[#05524A] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                          className="btn-press inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#087F72] px-4 py-2 text-xs font-semibold text-white hover:bg-[#06675D] active:bg-[#05524A] disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
                         >
                           {isBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                          {isBusy ? 'Accepting...' : 'Accept Request'}
+                          {overlapWarning
+                            ? 'Schedule Conflict'
+                            : isBusy
+                              ? 'Accepting...'
+                              : 'Accept Request'}
                         </button>
                       )}
                       {job.status === 'ACCEPTED' && (
@@ -514,6 +518,12 @@ export default function ProviderWorkbenchPage() {
                           )}
                           {isBusy ? 'Completing...' : 'Mark Completed'}
                         </button>
+                      )}
+                      {job.status === 'COMPLETED' && (
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-[#5EEAD4] bg-[#CCFBF1] px-2.5 py-1 text-[11px] font-semibold text-[#115E59]">
+                          <CheckCircle2 className="h-3 w-3 text-[#087F72]" />
+                          Completed · Earned
+                        </span>
                       )}
                     </div>
                   </div>

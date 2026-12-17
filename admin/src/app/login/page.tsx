@@ -106,13 +106,17 @@ export default function UnifiedLoginPage() {
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-12">
-      {/* 20% Harbor Navy Editorial Anchor Panel */}
-      <div className="hidden flex-col justify-between border-r border-[#2E346E] bg-[#1B1F4B] p-12 text-[#F5F7FA] lg:col-span-5 lg:flex">
-        <Link href="/">
-          <BrandLogo size="lg" inverted showSubtitle subtitle="On-Demand Home Services" />
-        </Link>
+      {/* 20% Architectural Indigo Editorial Anchor Panel */}
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#2E346E] bg-[#1B1F4B] p-10 text-[#F5F7FA] lg:col-span-5 lg:flex lg:p-12">
+        <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-15" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#087F72]/25 blur-3xl" />
+        <div className="relative">
+          <Link href="/">
+            <BrandLogo size="md" inverted showSubtitle subtitle="On-Demand Home Services" />
+          </Link>
+        </div>
 
-        <div className="max-w-sm space-y-6">
+        <div className="relative max-w-sm space-y-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-[#2E346E] bg-[#0E102B] px-3 py-1 text-xs font-medium text-[#CBD5E1]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
             End-to-End Platform
@@ -136,13 +140,23 @@ export default function UnifiedLoginPage() {
           </ul>
         </div>
 
-        <Link
-          href="/explore"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-[#CBD5E1] transition hover:text-[#FFFFFF]"
-        >
-          <Compass className="h-4 w-4 text-[#2DD4BF]" />
-          Browse public service catalog →
-        </Link>
+        <div className="relative flex items-center justify-between border-t border-[#2E346E] pt-4 text-xs text-[#CBD5E1]">
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-2 font-semibold transition hover:text-[#FFFFFF]"
+          >
+            <Compass className="h-4 w-4 text-[#2DD4BF]" />
+            Explore catalog →
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* 70% Warm Hearth Form Area with subtle dot-grid depth */}
@@ -172,7 +186,7 @@ export default function UnifiedLoginPage() {
                 Email address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475467]" />
                 <input
                   type="email"
                   required
@@ -189,7 +203,7 @@ export default function UnifiedLoginPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#475467]" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#475467]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
@@ -202,7 +216,7 @@ export default function UnifiedLoginPage() {
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-2 rounded-md p-1 text-[#475467] transition hover:bg-[#DFE7F0] hover:text-[#101828]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#475467] transition hover:bg-[#DFE7F0] hover:text-[#101828]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>

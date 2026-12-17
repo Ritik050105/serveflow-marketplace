@@ -56,6 +56,7 @@ function parseStatusParam(raw: string | null): 'ALL' | BookingStatus {
 function AdminBookingsContent() {
   const searchParams = useSearchParams();
   const initialStatus = parseStatusParam(searchParams.get('status'));
+  const inspectParam = searchParams.get('inspect');
 
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [providers, setProviders] = useState<ProviderSummary[]>([]);
@@ -102,13 +103,16 @@ function AdminBookingsContent() {
       if (inspectingIdRef.current) {
         const refreshed = bookingsRes.bookings.find((b) => b.id === inspectingIdRef.current);
         setInspecting(refreshed ?? null);
+      } else if (inspectParam) {
+        const matched = bookingsRes.bookings.find((b) => b.id === inspectParam);
+        if (matched) setInspecting(matched);
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to load bookings.');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [inspectParam]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -608,26 +612,35 @@ function AdminBookingsContent() {
               )}
             </div>
 
-            {inspecting.status !== 'COMPLETED' && inspecting.status !== 'CANCELLED' && (
-              <div className="flex gap-2 border-t border-[#DCE3EC] pt-4">
-                <button
-                  disabled={busyId === inspecting.id}
-                  onClick={() => openReassign(inspecting)}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#087F72] px-3 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#06675D] active:bg-[#05524A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
-                >
-                  <UserCog className="h-3.5 w-3.5" />
-                  {inspecting.providerId ? 'Reassign Provider' : 'Assign Provider'}
-                </button>
-                <button
-                  disabled={busyId === inspecting.id}
-                  onClick={() => openCancelModal(inspecting)}
-                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
-                >
-                  <XCircle className="h-3.5 w-3.5" />
-                  Cancel
-                </button>
-              </div>
-            )}
+            <div className="flex justify-end gap-2 border-t border-[#DCE3EC] pt-4">
+              {inspecting.status !== 'COMPLETED' && inspecting.status !== 'CANCELLED' && (
+                <>
+                  <button
+                    disabled={busyId === inspecting.id}
+                    onClick={() => openReassign(inspecting)}
+                    className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#087F72] px-3 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#06675D] active:bg-[#05524A] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                  >
+                    <UserCog className="h-3.5 w-3.5" />
+                    {inspecting.providerId ? 'Reassign Provider' : 'Assign Provider'}
+                  </button>
+                  <button
+                    disabled={busyId === inspecting.id}
+                    onClick={() => openCancelModal(inspecting)}
+                    className="btn-press flex items-center justify-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1B1F4B] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DCE3EC] disabled:bg-[#EAEFF5] disabled:text-[#475467]"
+                  >
+                    <XCircle className="h-3.5 w-3.5" />
+                    Cancel
+                  </button>
+                </>
+              )}
+              <button
+                type="button"
+                onClick={() => setInspecting(null)}
+                className="btn-press rounded-xl border border-[#DCE3EC] bg-white px-4 py-2.5 text-xs font-semibold text-[#344054] hover:bg-[#EAEFF5]"
+              >
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -172,63 +172,85 @@ export default function AdminCustomersPage() {
         </div>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
-            <span>Total Customers</span>
-            <Users className="h-4 w-4 text-[#475467]" />
+      {loading ? (
+        <div className="mb-6 space-y-5">
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="skeleton-shimmer h-28 rounded-2xl border border-[#DCE3EC]" />
+            ))}
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
-            {customers.length}
-          </p>
-        </div>
-        <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
-            <span>Repeat Customers (2+ bookings)</span>
-            <CalendarClock className="h-4 w-4 text-[#2563EB]" />
+          <div className="grid gap-5 lg:grid-cols-12">
+            <div className="skeleton-shimmer h-56 rounded-2xl border border-[#DCE3EC] lg:col-span-5" />
+            <div className="skeleton-shimmer h-56 rounded-2xl border border-[#DCE3EC] lg:col-span-7" />
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
-            {repeatCustomers}
-          </p>
         </div>
-        <div className="animate-fade-up rounded-2xl border border-[#DCE3EC] bg-[#FFFFFF] p-4 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
-          <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
-            <span>Completed Customer Spend</span>
-            <DollarSign className="h-4 w-4 text-emerald-700" />
+      ) : (
+        <>
+          <div className="mb-6 grid gap-4 sm:grid-cols-3">
+            <div className="bento-card animate-fade-up rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+                <span>Total Customers</span>
+                <Users className="h-4 w-4 text-[#475467]" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
+                {customers.length}
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[#475467]">
+                Active customer accounts
+              </p>
+            </div>
+            <div className="bento-card animate-fade-up rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+                <span>Repeat Customers (2+ bookings)</span>
+                <CalendarClock className="h-4 w-4 text-[#2563EB]" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
+                {repeatCustomers}
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[#475467]">
+                {customers.length > 0 ? Math.round((repeatCustomers / customers.length) * 100) : 0}% repeat conversion
+              </p>
+            </div>
+            <div className="bento-card animate-fade-up rounded-2xl p-4">
+              <div className="flex items-center justify-between text-xs font-medium text-[#344054]">
+                <span>Completed Customer Spend</span>
+                <DollarSign className="h-4 w-4 text-[#087F72]" />
+              </div>
+              <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
+                ${totalRevenue.toFixed(0)}
+              </p>
+              <p className="mt-1 text-[11px] font-medium text-[#475467]">
+                Avg LTV: <span className="font-bold text-[#087F72]">${avgLtv}</span> per customer
+              </p>
+            </div>
           </div>
-          <p className="mt-2 text-2xl font-bold text-[#101828] tabular-nums">
-            ${totalRevenue.toFixed(0)}
-          </p>
-          <p className="mt-1 text-[11px] font-medium text-[#475467]">
-            Avg LTV: <span className="font-bold text-[#087F72]">${avgLtv}</span> per customer
-          </p>
-        </div>
-      </div>
 
-      {/* Customer Retention & LTV Charts */}
-      <div className="mb-6 grid gap-5 lg:grid-cols-12">
-        <ChartCard
-          title="Retention Cohorts"
-          subtitle="First-time vs repeat vs VIP accounts"
-          badge={`${customers.length > 0 ? Math.round((repeatCustomers / customers.length) * 100) : 0}% Repeat`}
-          className="lg:col-span-5"
-        >
-          <DonutRingChart
-            segments={cohortSegments}
-            centerValue={`${customers.length}`}
-            centerLabel="Accounts"
-          />
-        </ChartCard>
+          {/* Customer Retention & LTV Charts */}
+          <div className="mb-6 grid gap-5 lg:grid-cols-12">
+            <ChartCard
+              title="Retention Cohorts"
+              subtitle="First-time vs repeat vs VIP accounts"
+              badge={`${customers.length > 0 ? Math.round((repeatCustomers / customers.length) * 100) : 0}% Repeat`}
+              className="lg:col-span-5"
+            >
+              <DonutRingChart
+                segments={cohortSegments}
+                centerValue={`${customers.length}`}
+                centerLabel="Accounts"
+              />
+            </ChartCard>
 
-        <ChartCard
-          title="Customer Spend Distribution"
-          subtitle="Lifetime completed spend buckets across directory"
-          badge={`$${totalRevenue.toFixed(0)} Total`}
-          className="lg:col-span-7"
-        >
-          <LtvDistributionChart buckets={ltvBuckets} />
-        </ChartCard>
-      </div>
+            <ChartCard
+              title="Customer Spend Distribution"
+              subtitle="Lifetime completed spend buckets across directory"
+              badge={`$${totalRevenue.toFixed(0)} Total`}
+              className="lg:col-span-7"
+            >
+              <LtvDistributionChart buckets={ltvBuckets} />
+            </ChartCard>
+          </div>
+        </>
+      )}
 
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">

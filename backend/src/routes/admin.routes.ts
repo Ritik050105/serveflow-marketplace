@@ -154,8 +154,9 @@ router.get('/metrics', async (_req, res, next) => {
         };
       })
       .sort((a, b) => {
-        if (b.completedJobs !== a.completedJobs) return b.completedJobs - a.completedJobs;
-        return (b.avgRating ?? -1) - (a.avgRating ?? -1);
+        const ratingDiff = (b.avgRating ?? -1) - (a.avgRating ?? -1);
+        if (ratingDiff !== 0) return ratingDiff;
+        return b.completedJobs - a.completedJobs;
       })
       .slice(0, 4);
 
@@ -341,17 +342,24 @@ router.get('/bookings', async (req, res, next) => {
       where.OR = [
         { address: { contains: q, mode: 'insensitive' } },
         { customer: { name: { contains: q, mode: 'insensitive' } } },
+        { customer: { email: { contains: q, mode: 'insensitive' } } },
         { service: { name: { contains: q, mode: 'insensitive' } } },
+        { service: { category: { contains: q, mode: 'insensitive' } } },
         { provider: { name: { contains: q, mode: 'insensitive' } } },
+        { provider: { email: { contains: q, mode: 'insensitive' } } },
       ];
     }
 
     const bookings = await prisma.booking.findMany({
       where,
       include: {
-        service: { select: { id: true, name: true, category: true, basePrice: true } },
+        service: {
+          select: { id: true, name: true, category: true, basePrice: true, durationMinutes: true },
+        },
         customer: { select: { id: true, name: true, email: true, phone: true } },
-        provider: { select: { id: true, name: true, email: true, phone: true } },
+        provider: {
+          select: { id: true, name: true, email: true, phone: true, specialty: true },
+        },
         review: true,
       },
       orderBy: [{ createdAt: 'desc' }],
@@ -433,9 +441,13 @@ router.patch('/bookings/:id/reassign', async (req, res, next) => {
           status: nextStatus,
         },
         include: {
-          service: { select: { id: true, name: true, category: true, basePrice: true } },
+          service: {
+            select: { id: true, name: true, category: true, basePrice: true, durationMinutes: true },
+          },
           customer: { select: { id: true, name: true, email: true, phone: true } },
-          provider: { select: { id: true, name: true, email: true, phone: true } },
+          provider: {
+            select: { id: true, name: true, email: true, phone: true, specialty: true },
+          },
           review: true,
         },
       });
