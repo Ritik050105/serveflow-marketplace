@@ -70,13 +70,14 @@ export function AdminShell({
 
   function handleLogout() {
     clearAuthSession();
+    window.dispatchEvent(new Event('serveflow-auth-changed'));
     router.replace('/login');
   }
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF7F2]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#123752] border-t-transparent" />
       </div>
     );
   }
@@ -89,25 +90,25 @@ export function AdminShell({
     .toUpperCase();
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between border-r border-slate-200 bg-white px-3.5 py-5">
+    <div className="flex h-full flex-col justify-between border-r border-[#275170] bg-[#0E2A3F] px-3.5 py-5 text-[#FAF7F2]">
       <div>
         <div className="flex items-center justify-between px-2 pb-5">
           <Link href="/admin">
-            <BrandLogo size="sm" showSubtitle subtitle="Operations" />
+            <BrandLogo inverted size="sm" showSubtitle subtitle="Operations" />
           </Link>
-          <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-500" />
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#275170] bg-[#123752] px-2 py-0.5 text-[10px] font-semibold text-[#FAF7F2]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#E06D4B]" />
             Live
           </span>
         </div>
 
         <div className="mb-2 px-2">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#EDE8E0]/60">
             Platform Control
           </p>
         </div>
 
-        <nav className="space-y-0.5">
+        <nav className="space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -116,46 +117,58 @@ export function AdminShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className={`btn-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                className={`btn-press relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
                   active
-                    ? 'bg-slate-900 text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-[#123752] text-[#FAF7F2] ring-1 ring-[#275170] shadow-xs'
+                    : 'text-[#EDE8E0]/85 hover:bg-[#123752]/70 hover:text-[#FAF7F2]'
                 }`}
               >
-                <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-teal-400' : 'text-slate-400'}`} />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-[#C2481B]"
+                  />
+                )}
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    active ? 'text-[#E06D4B]' : 'text-[#EDE8E0]/65'
+                  }`}
+                />
                 {item.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="mt-6 border-t border-slate-100 pt-4">
-          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        <div className="mt-6 border-t border-[#275170] pt-4">
+          <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-wider text-[#EDE8E0]/60">
             Customer View
           </p>
           <Link
             href="/explore"
-            className="btn-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-teal-700 hover:bg-teal-50"
+            onClick={() => setMobileOpen(false)}
+            className="btn-press flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium text-[#EDE8E0] hover:bg-[#123752] hover:text-[#FAF7F2]"
           >
-            <Compass className="h-4 w-4 shrink-0" />
+            <Compass className="h-4 w-4 shrink-0 text-[#E06D4B]" />
             Public Catalog
           </Link>
         </div>
       </div>
 
-      <div className="space-y-2 border-t border-slate-200 pt-4">
-        <div className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-2.5 py-2">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-teal-200 bg-teal-50 text-xs font-semibold text-teal-800">
+      <div className="space-y-2 border-t border-[#275170] pt-4">
+        <div className="flex items-center gap-2.5 rounded-xl border border-[#275170] bg-[#123752] px-2.5 py-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C2481B] text-xs font-semibold text-white">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-slate-900">{user?.name}</p>
-            <p className="truncate text-[11px] text-slate-500">{user?.email}</p>
+            <p className="truncate text-xs font-semibold text-[#FAF7F2]">{user?.name}</p>
+            <p className="truncate text-[11px] text-[#EDE8E0]/75">{user?.email}</p>
           </div>
         </div>
         <button
+          type="button"
           onClick={handleLogout}
-          className="btn-press flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-700"
+          className="btn-press flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#EDE8E0]/85 transition-colors hover:bg-[#BE123C] hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign out
@@ -173,14 +186,15 @@ export function AdminShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="animate-fade-in fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+            className="animate-fade-in fixed inset-0 bg-[#091E2E]/50 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-64 max-w-[80vw]">
             <button
+              type="button"
               onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
-              className="absolute right-3 top-4 rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-900"
+              className="absolute right-3 top-4 rounded-md p-1 text-[#EDE8E0]/80 hover:bg-[#123752] hover:text-[#FAF7F2]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -190,13 +204,14 @@ export function AdminShell({
       )}
 
       <div className="flex-1 lg:pl-60">
-        <header className="glass-panel sticky top-0 z-30 border-b border-slate-200/80">
+        <header className="glass-panel sticky top-0 z-30 border-b border-[#E2DAD0]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
+                type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="btn-press rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 hover:bg-slate-50 lg:hidden"
+                className="btn-press rounded-lg border border-[#E2DAD0] bg-white p-1.5 text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18] lg:hidden"
               >
                 <Menu className="h-4 w-4" />
               </button>
@@ -206,13 +221,13 @@ export function AdminShell({
                 </Link>
               </div>
               <div className="hidden lg:block">
-                <h1 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+                <h1 className="text-base font-semibold tracking-tight text-[#1E1B18] sm:text-lg">
                   {title}
                 </h1>
-                {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+                {subtitle && <p className="text-xs text-[#524B43]">{subtitle}</p>}
               </div>
-              <div className="border-l border-slate-200 pl-3 lg:hidden">
-                <h1 className="text-sm font-semibold tracking-tight text-slate-900">{title}</h1>
+              <div className="border-l border-[#E2DAD0] pl-3 lg:hidden">
+                <h1 className="text-sm font-semibold tracking-tight text-[#1E1B18]">{title}</h1>
               </div>
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

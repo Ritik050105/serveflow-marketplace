@@ -1,20 +1,31 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   ArrowUpDown,
+  Briefcase,
   Calendar,
   CheckCircle2,
   Clock,
+  Droplets,
+  Hammer,
   Info,
+  LayoutGrid,
+  Loader2,
+  LogIn,
   MapPin,
   Search,
+  Settings2,
   ShieldCheck,
+  Snowflake,
   Sparkles,
   Star,
+  Wrench,
   X,
+  Zap,
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, ApiError, getStoredToken, getStoredUser } from '@/lib/api';
@@ -40,6 +51,29 @@ type SortOption =
   | 'duration_asc'
   | 'rating_desc'
   | 'name_asc';
+
+function getCategoryMeta(cat: string) {
+  const key = cat.trim().toLowerCase();
+  if (key === 'all') {
+    return { Icon: LayoutGrid, iconColor: '#123752', discBg: '#EAF3F8' };
+  }
+  if (key === 'cleaning') {
+    return { Icon: Sparkles, iconColor: '#0E7490', discBg: '#ECFEFF' };
+  }
+  if (key === 'plumbing') {
+    return { Icon: Droplets, iconColor: '#154E8A', discBg: '#E8F2FC' };
+  }
+  if (key === 'electrical') {
+    return { Icon: Zap, iconColor: '#9A4D06', discBg: '#FEF4E2' };
+  }
+  if (key === 'ac repair') {
+    return { Icon: Snowflake, iconColor: '#3730A3', discBg: '#EEF2FF' };
+  }
+  if (key === 'carpentry') {
+    return { Icon: Hammer, iconColor: '#7C3D18', discBg: '#F6EDE4' };
+  }
+  return { Icon: Wrench, iconColor: '#123752', discBg: '#EAF3F8' };
+}
 
 function formatLocalYmd(d: Date): string {
   const year = d.getFullYear();
@@ -86,6 +120,7 @@ function formatSlotLabel(slot: string): string {
 
 export default function CustomerExplorePage() {
   const router = useRouter();
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [category, setCategory] = useState('ALL');
@@ -113,6 +148,42 @@ export default function CustomerExplorePage() {
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState('');
+
+  const refreshCustomerBookings = useCallback(() => {
+    const token = getStoredToken();
+    const user = getStoredUser<User>();
+    if (!token || user?.role !== 'CUSTOMER') {
+      setCustomerBookings([]);
+      return;
+    }
+    apiRequest<{ bookings: BookingItem[] }>('/bookings/my')
+      .then((res) => setCustomerBookings(res.bookings ?? []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    function syncAuth() {
+      const token = getStoredToken();
+      const user = getStoredUser<User>();
+      const validUser = token && user ? user : null;
+      setCurrentUser(validUser);
+      if (validUser?.role === 'CUSTOMER') {
+        refreshCustomerBookings();
+      } else {
+        setCustomerBookings([]);
+      }
+    }
+
+    syncAuth();
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener('focus', syncAuth);
+    window.addEventListener('serveflow-auth-changed', syncAuth);
+    return () => {
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('serveflow-auth-changed', syncAuth);
+    };
+  }, [refreshCustomerBookings]);
 
   const loadServices = useCallback(async (cat: string, q: string, sort: SortOption) => {
     setLoading(true);
@@ -191,6 +262,14 @@ export default function CustomerExplorePage() {
     });
   }, [services, sortBy]);
 
+  const activeBookingServiceIds = useMemo(() => {
+    return new Set(
+      customerBookings
+        .filter((b) => ['PENDING', 'ACCEPTED', 'IN_PROGRESS'].includes(b.status))
+        .map((b) => b.serviceId),
+    );
+  }, [customerBookings]);
+
   const isSlotPastForDate = useCallback(
     (slot: string, dateIso: string): boolean => {
       if (dateIso !== todayIso) return false;
@@ -234,7 +313,7 @@ export default function CustomerExplorePage() {
     const token = getStoredToken();
     const user = getStoredUser<User>();
     if (!token || !user) {
-      router.push('/login');
+      router.push('/login?next=/explore');
       return;
     }
     if (user.role !== 'CUSTOMER') {
@@ -250,9 +329,7 @@ export default function CustomerExplorePage() {
     const firstSlot = availableSlots.find((s) => !isSlotPastForDate(s, defaultDate)) ?? availableSlots[0];
     if (firstSlot) setTimeSlot(firstSlot);
 
-    apiRequest<{ bookings: BookingItem[] }>('/bookings/my')
-      .then((res) => setCustomerBookings(res.bookings ?? []))
-      .catch(() => {});
+    refreshCustomerBookings();
   }
 
   const bookedSlotsForSelected = useMemo(() => {
@@ -314,6 +391,7 @@ export default function CustomerExplorePage() {
       setAddress('');
       setNotes('');
       setToast(`Booking requested for "${bookedName}". Track status in My Bookings.`);
+      refreshCustomerBookings();
     } catch (err) {
       setModalError(err instanceof ApiError ? err.message : 'Unable to create booking.');
     } finally {
@@ -321,38 +399,90 @@ export default function CustomerExplorePage() {
     }
   }
 
+  function renderRoleActionButton(svc: ServiceItem, size: 'card' | 'modal') {
+    const pad = size === 'modal' ? 'px-5 py-2' : 'px-4 py-2';
+
+    if (!currentUser) {
+      return (
+        <Link
+          href="/login?next=/explore"
+          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#C2481B] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#A43912] active:bg-[#8A2E0C]`}
+        >
+          <LogIn className="h-3.5 w-3.5" />
+          Sign in to Book
+        </Link>
+      );
+    }
+
+    if (currentUser.role === 'PROVIDER') {
+      return (
+        <Link
+          href="/provider"
+          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#123752] ${pad} text-xs font-semibold text-[#FAF7F2] shadow-xs hover:bg-[#0D293E] active:bg-[#091E2E]`}
+        >
+          <Briefcase className="h-3.5 w-3.5 text-[#E06D4B]" />
+          Open Workbench
+        </Link>
+      );
+    }
+
+    if (currentUser.role === 'ADMIN') {
+      return (
+        <Link
+          href="/services"
+          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#123752] ${pad} text-xs font-semibold text-[#FAF7F2] shadow-xs hover:bg-[#0D293E] active:bg-[#091E2E]`}
+        >
+          <Settings2 className="h-3.5 w-3.5 text-[#E06D4B]" />
+          Manage in Admin
+        </Link>
+      );
+    }
+
+    const hasActive = activeBookingServiceIds.has(svc.id);
+    return (
+      <button
+        type="button"
+        onClick={() => openBookingModal(svc)}
+        className={`btn-press rounded-xl border border-transparent bg-[#C2481B] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#A43912] active:bg-[#8A2E0C]`}
+      >
+        {hasActive ? 'Book Another' : 'Select Slot'}
+      </button>
+    );
+  }
+
   return (
     <PortalShell>
-      {/* 20% Navy Hero Banner with 10% Teal Accents */}
-      <section className="animate-fade-up mb-6 overflow-hidden rounded-2xl bg-slate-900 p-6 text-white shadow-md sm:p-8">
+      {/* 20% Harbor Navy Hero Banner */}
+      <section className="animate-fade-up mb-6 overflow-hidden rounded-2xl border border-[#275170] bg-[#123752] p-6 text-[#FAF7F2] shadow-md sm:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-300">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#275170] bg-[#0E2A3F] px-3 py-1 text-xs font-medium text-[#EDE8E0]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#E06D4B]" />
               Verified Professionals · Conflict-Guarded Slots
             </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#FAF7F2] sm:text-3xl">
               Book trusted home services in seconds
             </h1>
-            <p className="mt-2 text-sm text-slate-300">
+            <p className="mt-2 text-sm text-[#EDE8E0]">
               Transparent upfront pricing, real-time slot scheduling, and verified local experts.
             </p>
           </div>
 
-          <div className="flex w-full max-w-md items-center rounded-xl bg-white/10 p-1.5 ring-1 ring-white/15 backdrop-blur-md">
-            <Search className="ml-2.5 h-4 w-4 shrink-0 text-slate-300" />
+          <div className="flex w-full max-w-md items-center rounded-xl border border-[#275170] bg-[#0E2A3F] p-1.5">
+            <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#EDE8E0]/80" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search cleaning, plumbing, AC repair..."
-              className="w-full bg-transparent px-3 py-2 text-sm text-white placeholder-slate-400 outline-hidden"
+              className="w-full bg-transparent px-3 py-2 text-sm text-[#FAF7F2] placeholder-[#EDE8E0]/60 outline-hidden"
             />
             {query && (
               <button
+                type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="mr-1 rounded-md p-1 text-slate-300 hover:text-white"
+                className="mr-1 rounded-md p-1 text-[#EDE8E0]/80 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -361,20 +491,39 @@ export default function CustomerExplorePage() {
         </div>
       </section>
 
-      {toast && (
-        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs font-semibold text-teal-900">
+      {/* Provider Context Banner */}
+      {currentUser?.role === 'PROVIDER' && (
+        <div className="animate-fade-up mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B8D4E6] bg-[#EAF3F8] px-4 py-3 text-xs font-medium text-[#123752]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-600" />
+            <Briefcase className="h-4 w-4 shrink-0 text-[#155480]" />
+            Signed in as Provider — switch to a Customer account to book services
+          </span>
+          <Link
+            href="/provider"
+            className="font-semibold text-[#155480] underline hover:text-[#123752]"
+          >
+            Open Provider Workbench →
+          </Link>
+        </div>
+      )}
+
+      {toast && (
+        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#5EEAD4] bg-[#CCFBF1] px-4 py-3 text-xs font-semibold text-[#115E59]">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0D9488]" />
             {toast}
           </span>
           <div className="flex items-center gap-3">
-            <button
-              onClick={() => router.push('/my-bookings')}
-              className="underline hover:text-teal-700"
-            >
-              View My Bookings →
-            </button>
-            <button onClick={() => setToast('')}>
+            {currentUser?.role === 'CUSTOMER' && (
+              <button
+                type="button"
+                onClick={() => router.push('/my-bookings')}
+                className="font-semibold text-[#155480] underline hover:text-[#123752]"
+              >
+                View My Bookings →
+              </button>
+            )}
+            <button type="button" onClick={() => setToast('')} aria-label="Dismiss notification">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -382,37 +531,48 @@ export default function CustomerExplorePage() {
       )}
 
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-3 text-xs font-medium text-[#BE123C]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
 
-      {/* Category Filter Pills & Sort Selector */}
+      {/* Neutral Trade Category Filter Chips (Color ONLY on leading icon disc) & Sort Selector */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
-          {['ALL', ...categories].map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setCategory(cat)}
-              className={`btn-press rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                category === cat
-                  ? 'bg-slate-900 text-white shadow-xs'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
-              }`}
-            >
-              {cat === 'ALL' ? 'All Services' : cat}
-            </button>
-          ))}
+          {['ALL', ...categories].map((cat) => {
+            const { Icon, iconColor, discBg } = getCategoryMeta(cat);
+            const isSelected = category === cat;
+            return (
+              <button
+                type="button"
+                key={cat}
+                onClick={() => setCategory(cat)}
+                className={`btn-press inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                  isSelected
+                    ? 'border-[#123752] bg-[#FAF7F2] text-[#1E1B18] ring-1 ring-[#123752]'
+                    : 'border-[#E2DAD0] bg-white text-[#1E1B18] hover:bg-[#EAE2D6]/60'
+                }`}
+              >
+                <span
+                  className="inline-flex h-5 w-5 items-center justify-center rounded-full"
+                  style={{ backgroundColor: discBg, color: iconColor }}
+                >
+                  <Icon className="h-3 w-3" />
+                </span>
+                {cat === 'ALL' ? 'All Services' : cat}
+              </button>
+            );
+          })}
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#685F55]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort services"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-hidden focus:border-teal-600"
+            className="rounded-xl border border-[#8C8275] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] outline-hidden focus:border-[#123752]"
           >
             <option value="featured">Sort: Recommended</option>
             <option value="price_asc">Price: Low-High</option>
@@ -428,133 +588,162 @@ export default function CustomerExplorePage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-slate-200" />
+            <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-[#E2DAD0]" />
           ))}
         </div>
       ) : sortedServices.length === 0 ? (
         <div className="material-card rounded-2xl p-12 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-3 text-sm font-semibold text-slate-800">No matching services</p>
-          <p className="mt-1 text-xs text-slate-500">Try clearing your category or search query.</p>
+          <Sparkles className="mx-auto h-8 w-8 text-[#685F55]" />
+          <p className="mt-3 text-sm font-semibold text-[#1E1B18]">No matching services</p>
+          <p className="mt-1 text-xs text-[#685F55]">Try clearing your category or search query.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {sortedServices.map((svc, idx) => (
-            <div
-              key={svc.id}
-              onClick={() => openDetailModal(svc)}
-              style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
-              className="material-card material-card-hover animate-fade-up flex cursor-pointer flex-col justify-between rounded-2xl p-5"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-lg bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700">
-                    {svc.category}
-                  </span>
-                  <div className="flex items-center gap-2 text-xs text-slate-500">
-                    {svc.avgRating != null ? (
-                      <span className="inline-flex items-center gap-1 font-semibold text-slate-800 tabular-nums">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                        {svc.avgRating}
-                        <span className="font-normal text-slate-400">
-                          ({svc.reviewCount ?? 0})
-                        </span>
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-slate-400">New</span>
-                    )}
-                    <span className="inline-flex items-center gap-1 font-medium tabular-nums">
-                      <Clock className="h-3.5 w-3.5" />
-                      {svc.durationMinutes} min
-                    </span>
-                  </div>
-                </div>
-                <h3 className="mt-3 text-base font-bold text-slate-900">{svc.name}</h3>
-                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                  {svc.description}
-                </p>
-              </div>
+          {sortedServices.map((svc, idx) => {
+            const catMeta = getCategoryMeta(svc.category);
+            const CatIcon = catMeta.Icon;
+            const hasActiveBooking =
+              currentUser?.role === 'CUSTOMER' && activeBookingServiceIds.has(svc.id);
 
+            return (
               <div
-                className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4"
-                onClick={(e) => e.stopPropagation()}
+                key={svc.id}
+                onClick={() => openDetailModal(svc)}
+                style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
+                className="material-card material-card-hover animate-fade-up flex cursor-pointer flex-col justify-between rounded-2xl p-5"
               >
                 <div>
-                  <p className="text-[11px] text-slate-400">Starting at</p>
-                  <p className="text-xl font-bold text-slate-900 tabular-nums">${svc.basePrice}</p>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2 py-1 text-[11px] font-semibold text-[#1E1B18]">
+                      <span
+                        className="inline-flex h-4 w-4 items-center justify-center rounded-full"
+                        style={{ backgroundColor: catMeta.discBg, color: catMeta.iconColor }}
+                      >
+                        <CatIcon className="h-2.5 w-2.5" />
+                      </span>
+                      {svc.category}
+                    </span>
+
+                    <div className="flex items-center gap-2 text-xs text-[#685F55]">
+                      {svc.avgRating != null ? (
+                        <span className="inline-flex items-center gap-1 font-semibold text-[#1E1B18] tabular-nums">
+                          <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
+                          {svc.avgRating}
+                          <span className="font-normal text-[#685F55]">
+                            ({svc.reviewCount ?? 0})
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-[#685F55]">New</span>
+                      )}
+                      <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                        <Clock className="h-3.5 w-3.5" />
+                        {svc.durationMinutes} min
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-start justify-between gap-2">
+                    <h3 className="text-base font-bold text-[#1E1B18]">{svc.name}</h3>
+                    {hasActiveBooking && (
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+                        Active Booking
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
+                    {svc.description}
+                  </p>
                 </div>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => openDetailModal(svc)}
-                    className="btn-press inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    <Info className="h-3.5 w-3.5" />
-                    Details
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openBookingModal(svc)}
-                    className="btn-press rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-teal-700"
-                  >
-                    Select Slot
-                  </button>
+
+                <div
+                  className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-4"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div>
+                    <p className="text-[11px] text-[#685F55]">Starting at</p>
+                    <p className="text-xl font-bold text-[#1E1B18] tabular-nums">${svc.basePrice}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openDetailModal(svc)}
+                      className="btn-press inline-flex items-center gap-1 rounded-xl border border-[#E2DAD0] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
+                    >
+                      <Info className="h-3.5 w-3.5 text-[#524B43]" />
+                      Details
+                    </button>
+                    {renderRoleActionButton(svc, 'card')}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
       {/* Service Detail Modal */}
       {detailService && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[3px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#091E2E]/45 p-4 backdrop-blur-[3px]"
           onClick={() => setDetailService(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
-                <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700">
-                  {detailService.category}
-                </span>
-                <h2 className="mt-1.5 text-lg font-bold text-slate-900">{detailService.name}</h2>
-                <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-md border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[11px] font-semibold text-[#123752]">
+                    {detailService.category}
+                  </span>
+                  {currentUser?.role === 'CUSTOMER' &&
+                    activeBookingServiceIds.has(detailService.id) && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
+                        Active Booking
+                      </span>
+                    )}
+                </div>
+                <h2 className="mt-1.5 text-lg font-bold text-[#1E1B18]">{detailService.name}</h2>
+                <p className="mt-0.5 text-xs text-[#685F55] tabular-nums">
                   Est. {detailService.durationMinutes} min · ${detailService.basePrice} base rate
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setDetailService(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close service details"
+                className="rounded-lg p-1.5 text-[#685F55] hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <div className="rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#685F55]">
                 Service Scope
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-700">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#524B43]">
                 {detailService.description}
               </p>
             </div>
 
             {/* Rating Breakdown */}
-            <div className="mt-4 rounded-xl border border-slate-200 p-4">
+            <div className="mt-4 rounded-xl border border-[#E2DAD0] p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-slate-900">Customer Rating Breakdown</p>
+                <p className="text-xs font-bold text-[#1E1B18]">Customer Rating Breakdown</p>
                 {ratingBreakdown.avg !== null ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-900 tabular-nums">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1E1B18] tabular-nums">
+                    <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                     {ratingBreakdown.avg} / 5 ({detailService.reviewCount ?? ratingBreakdown.total}{' '}
                     reviews)
                   </span>
                 ) : (
-                  <span className="text-[11px] text-slate-400">No reviews yet</span>
+                  <span className="text-[11px] text-[#685F55]">No reviews yet</span>
                 )}
               </div>
 
@@ -565,16 +754,16 @@ export default function CustomerExplorePage() {
                     const pct = Math.round((count / ratingBreakdown.total) * 100);
                     return (
                       <div key={stars} className="flex items-center gap-2 text-[11px]">
-                        <span className="w-7 font-semibold text-slate-600 tabular-nums">
+                        <span className="w-7 font-semibold text-[#524B43] tabular-nums">
                           {stars}★
                         </span>
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F2EDE4]">
                           <div
-                            className="h-full rounded-full bg-amber-400"
+                            className="h-full rounded-full bg-[#B45309]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="w-6 text-right text-slate-400 tabular-nums">{count}</span>
+                        <span className="w-6 text-right text-[#685F55] tabular-nums">{count}</span>
                       </div>
                     );
                   })}
@@ -584,19 +773,19 @@ export default function CustomerExplorePage() {
 
             {/* Customer Reviews */}
             <div className="mt-4">
-              <p className="mb-2 text-xs font-bold text-slate-900">Recent Customer Reviews</p>
+              <p className="mb-2 text-xs font-bold text-[#1E1B18]">Recent Customer Reviews</p>
               {detailLoading ? (
                 <div className="space-y-2">
                   {[1, 2].map((i) => (
-                    <div key={i} className="skeleton-shimmer h-16 rounded-xl border border-slate-200" />
+                    <div key={i} className="skeleton-shimmer h-16 rounded-xl border border-[#E2DAD0]" />
                   ))}
                 </div>
               ) : detailError ? (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+                <div className="rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] p-3 text-xs text-[#BE123C]">
                   {detailError}
                 </div>
               ) : detailReviews.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">
+                <p className="rounded-xl border border-dashed border-[#E2DAD0] p-4 text-center text-xs text-[#685F55]">
                   Be the first to review this service after booking!
                 </p>
               ) : (
@@ -604,17 +793,17 @@ export default function CustomerExplorePage() {
                   {detailReviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3 text-xs"
+                      className="rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-3 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-slate-900">{rev.customer.name}</span>
-                        <span className="inline-flex items-center gap-0.5 font-semibold text-amber-700 tabular-nums">
-                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <span className="font-semibold text-[#1E1B18]">{rev.customer.name}</span>
+                        <span className="inline-flex items-center gap-0.5 font-semibold text-[#92400E] tabular-nums">
+                          <Star className="h-3 w-3 fill-[#B45309] text-[#B45309]" />
                           {rev.rating}/5
                         </span>
                       </div>
-                      <p className="mt-1 text-slate-600">&ldquo;{rev.comment}&rdquo;</p>
-                      <p className="mt-1 text-[10px] text-slate-400 tabular-nums">
+                      <p className="mt-1 text-[#524B43]">&ldquo;{rev.comment}&rdquo;</p>
+                      <p className="mt-1 text-[10px] text-[#685F55] tabular-nums">
                         {new Date(rev.createdAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -623,10 +812,10 @@ export default function CustomerExplorePage() {
               )}
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+            <div className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-4">
               <div>
-                <p className="text-[11px] text-slate-500">Starting at</p>
-                <p className="text-lg font-bold text-slate-900 tabular-nums">
+                <p className="text-[11px] text-[#685F55]">Starting at</p>
+                <p className="text-lg font-bold text-[#1E1B18] tabular-nums">
                   ${detailService.basePrice}
                 </p>
               </div>
@@ -634,17 +823,11 @@ export default function CustomerExplorePage() {
                 <button
                   type="button"
                   onClick={() => setDetailService(null)}
-                  className="btn-press rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-4 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
                 >
                   Close
                 </button>
-                <button
-                  type="button"
-                  onClick={() => openBookingModal(detailService)}
-                  className="btn-press rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700"
-                >
-                  Select Slot
-                </button>
+                {renderRoleActionButton(detailService, 'modal')}
               </div>
             </div>
           </div>
@@ -654,33 +837,35 @@ export default function CustomerExplorePage() {
       {/* Slot Booking Modal */}
       {bookingService && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[3px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#091E2E]/45 p-4 backdrop-blur-[3px]"
           onClick={() => setBookingService(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <span className="text-[11px] font-semibold text-teal-700">
+                <span className="text-[11px] font-semibold text-[#155480]">
                   {bookingService.category}
                 </span>
-                <h2 className="text-lg font-bold text-slate-900">{bookingService.name}</h2>
-                <p className="text-xs text-slate-500 tabular-nums">
+                <h2 className="text-lg font-bold text-[#1E1B18]">{bookingService.name}</h2>
+                <p className="text-xs text-[#685F55] tabular-nums">
                   Est. {bookingService.durationMinutes} min · ${bookingService.basePrice} base rate
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => setBookingService(null)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100"
+                aria-label="Close booking modal"
+                className="rounded-lg p-1.5 text-[#685F55] hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {modalError && (
-              <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
+              <div className="mb-4 flex items-start gap-2 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] p-3 text-xs font-medium text-[#BE123C]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{modalError}</span>
               </div>
@@ -688,8 +873,8 @@ export default function CustomerExplorePage() {
 
             <form onSubmit={submitBooking} className="space-y-4">
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                  <Calendar className="h-3.5 w-3.5 text-teal-600" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1E1B18]">
+                  <Calendar className="h-3.5 w-3.5 text-[#C2481B]" />
                   Select Date
                 </label>
                 <div className="overflow-x-auto pb-1">
@@ -701,8 +886,8 @@ export default function CustomerExplorePage() {
                         onClick={() => setScheduledDate(d.iso)}
                         className={`btn-press rounded-xl border py-2 text-center ${
                           scheduledDate === d.iso
-                            ? 'border-slate-900 bg-slate-900 text-white'
-                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                            ? 'border-[#123752] bg-[#123752] text-[#FAF7F2]'
+                            : 'border-[#E2DAD0] bg-[#FAF7F2] text-[#1E1B18] hover:bg-[#EAE2D6]'
                         }`}
                       >
                         <p className="text-[10px] opacity-80">{d.day}</p>
@@ -715,8 +900,8 @@ export default function CustomerExplorePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                  <Clock className="h-3.5 w-3.5 text-teal-600" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1E1B18]">
+                  <Clock className="h-3.5 w-3.5 text-[#C2481B]" />
                   Arrival Time Slot
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -731,20 +916,20 @@ export default function CustomerExplorePage() {
                         onClick={() => setTimeSlot(slot)}
                         className={`btn-press flex flex-col items-center justify-center rounded-xl border px-2.5 py-2 text-xs font-semibold ${
                           isPast
-                            ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 opacity-60'
+                            ? 'cursor-not-allowed border-[#D6CFC5] bg-[#EAE5DD] text-[#6E655C]'
                             : timeSlot === slot
-                              ? 'border-teal-600 bg-teal-50 text-teal-800'
-                              : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                              ? 'border-[#123752] bg-[#EAF3F8] text-[#123752] ring-1 ring-[#123752]'
+                              : 'border-[#E2DAD0] bg-[#FAF7F2] text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18]'
                         }`}
                       >
                         <span>{formatSlotLabel(slot)}</span>
                         {isPast && (
-                          <span className="mt-0.5 text-[10px] font-medium text-slate-400">
+                          <span className="mt-0.5 text-[10px] font-medium text-[#6E655C]">
                             Passed
                           </span>
                         )}
                         {!isPast && alreadyBooked && (
-                          <span className="mt-0.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                          <span className="mt-0.5 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-semibold text-[#92400E]">
                             Already booked
                           </span>
                         )}
@@ -755,8 +940,8 @@ export default function CustomerExplorePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                  <MapPin className="h-3.5 w-3.5 text-teal-600" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1E1B18]">
+                  <MapPin className="h-3.5 w-3.5 text-[#C2481B]" />
                   Service Address
                 </label>
                 <div className="mb-2 flex gap-2">
@@ -765,7 +950,7 @@ export default function CustomerExplorePage() {
                       type="button"
                       key={preset.label}
                       onClick={() => setAddress(preset.value)}
-                      className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-teal-400 hover:text-teal-700"
+                      className="rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#524B43] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] hover:text-[#123752]"
                     >
                       + {preset.label}
                     </button>
@@ -777,12 +962,12 @@ export default function CustomerExplorePage() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House/Flat no., street, landmark"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-hidden focus:border-teal-600 focus:bg-white"
+                  className="w-full rounded-xl border border-[#8C8275] bg-white px-3.5 py-2 text-sm text-[#1E1B18] outline-hidden placeholder:text-[#685F55] focus:border-[#123752]"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-[#1E1B18]">
                   Notes for Provider (optional)
                 </label>
                 <textarea
@@ -790,14 +975,14 @@ export default function CustomerExplorePage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Gate code, appliance model, issue details..."
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm outline-hidden focus:border-teal-600 focus:bg-white"
+                  className="w-full rounded-xl border border-[#8C8275] bg-white px-3.5 py-2 text-sm text-[#1E1B18] outline-hidden placeholder:text-[#685F55] focus:border-[#123752]"
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+              <div className="flex items-center justify-between border-t border-[#E2DAD0] pt-4">
                 <div>
-                  <p className="text-[11px] text-slate-500">Estimated Total</p>
-                  <p className="text-lg font-bold text-slate-900 tabular-nums">
+                  <p className="text-[11px] text-[#685F55]">Estimated Total</p>
+                  <p className="text-lg font-bold text-[#1E1B18] tabular-nums">
                     ${bookingService.basePrice}
                   </p>
                 </div>
@@ -805,15 +990,16 @@ export default function CustomerExplorePage() {
                   <button
                     type="button"
                     onClick={() => setBookingService(null)}
-                    className="btn-press rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || isSlotPastForDate(timeSlot, scheduledDate)}
-                    className="btn-press rounded-xl bg-teal-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-60"
+                    className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#C2481B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#A43912] active:bg-[#8A2E0C] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                   >
+                    {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     {submitting ? 'Booking...' : 'Confirm Booking'}
                   </button>
                 </div>

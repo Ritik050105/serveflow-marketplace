@@ -8,28 +8,28 @@ const BOOKING_META: Record<
 > = {
   PENDING: {
     label: 'Pending',
-    badge: 'bg-amber-50/80 text-amber-800 border-amber-200/80',
-    dot: 'bg-amber-500',
+    badge: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
+    dot: 'bg-[#D97706]',
   },
   ACCEPTED: {
     label: 'Accepted',
-    badge: 'bg-sky-50/80 text-sky-800 border-sky-200/80',
-    dot: 'bg-sky-500',
+    badge: 'bg-[#E0F2FE] text-[#075985] border-[#BAE6FD]',
+    dot: 'bg-[#0284C7]',
   },
   IN_PROGRESS: {
     label: 'In Progress',
-    badge: 'bg-teal-50/80 text-teal-800 border-teal-200/80',
-    dot: 'bg-teal-600',
+    badge: 'bg-[#EDE9FE] text-[#5B21B6] border-[#DDD6FE]',
+    dot: 'bg-[#7C3AED]',
   },
   COMPLETED: {
     label: 'Completed',
-    badge: 'bg-emerald-50/80 text-emerald-800 border-emerald-200/80',
-    dot: 'bg-emerald-600',
+    badge: 'bg-[#DCFCE7] text-[#166534] border-[#BBF7D0]',
+    dot: 'bg-[#16A34A]',
   },
   CANCELLED: {
     label: 'Cancelled',
-    badge: 'bg-slate-100 text-slate-600 border-slate-200',
-    dot: 'bg-slate-400',
+    badge: 'bg-[#E6E1D9] text-[#4A443D] border-[#C7C0B5]',
+    dot: 'bg-[#78716C]',
   },
 };
 
@@ -39,18 +39,18 @@ const PROVIDER_META: Record<
 > = {
   PENDING: {
     label: 'Pending Review',
-    badge: 'bg-amber-50/80 text-amber-800 border-amber-200/80',
-    dot: 'bg-amber-500',
+    badge: 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]',
+    dot: 'bg-[#D97706]',
   },
   APPROVED: {
     label: 'Verified',
-    badge: 'bg-emerald-50/80 text-emerald-800 border-emerald-200/80',
-    dot: 'bg-emerald-600',
+    badge: 'bg-[#CCFBF1] text-[#115E59] border-[#5EEAD4]',
+    dot: 'bg-[#0D9488]',
   },
   SUSPENDED: {
     label: 'Suspended',
-    badge: 'bg-rose-50/80 text-rose-700 border-rose-200/80',
-    dot: 'bg-rose-500',
+    badge: 'bg-[#FFF1F2] text-[#BE123C] border-[#FDA4AF]',
+    dot: 'bg-[#E11D48]',
   },
 };
 
@@ -58,7 +58,7 @@ export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   const meta = BOOKING_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${meta.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badge}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
       {meta.label}
@@ -70,7 +70,7 @@ export function ProviderStatusBadge({ status }: { status: ProviderStatus }) {
   const meta = PROVIDER_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${meta.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badge}`}
     >
       <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
       {meta.label}

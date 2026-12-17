@@ -34,29 +34,41 @@ export function PortalShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const token = getStoredToken();
-    const storedUser = getStoredUser<User>();
+    function syncAuth() {
+      const token = getStoredToken();
+      const storedUser = getStoredUser<User>();
 
-    if (!token || !storedUser) {
-      if (requireAuth) {
-        clearAuthSession();
-        router.replace('/login');
+      if (!token || !storedUser) {
+        if (requireAuth) {
+          clearAuthSession();
+          router.replace('/login');
+          return;
+        }
+        setUser(null);
+        setReady(true);
         return;
       }
-      setUser(null);
+
+      if (allowedRoles && !allowedRoles.includes(storedUser.role)) {
+        if (storedUser.role === 'ADMIN') router.replace('/admin');
+        else if (storedUser.role === 'PROVIDER') router.replace('/provider');
+        else router.replace('/explore');
+        return;
+      }
+
+      setUser(storedUser);
       setReady(true);
-      return;
     }
 
-    if (allowedRoles && !allowedRoles.includes(storedUser.role)) {
-      if (storedUser.role === 'ADMIN') router.replace('/admin');
-      else if (storedUser.role === 'PROVIDER') router.replace('/provider');
-      else router.replace('/explore');
-      return;
-    }
-
-    setUser(storedUser);
-    setReady(true);
+    syncAuth();
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener('focus', syncAuth);
+    window.addEventListener('serveflow-auth-changed', syncAuth);
+    return () => {
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('serveflow-auth-changed', syncAuth);
+    };
   }, [requireAuth, allowedRoles, router]);
 
   useEffect(() => {
@@ -67,13 +79,14 @@ export function PortalShell({
     clearAuthSession();
     setUser(null);
     setMobileMenuOpen(false);
+    window.dispatchEvent(new Event('serveflow-auth-changed'));
     router.replace('/login');
   }
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF7F2]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#123752] border-t-transparent" />
       </div>
     );
   }
@@ -85,8 +98,8 @@ export function PortalShell({
         onClick={() => setMobileMenuOpen(false)}
         className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
           pathname === '/explore'
-            ? 'bg-slate-900 text-white'
-            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+            ? 'bg-[#123752] text-[#FAF7F2]'
+            : 'text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18]'
         }`}
       >
         <Compass className="h-3.5 w-3.5" />
@@ -99,8 +112,8 @@ export function PortalShell({
           onClick={() => setMobileMenuOpen(false)}
           className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             pathname === '/my-bookings'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#123752] text-[#FAF7F2]'
+              : 'text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18]'
           }`}
         >
           <CalendarCheck className="h-3.5 w-3.5" />
@@ -114,8 +127,8 @@ export function PortalShell({
           onClick={() => setMobileMenuOpen(false)}
           className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             pathname === '/provider'
-              ? 'bg-slate-900 text-white'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-[#123752] text-[#FAF7F2]'
+              : 'text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18]'
           }`}
         >
           <Briefcase className="h-3.5 w-3.5" />
@@ -129,8 +142,8 @@ export function PortalShell({
           onClick={() => setMobileMenuOpen(false)}
           className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             pathname === '/admin'
-              ? 'bg-slate-900 text-white'
-              : 'text-teal-700 hover:bg-teal-50'
+              ? 'bg-[#123752] text-[#FAF7F2]'
+              : 'text-[#155480] hover:bg-[#EAF3F8]'
           }`}
         >
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -142,8 +155,8 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Glassmorphic Top Navbar (70% white/glass, 20% navy ink, 10% teal CTA) */}
-      <header className="glass-panel sticky top-0 z-40 border-b border-slate-200/80">
+      {/* Glassmorphic Top Navbar (Warm Hearth surface, Harbor Navy ink, Copper CTA) */}
+      <header className="glass-panel sticky top-0 z-40 border-b border-[#E2DAD0]">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <Link href="/">
@@ -156,16 +169,17 @@ export function PortalShell({
           <div className="flex items-center gap-2">
             {user ? (
               <>
-                <div className="hidden items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 py-1 sm:flex">
-                  <span className="h-2 w-2 rounded-full bg-teal-500" />
-                  <span className="text-xs font-semibold text-slate-800">{user.name}</span>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                <div className="hidden items-center gap-2 rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2.5 py-1 sm:flex">
+                  <span className="h-2 w-2 rounded-full bg-[#C2481B]" />
+                  <span className="text-xs font-semibold text-[#1E1B18]">{user.name}</span>
+                  <span className="rounded bg-[#F2EDE4] px-1.5 py-0.5 text-[10px] font-semibold text-[#524B43]">
                     {user.role}
                   </span>
                 </div>
                 <button
+                  type="button"
                   onClick={handleLogout}
-                  className="btn-press hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 sm:inline-flex"
+                  className="btn-press hidden items-center gap-1.5 rounded-lg border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-[#524B43] hover:border-[#FDA4AF] hover:bg-[#FFF1F2] hover:text-[#BE123C] sm:inline-flex"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign out
@@ -175,14 +189,14 @@ export function PortalShell({
               <div className="hidden items-center gap-2 sm:flex">
                 <Link
                   href="/login"
-                  className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#B8D4E6] bg-white px-3 py-1.5 text-xs font-semibold text-[#123752] hover:bg-[#EAF3F8]"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
-                  className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
+                  className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#C2481B] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#A43912] active:bg-[#8A2E0C]"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   Sign up
@@ -195,7 +209,7 @@ export function PortalShell({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="btn-press inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-50 sm:hidden"
+              className="btn-press inline-flex items-center justify-center rounded-lg border border-[#E2DAD0] bg-white p-2 text-[#1E1B18] hover:bg-[#EAE2D6] sm:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -204,22 +218,23 @@ export function PortalShell({
 
         {/* Responsive Slide-Down Mobile Menu Drawer (<640px) */}
         {mobileMenuOpen && (
-          <div className="animate-slide-down border-t border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md sm:hidden">
+          <div className="animate-slide-down border-t border-[#E2DAD0] bg-white/95 px-4 py-3 backdrop-blur-md sm:hidden">
             <nav className="flex flex-col gap-1">{navLinks}</nav>
 
-            <div className="mt-3 border-t border-slate-100 pt-3">
+            <div className="mt-3 border-t border-[#E2DAD0] pt-3">
               {user ? (
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-teal-500" />
-                    <span className="text-xs font-semibold text-slate-800">{user.name}</span>
-                    <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                    <span className="h-2 w-2 rounded-full bg-[#C2481B]" />
+                    <span className="text-xs font-semibold text-[#1E1B18]">{user.name}</span>
+                    <span className="rounded bg-[#F2EDE4] px-1.5 py-0.5 text-[10px] font-semibold text-[#524B43]">
                       {user.role}
                     </span>
                   </div>
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#FDA4AF] bg-[#FFF1F2] px-3 py-1.5 text-xs font-semibold text-[#BE123C] hover:bg-[#BE123C] hover:text-white"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign out
@@ -230,7 +245,7 @@ export function PortalShell({
                   <Link
                     href="/login"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                    className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#B8D4E6] bg-white px-3 py-2 text-xs font-semibold text-[#123752] hover:bg-[#EAF3F8]"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     Sign in
@@ -238,7 +253,7 @@ export function PortalShell({
                   <Link
                     href="/signup"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+                    className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent bg-[#C2481B] px-3 py-2 text-xs font-semibold text-white hover:bg-[#A43912]"
                   >
                     <UserPlus className="h-3.5 w-3.5" />
                     Sign up
@@ -252,41 +267,41 @@ export function PortalShell({
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">{children}</main>
 
-      <footer className="border-t border-slate-200/80 bg-white/60 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:px-6">
+      <footer className="border-t border-[#E2DAD0] bg-white/75 backdrop-blur-xs">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-[#685F55] sm:flex-row sm:px-6">
           <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-teal-500" />
-            <span className="font-semibold text-slate-700">ServeFlow Home Services</span>
-            <span className="text-slate-400">· Verified local professionals</span>
+            <span className="h-2 w-2 rounded-full bg-[#C2481B]" />
+            <span className="font-semibold text-[#1E1B18]">ServeFlow Home Services</span>
+            <span className="text-[#685F55]">· Verified local professionals</span>
           </div>
           <div className="flex flex-wrap items-center gap-4 font-medium">
-            <Link href="/" className="transition hover:text-slate-900">
+            <Link href="/" className="transition hover:text-[#155480]">
               Home
             </Link>
-            <Link href="/explore" className="transition hover:text-slate-900">
+            <Link href="/explore" className="transition hover:text-[#155480]">
               Explore Services
             </Link>
             {user?.role === 'CUSTOMER' && (
-              <Link href="/my-bookings" className="transition hover:text-slate-900">
+              <Link href="/my-bookings" className="transition hover:text-[#155480]">
                 My Bookings
               </Link>
             )}
             {user?.role === 'PROVIDER' && (
-              <Link href="/provider" className="transition hover:text-slate-900">
+              <Link href="/provider" className="transition hover:text-[#155480]">
                 Provider Workbench
               </Link>
             )}
             {user?.role === 'ADMIN' && (
-              <Link href="/admin" className="transition hover:text-teal-700">
+              <Link href="/admin" className="transition hover:text-[#155480]">
                 Admin Console
               </Link>
             )}
             {!user && (
               <>
-                <Link href="/signup" className="transition hover:text-slate-900">
+                <Link href="/signup?role=PROVIDER" className="transition hover:text-[#155480]">
                   Join as Provider
                 </Link>
-                <Link href="/login" className="transition hover:text-slate-900">
+                <Link href="/login" className="transition hover:text-[#155480]">
                   Sign in
                 </Link>
               </>

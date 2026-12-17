@@ -10,6 +10,7 @@ import {
   Compass,
   Eye,
   EyeOff,
+  Loader2,
   Lock,
   Mail,
 } from 'lucide-react';
@@ -29,9 +30,17 @@ function routeForRole(role: User['role']) {
   return '/explore';
 }
 
+function getSafeNextParam(): string | null {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('next');
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return null;
+  return raw;
+}
+
 export default function UnifiedLoginPage() {
   const router = useRouter();
   const [checkingSession, setCheckingSession] = useState(true);
+  const [nextPath, setNextPath] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -39,10 +48,13 @@ export default function UnifiedLoginPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const validNext = getSafeNextParam();
+    setNextPath(validNext);
+
     const token = getStoredToken();
     const user = getStoredUser<User>();
     if (token && user) {
-      router.replace(routeForRole(user.role));
+      router.replace(validNext ?? routeForRole(user.role));
       return;
     }
     setCheckingSession(false);
@@ -59,7 +71,8 @@ export default function UnifiedLoginPage() {
       });
 
       setAuthSession(data.token, data.user);
-      router.replace(routeForRole(data.user.role));
+      window.dispatchEvent(new Event('serveflow-auth-changed'));
+      router.replace(nextPath ?? routeForRole(data.user.role));
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -85,39 +98,39 @@ export default function UnifiedLoginPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF7F2]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#123752] border-t-transparent" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-12">
-      {/* 20% Secondary Navy Editorial Anchor Panel */}
-      <div className="hidden flex-col justify-between bg-slate-900 p-12 text-white lg:col-span-5 lg:flex">
+      {/* 20% Harbor Navy Editorial Anchor Panel */}
+      <div className="hidden flex-col justify-between border-r border-[#275170] bg-[#123752] p-12 text-[#FAF7F2] lg:col-span-5 lg:flex">
         <Link href="/">
           <BrandLogo size="lg" inverted showSubtitle subtitle="On-Demand Home Services" />
         </Link>
 
         <div className="max-w-sm space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#275170] bg-[#0E2A3F] px-3 py-1 text-xs font-medium text-[#EDE8E0]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#E06D4B]" />
             End-to-End Platform
           </span>
-          <h2 className="text-3xl font-bold leading-tight tracking-tight">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#FAF7F2]">
             One platform for customers, vetted pros, and operations.
           </h2>
-          <ul className="space-y-3 text-sm text-slate-300">
+          <ul className="space-y-3 text-sm text-[#EDE8E0]">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E06D4B]" />
               Book home services with real-time slot conflict guards
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E06D4B]" />
               Accept, track, complete jobs &amp; submit 1–5 star feedback
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E06D4B]" />
               Manage catalog, provider approvals &amp; dispatch from Admin
             </li>
           </ul>
@@ -125,14 +138,14 @@ export default function UnifiedLoginPage() {
 
         <Link
           href="/explore"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-teal-300 hover:text-teal-200"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#EDE8E0] transition hover:text-[#FFFFFF]"
         >
-          <Compass className="h-4 w-4" />
+          <Compass className="h-4 w-4 text-[#E06D4B]" />
           Browse public service catalog →
         </Link>
       </div>
 
-      {/* 70% Porcelain Glassmorphic Form Area with subtle dot-grid depth */}
+      {/* 70% Warm Hearth Form Area with subtle dot-grid depth */}
       <div className="bg-dot-grid flex min-h-screen items-center justify-center px-4 py-12 lg:col-span-7">
         <div className="material-card animate-fade-up w-full max-w-md rounded-2xl p-8">
           <div className="mb-6 lg:hidden">
@@ -141,13 +154,13 @@ export default function UnifiedLoginPage() {
             </Link>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1E1B18]">Sign in</h1>
+          <p className="mt-1 text-sm text-[#524B43]">
             Sign in as a Customer, Service Provider, or Administrator.
           </p>
 
           {error && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-medium text-[#BE123C]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -155,41 +168,41 @@ export default function UnifiedLoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-[#1E1B18]">
                 Email address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#685F55]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-hidden transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+                  className="w-full rounded-xl border border-[#8C8275] bg-white py-2.5 pl-9 pr-3 text-sm text-[#1E1B18] outline-hidden transition placeholder:text-[#685F55] focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/15"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-[#1E1B18]">
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#685F55]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-10 text-sm text-slate-900 outline-hidden transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+                  className="w-full rounded-xl border border-[#8C8275] bg-white py-2.5 pl-9 pr-10 text-sm text-[#1E1B18] outline-hidden transition placeholder:text-[#685F55] focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/15"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  className="absolute right-2.5 top-2 rounded-md p-1 text-[#685F55] transition hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -199,45 +212,46 @@ export default function UnifiedLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-press flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn-press flex w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#C2481B] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#A43912] active:bg-[#8A2E0C] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C] disabled:shadow-none"
             >
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading ? 'Signing in...' : 'Sign in'}
               {!loading && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
 
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <div className="mt-5 rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#685F55]">
               Quick Demo Credentials
             </p>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => fillDemo('CUSTOMER')}
-                className="btn-press rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"
+                className="btn-press rounded-lg border border-[#E2DAD0] bg-white px-2 py-1.5 text-xs font-semibold text-[#1E1B18] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] hover:text-[#123752]"
               >
                 Customer
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('PROVIDER')}
-                className="btn-press rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"
+                className="btn-press rounded-lg border border-[#E2DAD0] bg-white px-2 py-1.5 text-xs font-semibold text-[#1E1B18] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] hover:text-[#123752]"
               >
                 Provider
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('ADMIN')}
-                className="btn-press rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700"
+                className="btn-press rounded-lg border border-[#E2DAD0] bg-white px-2 py-1.5 text-xs font-semibold text-[#1E1B18] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] hover:text-[#123752]"
               >
                 Admin
               </button>
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
-            <span className="text-slate-500">New to ServeFlow?</span>
-            <Link href="/signup" className="font-semibold text-teal-700 hover:text-teal-800">
+          <div className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-4 text-xs">
+            <span className="text-[#524B43]">New to ServeFlow?</span>
+            <Link href="/signup" className="font-semibold text-[#155480] hover:text-[#123752]">
               Create an account →
             </Link>
           </div>

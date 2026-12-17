@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  LayoutGrid,
+  LogIn,
   ShieldCheck,
   Sparkles,
   Star,
@@ -16,8 +18,8 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { PortalShell } from '@/components/PortalShell';
-import { apiRequest } from '@/lib/api';
-import type { ServiceItem } from '@/lib/types';
+import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
+import type { ServiceItem, User } from '@/lib/types';
 
 const HOW_IT_WORKS = [
   {
@@ -46,6 +48,25 @@ const HOW_IT_WORKS = [
 export default function ServeFlowLandingPage() {
   const [featured, setFeatured] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    function syncUser() {
+      const token = getStoredToken();
+      const storedUser = getStoredUser<User>();
+      setCurrentUser(token && storedUser ? storedUser : null);
+    }
+
+    syncUser();
+    window.addEventListener('storage', syncUser);
+    window.addEventListener('focus', syncUser);
+    window.addEventListener('serveflow-auth-changed', syncUser);
+    return () => {
+      window.removeEventListener('storage', syncUser);
+      window.removeEventListener('focus', syncUser);
+      window.removeEventListener('serveflow-auth-changed', syncUser);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -71,101 +92,232 @@ export default function ServeFlowLandingPage() {
     };
   }, []);
 
+  const cardActionMeta =
+    currentUser?.role === 'ADMIN'
+      ? { href: '/services', label: 'Manage Service' }
+      : currentUser?.role === 'PROVIDER'
+        ? { href: '/provider', label: 'Open Workbench' }
+        : currentUser?.role === 'CUSTOMER'
+          ? { href: '/explore', label: 'Book now' }
+          : { href: '/explore', label: 'Explore & Book' };
+
+  const catalogHeaderCta =
+    currentUser?.role === 'ADMIN'
+      ? { href: '/services', label: 'Manage service catalog' }
+      : currentUser?.role === 'PROVIDER'
+        ? { href: '/provider', label: 'Go to Provider Workbench' }
+        : { href: '/explore', label: 'Browse full catalog' };
+
   return (
     <PortalShell>
       <div className="space-y-12 pb-6">
-        {/* Hero Section with dot-grid + ambient teal/navy glow */}
-        <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-md sm:p-10 lg:p-12">
+        {/* Hero Section with Warm Hearth surface & Harbor Navy anchor */}
+        <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-[#E2DAD0] bg-white/95 p-6 shadow-md sm:p-10 lg:p-12">
           <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-75" />
-          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-500/12 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-slate-900/8 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#C2481B]/10 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-[#123752]/10 blur-3xl" />
 
           <div className="relative grid items-center gap-10 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
               <div className="flex flex-wrap items-center gap-3">
                 <BrandLogo size="md" showSubtitle subtitle="On-Demand Home Services" />
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
-                  <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-3 py-1 text-xs font-semibold text-[#123752]">
+                  <Sparkles className="h-3.5 w-3.5 text-[#C2481B]" />
                   Conflict-Guarded Scheduling
                 </span>
               </div>
 
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+              {/* Role-Aware Personalized Status Chip */}
+              {currentUser?.role === 'CUSTOMER' && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-3.5 py-1.5 text-xs font-semibold text-[#123752]">
+                  <span className="h-2 w-2 rounded-full bg-[#0D9488]" />
+                  Welcome back, {currentUser.name} · Customer
+                </div>
+              )}
+
+              {currentUser?.role === 'PROVIDER' && (
+                <div
+                  className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold ${
+                    currentUser.providerStatus === 'APPROVED'
+                      ? 'border-[#5EEAD4] bg-[#CCFBF1] text-[#115E59]'
+                      : currentUser.providerStatus === 'SUSPENDED'
+                        ? 'border-[#FDA4AF] bg-[#FFF1F2] text-[#BE123C]'
+                        : 'border-[#FDE68A] bg-[#FEF3C7] text-[#92400E]'
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      currentUser.providerStatus === 'APPROVED'
+                        ? 'bg-[#0D9488]'
+                        : currentUser.providerStatus === 'SUSPENDED'
+                          ? 'bg-[#E11D48]'
+                          : 'bg-[#D97706]'
+                    }`}
+                  />
+                  {currentUser.name} ·{' '}
+                  {currentUser.providerStatus === 'APPROVED'
+                    ? 'Verified Pro'
+                    : currentUser.providerStatus === 'SUSPENDED'
+                      ? 'Account Suspended'
+                      : 'Pending Approval'}
+                </div>
+              )}
+
+              {currentUser?.role === 'ADMIN' && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-3.5 py-1.5 text-xs font-semibold text-[#123752]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#C2481B]" />
+                  {currentUser.name} · Administrator
+                </div>
+              )}
+
+              <h1 className="text-3xl font-bold tracking-tight text-[#1E1B18] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
                 Verified home services,{' '}
-                <span className="text-teal-600">scheduled on your time.</span>
+                <span className="text-[#C2481B]">scheduled on your time.</span>
               </h1>
 
-              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+              <p className="max-w-xl text-sm leading-relaxed text-[#524B43] sm:text-base">
                 Book vetted home cleaning, plumbing, electrical, AC repair, and carpentry specialists
                 with transparent upfront pricing and real-time progress tracking.
               </p>
 
+              {/* Dynamic Role-Responsive Hero CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/explore"
-                  className="btn-press inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
-                >
-                  Explore Services
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
-                  href="/signup"
-                  className="btn-press inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800"
-                >
-                  <Briefcase className="h-4 w-4 text-teal-300" />
-                  Join as Provider
-                </Link>
-                <Link
-                  href="/login"
-                  className="btn-press inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Sign In
-                </Link>
+                {!currentUser && (
+                  <>
+                    <Link
+                      href="/explore"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#C2481B] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#A43912] active:bg-[#8A2E0C]"
+                    >
+                      Explore Services
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/signup?role=PROVIDER"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#123752] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#0D293E] active:bg-[#091E2E]"
+                    >
+                      <Briefcase className="h-4 w-4 text-[#E06D4B]" />
+                      Join as Provider
+                    </Link>
+                    <Link
+                      href="/login"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#123752] bg-white px-5 py-3 text-sm font-semibold text-[#123752] hover:bg-[#EAF3F8]"
+                    >
+                      <LogIn className="h-4 w-4" />
+                      Sign In
+                    </Link>
+                  </>
+                )}
+
+                {currentUser?.role === 'CUSTOMER' && (
+                  <>
+                    <Link
+                      href="/explore"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#C2481B] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#A43912] active:bg-[#8A2E0C]"
+                    >
+                      Book a Service
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/my-bookings"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#123752] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#0D293E] active:bg-[#091E2E]"
+                    >
+                      <CalendarCheck className="h-4 w-4 text-[#E06D4B]" />
+                      My Bookings
+                    </Link>
+                  </>
+                )}
+
+                {currentUser?.role === 'PROVIDER' && (
+                  <>
+                    <Link
+                      href="/provider"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#C2481B] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#A43912] active:bg-[#8A2E0C]"
+                    >
+                      <Briefcase className="h-4 w-4" />
+                      Open Provider Workbench
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/explore"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#123752] bg-white px-5 py-3 text-sm font-semibold text-[#123752] hover:bg-[#EAF3F8]"
+                    >
+                      <Compass className="h-4 w-4" />
+                      Browse Catalog
+                    </Link>
+                  </>
+                )}
+
+                {currentUser?.role === 'ADMIN' && (
+                  <>
+                    <Link
+                      href="/admin"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#C2481B] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#A43912] active:bg-[#8A2E0C]"
+                    >
+                      <LayoutGrid className="h-4 w-4" />
+                      Open Admin Console
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href="/bookings"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-transparent bg-[#123752] px-5 py-3 text-sm font-semibold text-[#FAF7F2] shadow-sm hover:bg-[#0D293E] active:bg-[#091E2E]"
+                    >
+                      Dispatch Queue
+                    </Link>
+                    <Link
+                      href="/explore"
+                      className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#123752] bg-white px-5 py-3 text-sm font-semibold text-[#123752] hover:bg-[#EAF3F8]"
+                    >
+                      Public Catalog
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
 
-            {/* Right Editorial Navy Highlight Card (20% Slate Navy Anchor) */}
+            {/* Right Editorial Harbor Navy Highlight Card (20% Navy Anchor) */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl bg-slate-900 p-6 text-white shadow-xl ring-1 ring-slate-800">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+              <div className="rounded-2xl border border-[#275170] bg-[#123752] p-6 text-[#FAF7F2] shadow-xl">
+                <div className="flex items-center justify-between border-b border-[#275170] pb-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#E06D4B]">
                       Platform Standard
                     </p>
-                    <p className="mt-0.5 text-base font-bold">Built for Reliability</p>
+                    <p className="mt-0.5 text-base font-bold text-[#FAF7F2]">
+                      Built for Reliability
+                    </p>
                   </div>
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#275170] bg-[#0E2A3F] text-[#E06D4B]">
                     <Wrench className="h-4 w-4" />
                   </span>
                 </div>
 
-                <ul className="mt-5 space-y-3.5 text-xs text-slate-300 sm:text-sm">
+                <ul className="mt-5 space-y-3.5 text-xs text-[#EDE8E0] sm:text-sm">
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
                     <span>Upfront base rates with zero surprise dispatch markups</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
                     <span>Admin-vetted providers with verified ratings &amp; job history</span>
                   </li>
                   <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D4B]" />
                     <span>2-hour arrival windows with automatic overlap prevention</span>
                   </li>
                 </ul>
 
-                <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-slate-800/80 p-3 text-center">
+                <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl border border-[#275170] bg-[#0E2A3F] p-3 text-center">
                   <div>
-                    <p className="text-lg font-bold text-white tabular-nums">5</p>
-                    <p className="text-[11px] text-slate-400">Daily Slots</p>
+                    <p className="text-lg font-bold text-[#FAF7F2] tabular-nums">5</p>
+                    <p className="text-[11px] text-[#EDE8E0]/80">Daily Slots</p>
                   </div>
-                  <div className="border-x border-slate-700">
-                    <p className="text-lg font-bold text-teal-300 tabular-nums">100%</p>
-                    <p className="text-[11px] text-slate-400">Vetted Pros</p>
+                  <div className="border-x border-[#275170]">
+                    <p className="text-lg font-bold text-[#5EEAD4] tabular-nums">100%</p>
+                    <p className="text-[11px] text-[#EDE8E0]/80">Vetted Pros</p>
                   </div>
                   <div>
-                    <p className="text-lg font-bold text-amber-300 tabular-nums">5.0★</p>
-                    <p className="text-[11px] text-slate-400">Review System</p>
+                    <p className="text-lg font-bold text-[#FDE68A] tabular-nums">5.0★</p>
+                    <p className="text-[11px] text-[#EDE8E0]/80">Review System</p>
                   </div>
                 </div>
               </div>
@@ -177,18 +329,18 @@ export default function ServeFlowLandingPage() {
         <section className="space-y-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#155480]">
                 Live Marketplace Catalog
               </p>
-              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1E1B18]">
                 Featured Home Services
               </h2>
             </div>
             <Link
-              href="/explore"
-              className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700 sm:self-auto"
+              href={catalogHeaderCta.href}
+              className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#E2DAD0] bg-white px-4 py-2 text-xs font-semibold text-[#123752] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] sm:self-auto"
             >
-              Browse full catalog
+              {catalogHeaderCta.label}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -196,22 +348,26 @@ export default function ServeFlowLandingPage() {
           {loading ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-slate-200" />
+                <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-[#E2DAD0]" />
               ))}
             </div>
           ) : featured.length === 0 ? (
             <div className="material-card rounded-2xl p-8 text-center">
-              <p className="text-sm font-semibold text-slate-800">
+              <p className="text-sm font-semibold text-[#1E1B18]">
                 Explore our full catalog of home services
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#685F55]">
                 Cleaning, plumbing, electrical, AC maintenance, and carpentry ready to book.
               </p>
               <Link
-                href="/explore"
-                className="btn-press mt-4 inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+                href={catalogHeaderCta.href}
+                className="btn-press mt-4 inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#C2481B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A43912]"
               >
-                Open Service Catalog
+                {currentUser?.role === 'PROVIDER'
+                  ? 'Open Provider Workbench'
+                  : currentUser?.role === 'ADMIN'
+                    ? 'Manage Services'
+                    : 'Open Service Catalog'}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -220,22 +376,22 @@ export default function ServeFlowLandingPage() {
               {featured.map((svc, idx) => (
                 <Link
                   key={svc.id}
-                  href="/explore"
+                  href={cardActionMeta.href}
                   style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
                   className="material-card material-card-hover animate-fade-up group flex flex-col justify-between rounded-2xl p-5"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="rounded-lg bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700">
+                      <span className="rounded-lg border border-[#B8D4E6] bg-[#EAF3F8] px-2.5 py-1 text-[11px] font-semibold text-[#123752]">
                         {svc.category}
                       </span>
-                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                      <div className="flex items-center gap-2 text-xs text-[#685F55]">
                         {svc.avgRating != null && (
-                          <span className="inline-flex items-center gap-1 font-semibold text-slate-800 tabular-nums">
-                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#1E1B18] tabular-nums">
+                            <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                             {svc.avgRating}
                             {svc.reviewCount ? (
-                              <span className="font-normal text-slate-400">
+                              <span className="font-normal text-[#685F55]">
                                 ({svc.reviewCount})
                               </span>
                             ) : null}
@@ -247,23 +403,23 @@ export default function ServeFlowLandingPage() {
                         </span>
                       </div>
                     </div>
-                    <h3 className="mt-3 text-base font-bold text-slate-900 transition group-hover:text-teal-700">
+                    <h3 className="mt-3 text-base font-bold text-[#1E1B18] transition group-hover:text-[#123752]">
                       {svc.name}
                     </h3>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
                       {svc.description}
                     </p>
                   </div>
 
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                  <div className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-3.5">
                     <div>
-                      <p className="text-[11px] text-slate-400">Starting at</p>
-                      <p className="text-lg font-bold text-slate-900 tabular-nums">
+                      <p className="text-[11px] text-[#685F55]">Starting at</p>
+                      <p className="text-lg font-bold text-[#1E1B18] tabular-nums">
                         ${svc.basePrice}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition group-hover:translate-x-0.5">
-                      Book now <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C2481B] transition group-hover:translate-x-0.5 group-hover:text-[#A43912]">
+                      {cardActionMeta.label} <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </Link>
@@ -275,10 +431,10 @@ export default function ServeFlowLandingPage() {
         {/* 3-Step How ServeFlow Works */}
         <section className="space-y-5">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#155480]">
               Simple Workflow
             </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-[#1E1B18]">
               How ServeFlow Works
             </h2>
           </div>
@@ -293,15 +449,15 @@ export default function ServeFlowLandingPage() {
                   className="material-card animate-fade-up rounded-2xl p-6"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-teal-300">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#123752] text-[#E06D4B]">
                       <Icon className="h-5 w-5" />
                     </span>
-                    <span className="text-xs font-bold tracking-widest text-slate-300 tabular-nums">
+                    <span className="text-xs font-bold tracking-widest text-[#685F55] tabular-nums">
                       STEP {item.step}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-slate-900">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                  <h3 className="mt-4 text-base font-bold text-[#1E1B18]">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#524B43]">
                     {item.description}
                   </p>
                 </div>

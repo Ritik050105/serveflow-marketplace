@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   Clock,
   Eye,
+  Loader2,
   MapPin,
   Phone,
   RefreshCw,
@@ -173,23 +174,24 @@ export default function CustomerMyBookingsPage() {
     <PortalShell requireAuth allowedRoles={['CUSTOMER']}>
       <div className="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Bookings</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1E1B18]">My Bookings</h1>
+          <p className="text-xs text-[#524B43]">
             Track live service progress, cancel pending requests, and submit post-completion reviews
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={loadBookings}
             disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#E2DAD0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
+            {loading ? 'Refreshing...' : 'Refresh'}
           </button>
           <Link
             href="/explore"
-            className="btn-press inline-flex items-center justify-center rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+            className="btn-press inline-flex items-center justify-center rounded-xl border border-transparent bg-[#C2481B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A43912] active:bg-[#8A2E0C]"
           >
             + Book Another Service
           </Link>
@@ -197,28 +199,30 @@ export default function CustomerMyBookingsPage() {
       </div>
 
       {toast && (
-        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs font-semibold text-teal-900">
+        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#5EEAD4] bg-[#CCFBF1] px-4 py-3 text-xs font-semibold text-[#115E59]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-teal-600" />
+            <CheckCircle2 className="h-4 w-4 text-[#0D9488]" />
             {toast}
           </span>
-          <button onClick={() => setToast('')}>
+          <button type="button" onClick={() => setToast('')} aria-label="Dismiss notification">
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
       {error && (
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-4 py-3 text-xs font-medium text-[#BE123C]">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
           <button
+            type="button"
             onClick={loadBookings}
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+            disabled={loading}
+            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#FDA4AF] bg-white px-3 py-1 text-xs font-semibold text-[#BE123C] hover:bg-[#BE123C] hover:text-white disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
           >
-            <RefreshCw className="h-3 w-3" />
+            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
             Retry
           </button>
         </div>
@@ -226,20 +230,20 @@ export default function CustomerMyBookingsPage() {
 
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative max-w-sm flex-1">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#685F55]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search service, address, or provider..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs text-slate-900 outline-hidden transition focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+            className="w-full rounded-xl border border-[#8C8275] bg-white py-2 pl-9 pr-8 text-xs text-[#1E1B18] outline-hidden transition placeholder:text-[#685F55] focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/15"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-2.5 top-2 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-2.5 top-2 rounded p-0.5 text-[#685F55] hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -247,12 +251,12 @@ export default function CustomerMyBookingsPage() {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#685F55]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort bookings"
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-hidden focus:border-teal-600"
+            className="rounded-xl border border-[#8C8275] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] outline-hidden focus:border-[#123752]"
           >
             <option value="newest">Sort: Newest</option>
             <option value="soonest">Soonest Scheduled</option>
@@ -264,12 +268,13 @@ export default function CustomerMyBookingsPage() {
       <div className="mb-6 flex flex-wrap gap-2">
         {(['ALL', 'ACTIVE', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
           <button
+            type="button"
             key={tab}
             onClick={() => setFilter(tab)}
             className={`btn-press rounded-xl px-3.5 py-2 text-xs font-semibold ${
               filter === tab
-                ? 'bg-slate-900 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                ? 'border border-[#123752] bg-[#123752] text-[#FAF7F2]'
+                : 'border border-[#E2DAD0] bg-white text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18]'
             }`}
           >
             {tab === 'ALL' ? 'All Bookings' : tab.charAt(0) + tab.slice(1).toLowerCase()}
@@ -280,18 +285,20 @@ export default function CustomerMyBookingsPage() {
       {loading ? (
         <div className="grid gap-4 md:grid-cols-2">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="skeleton-shimmer h-52 rounded-2xl border border-slate-200" />
+            <div key={i} className="skeleton-shimmer h-52 rounded-2xl border border-[#E2DAD0]" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
         <div className="material-card rounded-2xl p-12 text-center">
-          <p className="text-sm font-semibold text-slate-800">No bookings in this view</p>
-          <p className="mt-1 text-xs text-slate-500">
-            {search ? 'Try clearing your search or switching status tabs.' : 'Explore our catalog to schedule your next home service.'}
+          <p className="text-sm font-semibold text-[#1E1B18]">No bookings in this view</p>
+          <p className="mt-1 text-xs text-[#685F55]">
+            {search
+              ? 'Try clearing your search or switching status tabs.'
+              : 'Explore our catalog to schedule your next home service.'}
           </p>
           <Link
             href="/explore"
-            className="mt-4 inline-flex rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
+            className="btn-press mt-4 inline-flex rounded-xl border border-transparent bg-[#C2481B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A43912]"
           >
             Browse Services
           </Link>
@@ -310,26 +317,26 @@ export default function CustomerMyBookingsPage() {
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-[11px] font-semibold text-teal-700">
+                      <span className="text-[11px] font-semibold text-[#155480]">
                         {b.service.category}
                       </span>
-                      <h3 className="text-base font-bold text-slate-900">{b.service.name}</h3>
+                      <h3 className="text-base font-bold text-[#1E1B18]">{b.service.name}</h3>
                     </div>
                     <BookingStatusBadge status={b.status} />
                   </div>
 
-                  <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                  <div className="mt-3 space-y-1.5 rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-3 text-xs text-[#524B43]">
                     <p className="flex items-center gap-2 tabular-nums">
-                      <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                      <Calendar className="h-3.5 w-3.5 text-[#685F55]" />
                       {b.scheduledDate} · {b.timeSlot}
                     </p>
                     <p className="flex items-center gap-2">
-                      <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                      <MapPin className="h-3.5 w-3.5 text-[#685F55]" />
                       {b.address}
                     </p>
                     {b.provider && (
-                      <p className="flex items-center gap-2 font-semibold text-teal-700">
-                        <UserCheck className="h-3.5 w-3.5" />
+                      <p className="flex items-center gap-2 font-semibold text-[#123752]">
+                        <UserCheck className="h-3.5 w-3.5 text-[#0D9488]" />
                         Provider: {b.provider.name}
                       </p>
                     )}
@@ -343,12 +350,12 @@ export default function CustomerMyBookingsPage() {
                           <div key={step.key}>
                             <div
                               className={`h-1.5 rounded-full transition-all ${
-                                reached ? 'bg-teal-600' : 'bg-slate-200'
+                                reached ? 'bg-[#123752]' : 'bg-[#E2DAD0]'
                               }`}
                             />
                             <p
                               className={`mt-1 text-[10px] ${
-                                reached ? 'font-semibold text-slate-900' : 'text-slate-400'
+                                reached ? 'font-semibold text-[#1E1B18]' : 'text-[#685F55]'
                               }`}
                             >
                               {step.label}
@@ -360,21 +367,21 @@ export default function CustomerMyBookingsPage() {
                   )}
 
                   {b.review && (
-                    <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-3 text-xs">
-                      <div className="flex items-center gap-1 font-bold text-amber-900">
-                        <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                    <div className="mt-4 rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/60 p-3 text-xs">
+                      <div className="flex items-center gap-1 font-bold text-[#92400E]">
+                        <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                         {b.review.rating}/5 Your Feedback
                       </div>
-                      <p className="mt-1 text-amber-900/90">&ldquo;{b.review.comment}&rdquo;</p>
+                      <p className="mt-1 text-[#92400E]">&ldquo;{b.review.comment}&rdquo;</p>
                     </div>
                   )}
                 </div>
 
                 <div
-                  className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5"
+                  className="mt-4 flex items-center justify-between border-t border-[#E2DAD0] pt-3.5"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <span className="text-base font-bold text-slate-900 tabular-nums">
+                  <span className="text-base font-bold text-[#1E1B18] tabular-nums">
                     ${b.totalPrice}
                   </span>
 
@@ -382,9 +389,9 @@ export default function CustomerMyBookingsPage() {
                     <button
                       type="button"
                       onClick={() => setInspecting(b)}
-                      className="btn-press inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                      className="btn-press inline-flex items-center gap-1 rounded-xl border border-[#E2DAD0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
                     >
-                      <Eye className="h-3.5 w-3.5" />
+                      <Eye className="h-3.5 w-3.5 text-[#524B43]" />
                       Details
                     </button>
 
@@ -395,7 +402,7 @@ export default function CustomerMyBookingsPage() {
                           setCancelTarget(b);
                           setCancelError('');
                         }}
-                        className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3 py-1.5 text-xs font-semibold text-[#BE123C] hover:bg-[#BE123C] hover:text-white"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         Cancel Request
@@ -411,9 +418,9 @@ export default function CustomerMyBookingsPage() {
                           setComment('');
                           setModalError('');
                         }}
-                        className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                        className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#123752] px-3.5 py-2 text-xs font-semibold text-[#FAF7F2] hover:bg-[#0D293E] active:bg-[#091E2E]"
                       >
-                        <Star className="h-3.5 w-3.5 text-amber-400" />
+                        <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                         Leave Feedback
                       </button>
                     )}
@@ -427,34 +434,36 @@ export default function CustomerMyBookingsPage() {
 
       {/* Booking Detail Slide-Over Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#091E2E]/45 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-slate-200 bg-white p-6 shadow-2xl">
+          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#E2DAD0] bg-white p-6 shadow-2xl">
             <div className="space-y-5 overflow-y-auto">
-              <div className="flex items-start justify-between border-b border-slate-100 pb-4">
+              <div className="flex items-start justify-between border-b border-[#E2DAD0] pb-4">
                 <div>
-                  <span className="text-[11px] font-semibold text-teal-700">
+                  <span className="text-[11px] font-semibold text-[#155480]">
                     {inspecting.service.category}
                   </span>
-                  <h2 className="text-base font-bold text-slate-900">{inspecting.service.name}</h2>
+                  <h2 className="text-base font-bold text-[#1E1B18]">{inspecting.service.name}</h2>
                   {inspecting.service.durationMinutes && (
-                    <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500 tabular-nums">
+                    <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#685F55] tabular-nums">
                       <Clock className="h-3 w-3" />
                       Est. {inspecting.service.durationMinutes} minutes
                     </p>
                   )}
                 </div>
                 <button
+                  type="button"
                   onClick={() => setInspecting(null)}
-                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  aria-label="Close booking details"
+                  className="rounded-lg p-1 text-[#685F55] hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+              <div className="flex items-center justify-between rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-3.5">
                 <BookingStatusBadge status={inspecting.status} />
-                <span className="text-base font-bold text-slate-900 tabular-nums">
+                <span className="text-base font-bold text-[#1E1B18] tabular-nums">
                   ${inspecting.totalPrice}
                 </span>
               </div>
@@ -462,7 +471,7 @@ export default function CustomerMyBookingsPage() {
               {/* Timeline */}
               {inspecting.status !== 'CANCELLED' && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#685F55]">
                     Service Timeline
                   </p>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -473,12 +482,12 @@ export default function CustomerMyBookingsPage() {
                         <div key={step.key} className="space-y-1">
                           <div
                             className={`h-1.5 rounded-full ${
-                              reached ? 'bg-teal-600' : 'bg-slate-200'
+                              reached ? 'bg-[#123752]' : 'bg-[#E2DAD0]'
                             }`}
                           />
                           <p
                             className={`text-[10px] ${
-                              reached ? 'font-semibold text-slate-900' : 'text-slate-400'
+                              reached ? 'font-semibold text-[#1E1B18]' : 'text-[#685F55]'
                             }`}
                           >
                             {step.label}
@@ -491,21 +500,21 @@ export default function CustomerMyBookingsPage() {
               )}
 
               {/* Schedule & Notes */}
-              <div className="space-y-2.5 rounded-xl border border-slate-200 p-4 text-xs">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="space-y-2.5 rounded-xl border border-[#E2DAD0] p-4 text-xs">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#685F55]">
                   Appointment Details
                 </p>
-                <p className="flex items-center gap-2 font-semibold text-slate-900 tabular-nums">
-                  <Calendar className="h-3.5 w-3.5 text-teal-600" />
+                <p className="flex items-center gap-2 font-semibold text-[#1E1B18] tabular-nums">
+                  <Calendar className="h-3.5 w-3.5 text-[#C2481B]" />
                   {inspecting.scheduledDate} · {inspecting.timeSlot}
                 </p>
-                <p className="flex items-start gap-2 text-slate-600">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                <p className="flex items-start gap-2 text-[#524B43]">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#685F55]" />
                   {inspecting.address}
                 </p>
                 {inspecting.notes && (
-                  <div className="rounded-lg bg-slate-50 p-2.5 text-slate-600">
-                    <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="rounded-lg bg-[#FAF7F2] p-2.5 text-[#524B43]">
+                    <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#685F55]">
                       Notes
                     </p>
                     <p className="italic">&ldquo;{inspecting.notes}&rdquo;</p>
@@ -514,75 +523,76 @@ export default function CustomerMyBookingsPage() {
               </div>
 
               {/* Assigned Provider Card */}
-              <div className="rounded-xl border border-slate-200 p-4 text-xs">
-                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="rounded-xl border border-[#E2DAD0] p-4 text-xs">
+                <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#685F55]">
                   Assigned Professional
                 </p>
                 {inspecting.provider ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-sm font-bold text-slate-900">
+                        <p className="text-sm font-bold text-[#1E1B18]">
                           {inspecting.provider.name}
                         </p>
                         {inspecting.provider.specialty && (
-                          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-teal-700">
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-[#155480]">
                             <Briefcase className="h-3 w-3" />
                             {inspecting.provider.specialty}
                           </p>
                         )}
                       </div>
                       {inspecting.provider.avgRating != null && (
-                        <span className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 tabular-nums">
-                          <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-[#FDE68A] bg-[#FEF3C7] px-2 py-0.5 text-xs font-semibold text-[#92400E] tabular-nums">
+                          <Star className="h-3 w-3 fill-[#B45309] text-[#B45309]" />
                           {inspecting.provider.avgRating}
                         </span>
                       )}
                     </div>
 
-                    <div className="flex flex-wrap gap-3 border-t border-slate-100 pt-2 text-[11px] text-slate-600">
+                    <div className="flex flex-wrap gap-3 border-t border-[#E2DAD0] pt-2 text-[11px] text-[#524B43]">
                       {typeof inspecting.provider.completedJobs === 'number' && (
                         <span className="inline-flex items-center gap-1 tabular-nums">
-                          <Award className="h-3.5 w-3.5 text-teal-600" />
+                          <Award className="h-3.5 w-3.5 text-[#123752]" />
                           {inspecting.provider.completedJobs} completed jobs
                         </span>
                       )}
                       {(inspecting.status === 'ACCEPTED' ||
                         inspecting.status === 'IN_PROGRESS') &&
                         inspecting.provider.phone && (
-                          <span className="inline-flex items-center gap-1 font-semibold text-slate-900 tabular-nums">
-                            <Phone className="h-3.5 w-3.5 text-teal-600" />
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#1E1B18] tabular-nums">
+                            <Phone className="h-3.5 w-3.5 text-[#123752]" />
                             {inspecting.provider.phone}
                           </span>
                         )}
                     </div>
                   </div>
                 ) : (
-                  <p className="text-slate-500">
+                  <p className="text-[#685F55]">
                     Waiting for an approved specialist to accept your request.
                   </p>
                 )}
               </div>
 
               {inspecting.review && (
-                <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs">
-                  <div className="flex items-center gap-1 font-bold text-amber-900">
-                    <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                <div className="rounded-xl border border-[#FDE68A] bg-[#FEF3C7]/60 p-3.5 text-xs">
+                  <div className="flex items-center gap-1 font-bold text-[#92400E]">
+                    <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                     Your Feedback: {inspecting.review.rating}/5
                   </div>
-                  <p className="mt-1 text-amber-900/90">&ldquo;{inspecting.review.comment}&rdquo;</p>
+                  <p className="mt-1 text-[#92400E]">&ldquo;{inspecting.review.comment}&rdquo;</p>
                 </div>
               )}
             </div>
 
-            <div className="flex gap-2 border-t border-slate-200 pt-4">
+            <div className="flex gap-2 border-t border-[#E2DAD0] pt-4">
               {inspecting.status === 'PENDING' && (
                 <button
+                  type="button"
                   onClick={() => {
                     setCancelTarget(inspecting);
                     setCancelError('');
                   }}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-[#BE123C] px-3 py-2.5 text-xs font-semibold text-white hover:bg-[#9F1239] active:bg-[#881337]"
                 >
                   <XCircle className="h-3.5 w-3.5" />
                   Cancel Request
@@ -590,21 +600,23 @@ export default function CustomerMyBookingsPage() {
               )}
               {inspecting.status === 'COMPLETED' && !inspecting.review && (
                 <button
+                  type="button"
                   onClick={() => {
                     setReviewTarget(inspecting);
                     setRating(5);
                     setComment('');
                     setModalError('');
                   }}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-[#123752] px-3 py-2.5 text-xs font-semibold text-[#FAF7F2] hover:bg-[#0D293E] active:bg-[#091E2E]"
                 >
-                  <Star className="h-3.5 w-3.5 text-amber-400" />
+                  <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                   Leave Feedback
                 </button>
               )}
               <button
+                type="button"
                 onClick={() => setInspecting(null)}
-                className="btn-press rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
               >
                 Close
               </button>
@@ -616,36 +628,39 @@ export default function CustomerMyBookingsPage() {
       {/* Cancel Modal */}
       {cancelTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#091E2E]/45 p-4 backdrop-blur-[2px]"
           onClick={() => setCancelTarget(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
           >
-            <h2 className="text-base font-bold text-slate-900">Cancel booking?</h2>
-            <p className="mt-1.5 text-xs text-slate-600">
+            <h2 className="text-base font-bold text-[#1E1B18]">Cancel booking?</h2>
+            <p className="mt-1.5 text-xs text-[#524B43]">
               Cancel <strong>{cancelTarget.service.name}</strong> scheduled for{' '}
               {cancelTarget.scheduledDate} ({cancelTarget.timeSlot})?
             </p>
             {cancelError && (
-              <div className="mt-3 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs font-medium text-rose-700">
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] p-2.5 text-xs font-medium text-[#BE123C]">
                 <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span>{cancelError}</span>
               </div>
             )}
             <div className="mt-5 flex justify-end gap-2">
               <button
+                type="button"
                 onClick={() => setCancelTarget(null)}
-                className="btn-press rounded-xl border border-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-3.5 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
               >
                 Keep Booking
               </button>
               <button
+                type="button"
                 disabled={busy}
                 onClick={confirmCancel}
-                className="btn-press rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+                className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#BE123C] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#9F1239] active:bg-[#881337] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
               >
+                {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {busy ? 'Cancelling...' : 'Yes, Cancel'}
               </button>
             </div>
@@ -656,28 +671,30 @@ export default function CustomerMyBookingsPage() {
       {/* Review & Feedback Modal */}
       {reviewTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#091E2E]/45 p-4 backdrop-blur-[2px]"
           onClick={() => setReviewTarget(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
           >
             <div className="mb-3 flex items-start justify-between">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Rate &amp; Review</h2>
-                <p className="text-xs font-medium text-teal-700">{reviewTarget.service.name}</p>
+                <h2 className="text-lg font-bold text-[#1E1B18]">Rate &amp; Review</h2>
+                <p className="text-xs font-medium text-[#155480]">{reviewTarget.service.name}</p>
               </div>
               <button
+                type="button"
                 onClick={() => setReviewTarget(null)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100"
+                aria-label="Close review modal"
+                className="rounded-lg p-1 text-[#685F55] hover:bg-[#EAE2D6]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {modalError && (
-              <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
+              <div className="mb-3 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] p-2.5 text-xs text-[#BE123C]">
                 {modalError}
               </div>
             )}
@@ -689,11 +706,12 @@ export default function CustomerMyBookingsPage() {
                     type="button"
                     key={star}
                     onClick={() => setRating(star)}
+                    aria-label={`Rate ${star} stars`}
                     className="btn-press p-1 transition-transform hover:scale-110"
                   >
                     <Star
                       className={`h-8 w-8 ${
-                        star <= rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'
+                        star <= rating ? 'fill-[#B45309] text-[#B45309]' : 'text-[#E2DAD0]'
                       }`}
                     />
                   </button>
@@ -714,7 +732,7 @@ export default function CustomerMyBookingsPage() {
                             : tag,
                       )
                     }
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:border-teal-400 hover:text-teal-700"
+                    className="rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#524B43] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] hover:text-[#123752]"
                   >
                     + {tag}
                   </button>
@@ -727,22 +745,23 @@ export default function CustomerMyBookingsPage() {
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
                 placeholder="Share how punctual and thorough your pro was..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm outline-hidden focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-[#8C8275] bg-white p-3 text-sm text-[#1E1B18] outline-hidden placeholder:text-[#685F55] focus:border-[#123752]"
               />
 
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setReviewTarget(null)}
-                  className="btn-press rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700"
+                  className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-4 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="btn-press rounded-xl bg-teal-600 px-5 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-60"
+                  className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#C2481B] px-5 py-2 text-xs font-semibold text-white hover:bg-[#A43912] active:bg-[#8A2E0C] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                 >
+                  {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {busy ? 'Submitting...' : 'Submit Feedback'}
                 </button>
               </div>
