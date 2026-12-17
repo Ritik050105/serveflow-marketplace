@@ -66,7 +66,7 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <View style={styles.bootCenter}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
+          <ActivityIndicator size="large" color={COLORS.obsidian} />
         </View>
       </SafeAreaProvider>
     );
@@ -115,8 +115,8 @@ export default function App() {
                   >
                     <Ionicons
                       name={activeTab === 'explore' ? 'compass' : 'compass-outline'}
-                      size={22}
-                      color={activeTab === 'explore' ? COLORS.primary : COLORS.textMuted}
+                      size={21}
+                      color={activeTab === 'explore' ? COLORS.obsidian : COLORS.textMuted}
                     />
                     <Text
                       style={[
@@ -133,8 +133,8 @@ export default function App() {
                   >
                     <Ionicons
                       name={activeTab === 'bookings' ? 'calendar' : 'calendar-outline'}
-                      size={22}
-                      color={activeTab === 'bookings' ? COLORS.primary : COLORS.textMuted}
+                      size={21}
+                      color={activeTab === 'bookings' ? COLORS.obsidian : COLORS.textMuted}
                     />
                     <Text
                       style={[
@@ -142,7 +142,7 @@ export default function App() {
                         activeTab === 'bookings' && styles.tabLabelActive,
                       ]}
                     >
-                      My Bookings
+                      Bookings
                     </Text>
                   </TouchableOpacity>
                 </>
@@ -153,8 +153,8 @@ export default function App() {
                 >
                   <Ionicons
                     name={activeTab === 'jobs' ? 'briefcase' : 'briefcase-outline'}
-                    size={22}
-                    color={activeTab === 'jobs' ? COLORS.primary : COLORS.textMuted}
+                    size={21}
+                    color={activeTab === 'jobs' ? COLORS.obsidian : COLORS.textMuted}
                   />
                   <Text
                     style={[
@@ -173,8 +173,8 @@ export default function App() {
               >
                 <Ionicons
                   name={activeTab === 'profile' ? 'person' : 'person-outline'}
-                  size={22}
-                  color={activeTab === 'profile' ? COLORS.primary : COLORS.textMuted}
+                  size={21}
+                  color={activeTab === 'profile' ? COLORS.obsidian : COLORS.textMuted}
                 />
                 <Text
                   style={[
@@ -182,7 +182,7 @@ export default function App() {
                     activeTab === 'profile' && styles.tabLabelActive,
                   ]}
                 >
-                  Profile
+                  Account
                 </Text>
               </TouchableOpacity>
             </View>
@@ -222,15 +222,15 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: 2,
   },
   tabLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '500',
     color: COLORS.textMuted,
   },
   tabLabelActive: {
-    color: COLORS.primary,
+    color: COLORS.obsidian,
     fontWeight: '700',
   },
 });

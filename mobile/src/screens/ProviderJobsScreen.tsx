@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError } from '../lib/api';
 import type { BookingItem, ProviderStatus, User } from '../lib/types';
 import { StatusPill } from '../components/StatusPill';
-import { COLORS } from '../theme/tokens';
+import { COLORS, formatDuration } from '../theme/tokens';
 
 export function ProviderJobsScreen({
   user,
@@ -52,7 +52,7 @@ export function ProviderJobsScreen({
         setIncoming(jobsRes.incoming);
         setAssigned(jobsRes.assigned);
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : 'Unable to load provider jobs.');
+        setError(err instanceof ApiError ? err.message : 'Unable to load jobs.');
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -78,7 +78,7 @@ export function ProviderJobsScreen({
       }
     } catch (err) {
       Alert.alert(
-        'Action Blocked',
+        'Unable to update job',
         err instanceof ApiError ? err.message : 'Failed to update job status.',
       );
     } finally {
@@ -92,34 +92,55 @@ export function ProviderJobsScreen({
         <View style={styles.blockedCard}>
           <Ionicons
             name={providerStatus === 'PENDING' ? 'hourglass-outline' : 'ban-outline'}
-            size={42}
+            size={36}
             color={providerStatus === 'PENDING' ? COLORS.warningText : COLORS.dangerText}
           />
           <Text style={styles.blockedTitle}>
             {providerStatus === 'PENDING'
-              ? 'Account Pending Approval'
-              : 'Account Suspended'}
+              ? 'Verification in progress'
+              : 'Account suspended'}
           </Text>
           <Text style={styles.blockedDesc}>
             {providerStatus === 'PENDING'
-              ? 'An administrator must approve your provider profile before you can view or accept jobs.'
-              : 'Your provider account is currently suspended. Please contact support or an admin.'}
+              ? 'An operations admin must verify your profile before you can accept customer requests.'
+              : 'Your provider access is currently paused. Contact operations for assistance.'}
           </Text>
           <TouchableOpacity style={styles.refreshBtn} onPress={() => loadJobs()}>
-            <Text style={styles.refreshBtnText}>Check Approval Status</Text>
+            <Text style={styles.refreshBtnText}>Refresh status</Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   }
 
+  const activeCount = assigned.filter((j) =>
+    ['ACCEPTED', 'IN_PROGRESS'].includes(j.status),
+  ).length;
+  const completedCount = assigned.filter((j) => j.status === 'COMPLETED').length;
   const listData = tab === 'incoming' ? incoming : assigned;
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>Provider Workbench</Text>
-        <Text style={styles.subtitle}>Accept incoming requests and manage scheduled jobs</Text>
+        <Text style={styles.title}>Pro Dispatch</Text>
+        <Text style={styles.subtitle}>Accept open requests and update active job stages</Text>
+
+        <View style={styles.statsStrip}>
+          <View style={styles.statCell}>
+            <Text style={styles.statValue}>{incoming.length}</Text>
+            <Text style={styles.statLabel}>Open</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statCell}>
+            <Text style={styles.statValue}>{activeCount}</Text>
+            <Text style={styles.statLabel}>Scheduled</Text>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statCell}>
+            <Text style={styles.statValue}>{completedCount}</Text>
+            <Text style={styles.statLabel}>Done</Text>
+          </View>
+        </View>
 
         <View style={styles.segmented}>
           <TouchableOpacity
@@ -127,7 +148,7 @@ export function ProviderJobsScreen({
             onPress={() => setTab('incoming')}
           >
             <Text style={[styles.segText, tab === 'incoming' && styles.segTextActive]}>
-              Incoming ({incoming.length})
+              Available ({incoming.length})
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -135,7 +156,7 @@ export function ProviderJobsScreen({
             onPress={() => setTab('assigned')}
           >
             <Text style={[styles.segText, tab === 'assigned' && styles.segTextActive]}>
-              My Jobs ({assigned.length})
+              My Schedule ({assigned.length})
             </Text>
           </TouchableOpacity>
         </View>
@@ -162,19 +183,19 @@ export function ProviderJobsScreen({
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadJobs(true)}
-              tintColor={COLORS.primary}
+              tintColor={COLORS.obsidian}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="briefcase-outline" size={40} color={COLORS.textMuted} />
+              <Ionicons name="briefcase-outline" size={36} color={COLORS.textMuted} />
               <Text style={styles.emptyTitle}>
-                {tab === 'incoming' ? 'No incoming requests' : 'No assigned jobs yet'}
+                {tab === 'incoming' ? 'No open requests right now' : 'Your schedule is clear'}
               </Text>
               <Text style={styles.emptySubtitle}>
                 {tab === 'incoming'
-                  ? 'New customer requests will appear here as soon as they are booked.'
-                  : 'Accept an incoming job to see it in your schedule.'}
+                  ? 'New customer requests will appear here automatically.'
+                  : 'Accept an available request to add it to your schedule.'}
               </Text>
             </View>
           }
@@ -184,35 +205,37 @@ export function ProviderJobsScreen({
                 <View style={{ flex: 1 }}>
                   <Text style={styles.serviceName}>{item.service.name}</Text>
                   <Text style={styles.category}>
-                    {item.service.category} · ${item.totalPrice} · {item.service.durationMinutes} min
+                    {item.service.category} · ${item.totalPrice} ·{' '}
+                    {formatDuration(item.service.durationMinutes)}
                   </Text>
                 </View>
                 <StatusPill status={item.status} />
               </View>
 
-              <View style={styles.metaRow}>
-                <Ionicons name="calendar-outline" size={15} color={COLORS.textSecondary} />
-                <Text style={styles.metaText}>
-                  {item.scheduledDate} · {item.timeSlot}
-                </Text>
-              </View>
-              <View style={styles.metaRow}>
-                <Ionicons name="person-outline" size={15} color={COLORS.textSecondary} />
-                <Text style={styles.metaText}>Customer: {item.customer.name}</Text>
-              </View>
-              <View style={styles.metaRow}>
-                <Ionicons name="location-outline" size={15} color={COLORS.textSecondary} />
-                <Text style={styles.metaText}>{item.address}</Text>
-              </View>
-              {item.notes ? (
-                <View style={styles.notesBox}>
-                  <Text style={styles.notesText}>Note: {item.notes}</Text>
+              <View style={styles.detailBox}>
+                <View style={styles.metaRow}>
+                  <Ionicons name="time-outline" size={14} color={COLORS.textSecondary} />
+                  <Text style={styles.metaText}>
+                    {item.scheduledDate} · {item.timeSlot}
+                  </Text>
                 </View>
+                <View style={styles.metaRow}>
+                  <Ionicons name="person-outline" size={14} color={COLORS.textSecondary} />
+                  <Text style={styles.metaText}>{item.customer.name}</Text>
+                </View>
+                <View style={styles.metaRow}>
+                  <Ionicons name="location-outline" size={14} color={COLORS.textSecondary} />
+                  <Text style={styles.metaText}>{item.address}</Text>
+                </View>
+              </View>
+
+              {item.notes ? (
+                <Text style={styles.notesText}>Note: {item.notes}</Text>
               ) : null}
 
               {item.review ? (
                 <View style={styles.reviewBox}>
-                  <Ionicons name="star" size={14} color="#F59E0B" />
+                  <Ionicons name="star" size={13} color="#D97706" />
                   <Text style={styles.reviewText}>
                     {item.review.rating}/5 — "{item.review.comment}"
                   </Text>
@@ -228,21 +251,21 @@ export function ProviderJobsScreen({
                   {busyId === item.id ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.actionText}>Accept Job</Text>
+                    <Text style={styles.actionText}>Accept Request</Text>
                   )}
                 </TouchableOpacity>
               )}
 
               {item.status === 'ACCEPTED' && (
                 <TouchableOpacity
-                  style={[styles.primaryAction, { backgroundColor: '#0284C7' }]}
+                  style={[styles.primaryAction, { backgroundColor: COLORS.primary }]}
                   disabled={busyId === item.id}
                   onPress={() => runAction(item.id, 'start')}
                 >
                   {busyId === item.id ? (
                     <ActivityIndicator color="#FFFFFF" />
                   ) : (
-                    <Text style={styles.actionText}>Start Job (In Progress)</Text>
+                    <Text style={styles.actionText}>Start Service</Text>
                   )}
                 </TouchableOpacity>
               )}
@@ -282,65 +305,95 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.border,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 21,
+    fontWeight: '700',
     color: COLORS.textPrimary,
+    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
+  },
+  statsStrip: {
+    flexDirection: 'row',
+    backgroundColor: COLORS.surfaceMuted,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingVertical: 10,
+    marginTop: 12,
+  },
+  statCell: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  statLabel: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+    marginTop: 1,
+  },
+  statDivider: {
+    width: 1,
+    backgroundColor: COLORS.border,
   },
   segmented: {
     flexDirection: 'row',
     backgroundColor: COLORS.background,
-    borderRadius: 12,
-    padding: 4,
+    borderRadius: 10,
+    padding: 3,
     marginTop: 12,
   },
   segBtn: {
     flex: 1,
-    paddingVertical: 9,
-    borderRadius: 10,
+    paddingVertical: 8,
+    borderRadius: 8,
     alignItems: 'center',
   },
   segBtnActive: {
     backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
   },
   segText: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   segTextActive: {
-    color: COLORS.primary,
+    color: COLORS.textPrimary,
   },
   errorBanner: {
     backgroundColor: COLORS.dangerBg,
     margin: 16,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   errorText: {
     color: COLORS.dangerText,
-    fontSize: 13,
+    fontSize: 12,
   },
   skeletonWrap: {
     padding: 16,
     gap: 12,
   },
   skeleton: {
-    height: 160,
-    borderRadius: 18,
-    backgroundColor: '#E2E8F0',
+    height: 155,
+    borderRadius: 16,
+    backgroundColor: '#EAE8E2',
   },
   list: {
     padding: 16,
-    gap: 14,
+    gap: 12,
   },
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -353,8 +406,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   serviceName: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
   category: {
@@ -362,35 +415,36 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginTop: 2,
   },
+  detailBox: {
+    backgroundColor: COLORS.surfaceMuted,
+    borderRadius: 10,
+    padding: 10,
+    gap: 5,
+  },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 5,
   },
   metaText: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textSecondary,
     flex: 1,
-  },
-  notesBox: {
-    marginTop: 10,
-    backgroundColor: COLORS.background,
-    borderRadius: 10,
-    padding: 10,
   },
   notesText: {
     fontSize: 12,
     color: COLORS.textSecondary,
+    marginTop: 8,
+    fontStyle: 'italic',
   },
   reviewBox: {
     marginTop: 10,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#FFFBEB',
-    padding: 10,
-    borderRadius: 10,
+    backgroundColor: COLORS.warningBg,
+    padding: 9,
+    borderRadius: 9,
   },
   reviewText: {
     fontSize: 12,
@@ -398,16 +452,16 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   primaryAction: {
-    marginTop: 14,
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
+    marginTop: 12,
+    backgroundColor: COLORS.obsidian,
+    borderRadius: 10,
     paddingVertical: 12,
     alignItems: 'center',
   },
   actionText: {
     color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
   },
   emptyBox: {
     alignItems: 'center',
@@ -415,7 +469,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: COLORS.textPrimary,
     marginTop: 10,
@@ -434,35 +488,35 @@ const styles = StyleSheet.create({
   },
   blockedCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 24,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   blockedTitle: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 17,
+    fontWeight: '700',
     color: COLORS.textPrimary,
     marginTop: 12,
   },
   blockedDesc: {
-    fontSize: 14,
+    fontSize: 13,
     color: COLORS.textSecondary,
     textAlign: 'center',
     marginTop: 8,
-    lineHeight: 20,
+    lineHeight: 19,
   },
   refreshBtn: {
     marginTop: 18,
-    backgroundColor: COLORS.primary,
+    backgroundColor: COLORS.obsidian,
     paddingHorizontal: 18,
     paddingVertical: 11,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   refreshBtnText: {
     color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 14,
+    fontWeight: '600',
+    fontSize: 13,
   },
 });

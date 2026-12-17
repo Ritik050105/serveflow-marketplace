@@ -56,9 +56,9 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
       <View style={styles.overlay}>
         <View style={styles.card}>
           <View style={styles.header}>
-            <Text style={styles.title}>Rate Your Experience</Text>
+            <Text style={styles.title}>Rate this service</Text>
             <TouchableOpacity onPress={onClose}>
-              <Ionicons name="close" size={22} color={COLORS.textSecondary} />
+              <Ionicons name="close" size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
           <Text style={styles.serviceName}>{booking.service.name}</Text>
@@ -74,8 +74,8 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
               <TouchableOpacity key={star} onPress={() => setRating(star)} style={styles.starBtn}>
                 <Ionicons
                   name={star <= rating ? 'star' : 'star-outline'}
-                  size={32}
-                  color={star <= rating ? '#F59E0B' : COLORS.textMuted}
+                  size={30}
+                  color={star <= rating ? '#D97706' : '#D4D4D8'}
                 />
               </TouchableOpacity>
             ))}
@@ -86,7 +86,7 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
             value={comment}
             onChangeText={setComment}
             multiline
-            placeholder="How was the service quality and punctuality?"
+            placeholder="Share how punctual and thorough the service was..."
             placeholderTextColor={COLORS.textMuted}
           />
 
@@ -110,13 +110,13 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    backgroundColor: 'rgba(20, 20, 22, 0.45)',
     justifyContent: 'center',
     padding: 20,
   },
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 20,
+    borderRadius: 18,
     padding: 20,
   },
   header: {
@@ -125,15 +125,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 17,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
   serviceName: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.primary,
     fontWeight: '600',
-    marginTop: 4,
+    marginTop: 3,
   },
   errorBox: {
     backgroundColor: COLORS.dangerBg,
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     color: COLORS.dangerText,
-    fontSize: 13,
+    fontSize: 12,
   },
   starsRow: {
     flexDirection: 'row',
@@ -155,26 +155,26 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surfaceMuted,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
+    borderRadius: 10,
     padding: 12,
     minHeight: 84,
     textAlignVertical: 'top',
-    fontSize: 14,
+    fontSize: 13,
     color: COLORS.textPrimary,
   },
   submitBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 14,
-    paddingVertical: 14,
+    backgroundColor: COLORS.obsidian,
+    borderRadius: 11,
+    paddingVertical: 13,
     alignItems: 'center',
     marginTop: 16,
   },
   submitText: {
     color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

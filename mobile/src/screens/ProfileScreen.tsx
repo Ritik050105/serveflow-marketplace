@@ -22,6 +22,8 @@ export function ProfileScreen({
 
   return (
     <View style={styles.container}>
+      <Text style={styles.pageTitle}>Account</Text>
+
       <View style={styles.card}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>{initials}</Text>
@@ -31,24 +33,35 @@ export function ProfileScreen({
 
         <View style={styles.badges}>
           <View style={styles.rolePill}>
-            <Text style={styles.roleText}>{user.role}</Text>
+            <Text style={styles.roleText}>
+              {user.role === 'CUSTOMER' ? 'Customer' : 'Service Provider'}
+            </Text>
           </View>
           {user.role === 'PROVIDER' && <StatusPill status={user.providerStatus} />}
         </View>
 
         {user.specialty ? (
-          <Text style={styles.specialty}>Specialty: {user.specialty}</Text>
+          <Text style={styles.specialty}>Trade: {user.specialty}</Text>
         ) : null}
       </View>
 
       <View style={styles.infoCard}>
-        <Text style={styles.infoLabel}>Connected Backend API</Text>
-        <Text style={styles.infoValue}>{API_BASE_URL}</Text>
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Phone</Text>
+          <Text style={styles.infoValue}>{user.phone ?? 'Not provided'}</Text>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Server</Text>
+          <Text style={styles.infoValue} numberOfLines={1}>
+            {API_BASE_URL}
+          </Text>
+        </View>
       </View>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>
-        <Ionicons name="log-out-outline" size={18} color={COLORS.dangerText} />
-        <Text style={styles.logoutText}>Sign Out</Text>
+        <Ionicons name="log-out-outline" size={17} color={COLORS.dangerText} />
+        <Text style={styles.logoutText}>Sign out</Text>
       </TouchableOpacity>
     </View>
   );
@@ -60,37 +73,45 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     padding: 18,
   },
+  pageTitle: {
+    fontSize: 21,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginBottom: 14,
+  },
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 20,
-    padding: 24,
+    borderRadius: 16,
+    padding: 22,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: COLORS.border,
   },
   avatar: {
-    width: 68,
-    height: 68,
+    width: 60,
+    height: 60,
     borderRadius: 999,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primaryBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 12,
   },
   avatarText: {
-    fontSize: 24,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '700',
     color: COLORS.primary,
   },
   name: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
   email: {
     fontSize: 13,
     color: COLORS.textSecondary,
-    marginTop: 3,
+    marginTop: 2,
   },
   badges: {
     flexDirection: 'row',
@@ -98,54 +119,66 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   rolePill: {
-    backgroundColor: '#F1F5F9',
+    backgroundColor: '#F4F4F5',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: 8,
   },
   roleText: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: COLORS.textPrimary,
   },
   specialty: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 10,
   },
   infoCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 16,
-    padding: 16,
-    marginTop: 14,
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    marginTop: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 13,
+    gap: 12,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: '#F1EFEA',
+  },
   infoLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.textMuted,
+    fontSize: 13,
+    color: COLORS.textSecondary,
   },
   infoValue: {
     fontSize: 13,
+    fontWeight: '500',
     color: COLORS.textPrimary,
-    marginTop: 4,
+    flex: 1,
+    textAlign: 'right',
   },
   logoutBtn: {
-    marginTop: 18,
+    marginTop: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
-    backgroundColor: COLORS.dangerBg,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: '#FECDD3',
-    borderRadius: 14,
-    paddingVertical: 14,
+    borderRadius: 12,
+    paddingVertical: 13,
   },
   logoutText: {
     color: COLORS.dangerText,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

@@ -12,18 +12,18 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError } from '../lib/api';
 import type { ServiceItem } from '../lib/types';
-import { COLORS } from '../theme/tokens';
+import { COLORS, formatDuration } from '../theme/tokens';
 
 const TIME_SLOTS = [
-  '09:00-11:00',
-  '11:00-13:00',
-  '14:00-16:00',
-  '16:00-18:00',
-  '18:00-20:00',
+  { value: '09:00-11:00', label: '9:00 – 11:00 AM' },
+  { value: '11:00-13:00', label: '11:00 AM – 1:00 PM' },
+  { value: '14:00-16:00', label: '2:00 – 4:00 PM' },
+  { value: '16:00-18:00', label: '4:00 – 6:00 PM' },
+  { value: '18:00-20:00', label: '6:00 – 8:00 PM' },
 ];
 
 function getUpcomingDays(count = 7) {
-  const days: Array<{ iso: string; dayLabel: string; dateLabel: string }> = [];
+  const days: Array<{ iso: string; dayLabel: string; numLabel: string; monthLabel: string }> = [];
   const base = new Date();
   for (let i = 0; i < count; i++) {
     const d = new Date(base);
@@ -33,10 +33,11 @@ function getUpcomingDays(count = 7) {
       i === 0
         ? 'Today'
         : i === 1
-          ? 'Tomorrow'
+          ? 'Tmrw'
           : d.toLocaleDateString('en-US', { weekday: 'short' });
-    const dateLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    days.push({ iso, dayLabel, dateLabel });
+    const numLabel = String(d.getDate());
+    const monthLabel = d.toLocaleDateString('en-US', { month: 'short' });
+    days.push({ iso, dayLabel, numLabel, monthLabel });
   }
   return days;
 }
@@ -51,7 +52,7 @@ interface BookingModalProps {
 export function BookingModal({ service, token, onClose, onBooked }: BookingModalProps) {
   const days = useMemo(() => getUpcomingDays(7), []);
   const [selectedDate, setSelectedDate] = useState(days[1]?.iso ?? days[0].iso);
-  const [selectedSlot, setSelectedSlot] = useState(TIME_SLOTS[0]);
+  const [selectedSlot, setSelectedSlot] = useState(TIME_SLOTS[0].value);
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -62,7 +63,7 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
   async function handleConfirm() {
     setError('');
     if (address.trim().length < 5) {
-      setError('Please enter your complete service address (at least 5 characters).');
+      setError('Please enter a complete street or apartment address.');
       return;
     }
 
@@ -93,28 +94,30 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
     <Modal visible={Boolean(service)} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.overlay}>
         <View style={styles.sheet}>
+          <View style={styles.handle} />
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.title}>Schedule Service</Text>
+              <Text style={styles.categoryTag}>{service.category}</Text>
+              <Text style={styles.title}>{service.name}</Text>
               <Text style={styles.subtitle}>
-                {service.name} · ${service.basePrice} ({service.durationMinutes} min)
+                Est. {formatDuration(service.durationMinutes)} · Upfront pricing
               </Text>
             </View>
             <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
-              <Ionicons name="close" size={22} color={COLORS.textSecondary} />
+              <Ionicons name="close" size={20} color={COLORS.textSecondary} />
             </TouchableOpacity>
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
             {error ? (
               <View style={styles.errorBox}>
-                <Ionicons name="alert-circle" size={18} color={COLORS.dangerText} />
+                <Ionicons name="alert-circle" size={16} color={COLORS.dangerText} />
                 <Text style={styles.errorText}>{error}</Text>
               </View>
             ) : null}
 
-            <Text style={styles.label}>Select Date</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dateScroll}>
+            <Text style={styles.label}>Choose day</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
               {days.map((d) => {
                 const active = selectedDate === d.iso;
                 return (
@@ -127,47 +130,57 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
                       {d.dayLabel}
                     </Text>
                     <Text style={[styles.dateNum, active && styles.dateTextActive]}>
-                      {d.dateLabel}
+                      {d.numLabel}
+                    </Text>
+                    <Text style={[styles.dateMonth, active && styles.dateTextActive]}>
+                      {d.monthLabel}
                     </Text>
                   </TouchableOpacity>
                 );
               })}
             </ScrollView>
 
-            <Text style={styles.label}>Select Time Slot</Text>
+            <Text style={styles.label}>Arrival window</Text>
             <View style={styles.slotGrid}>
               {TIME_SLOTS.map((slot) => {
-                const active = selectedSlot === slot;
+                const active = selectedSlot === slot.value;
                 return (
                   <TouchableOpacity
-                    key={slot}
-                    onPress={() => setSelectedSlot(slot)}
+                    key={slot.value}
+                    onPress={() => setSelectedSlot(slot.value)}
                     style={[styles.slotChip, active && styles.slotChipActive]}
                   >
-                    <Text style={[styles.slotText, active && styles.slotTextActive]}>{slot}</Text>
+                    <Text style={[styles.slotText, active && styles.slotTextActive]}>
+                      {slot.label}
+                    </Text>
                   </TouchableOpacity>
                 );
               })}
             </View>
 
-            <Text style={styles.label}>Service Address</Text>
+            <Text style={styles.label}>Service address</Text>
             <TextInput
               style={styles.input}
               value={address}
               onChangeText={setAddress}
-              placeholder="House/Flat no., street, landmark"
+              placeholder="Flat / House No., Building, Street"
               placeholderTextColor={COLORS.textMuted}
             />
 
-            <Text style={styles.label}>Instructions for Provider (optional)</Text>
+            <Text style={styles.label}>Notes for your pro (optional)</Text>
             <TextInput
               style={[styles.input, styles.notesInput]}
               value={notes}
               onChangeText={setNotes}
               multiline
-              placeholder="Gate code, problem details, etc."
+              placeholder="Gate instructions, issue details..."
               placeholderTextColor={COLORS.textMuted}
             />
+
+            <View style={styles.summaryRow}>
+              <Text style={styles.summaryLabel}>Estimated total</Text>
+              <Text style={styles.summaryValue}>${service.basePrice}</Text>
+            </View>
 
             <TouchableOpacity
               style={[styles.confirmBtn, submitting && { opacity: 0.65 }]}
@@ -177,9 +190,7 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
               {submitting ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.confirmText}>
-                  Confirm Booking · ${service.basePrice}
-                </Text>
+                <Text style={styles.confirmText}>Request Booking</Text>
               )}
             </TouchableOpacity>
           </ScrollView>
@@ -192,30 +203,45 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.55)',
+    backgroundColor: 'rgba(20, 20, 22, 0.45)',
     justifyContent: 'flex-end',
   },
   sheet: {
     backgroundColor: COLORS.surface,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    padding: 20,
-    maxHeight: '88%',
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 20,
+    maxHeight: '90%',
+  },
+  handle: {
+    width: 36,
+    height: 4,
+    borderRadius: 999,
+    backgroundColor: '#D4D4D8',
+    alignSelf: 'center',
+    marginBottom: 14,
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 14,
+    alignItems: 'flex-start',
+    marginBottom: 12,
+  },
+  categoryTag: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.primary,
+    marginBottom: 2,
   },
   title: {
-    fontSize: 19,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
   subtitle: {
-    fontSize: 13,
-    color: COLORS.primary,
-    fontWeight: '600',
+    fontSize: 12,
+    color: COLORS.textSecondary,
     marginTop: 2,
   },
   closeBtn: {
@@ -228,50 +254,51 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     backgroundColor: COLORS.dangerBg,
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: 10,
+    padding: 11,
+    borderRadius: 10,
+    marginBottom: 8,
   },
   errorText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.dangerText,
     fontWeight: '500',
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.textPrimary,
-    marginTop: 12,
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    marginTop: 14,
     marginBottom: 8,
   },
-  dateScroll: {
-    flexDirection: 'row',
-  },
   dateChip: {
-    paddingHorizontal: 14,
+    width: 66,
     paddingVertical: 10,
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surfaceMuted,
     marginRight: 8,
     alignItems: 'center',
-    minWidth: 82,
   },
   dateChipActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primary,
+    borderColor: COLORS.obsidian,
+    backgroundColor: COLORS.obsidian,
   },
   dateDay: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.textSecondary,
+    fontSize: 11,
+    fontWeight: '500',
+    color: COLORS.textMuted,
   },
   dateNum: {
-    fontSize: 12,
+    fontSize: 16,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+    marginVertical: 2,
+  },
+  dateMonth: {
+    fontSize: 10,
     color: COLORS.textMuted,
-    marginTop: 2,
   },
   dateTextActive: {
     color: '#FFFFFF',
@@ -282,19 +309,21 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   slotChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderRadius: 12,
+    width: '48.5%',
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: COLORS.border,
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surfaceMuted,
+    alignItems: 'center',
   },
   slotChipActive: {
     borderColor: COLORS.primary,
-    backgroundColor: COLORS.primaryLight,
+    backgroundColor: COLORS.primarySoft,
   },
   slotText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
     color: COLORS.textSecondary,
   },
@@ -302,30 +331,48 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
   },
   input: {
-    backgroundColor: COLORS.background,
+    backgroundColor: COLORS.surfaceMuted,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    borderRadius: 10,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
     fontSize: 14,
     color: COLORS.textPrimary,
   },
   notesInput: {
-    minHeight: 72,
+    minHeight: 64,
     textAlignVertical: 'top',
   },
-  confirmBtn: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 14,
-    paddingVertical: 15,
+  summaryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
     marginTop: 18,
-    marginBottom: 10,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  summaryLabel: {
+    fontSize: 13,
+    color: COLORS.textSecondary,
+    fontWeight: '500',
+  },
+  summaryValue: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: COLORS.textPrimary,
+  },
+  confirmBtn: {
+    backgroundColor: COLORS.obsidian,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    marginTop: 12,
   },
   confirmText: {
     color: '#FFFFFF',
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 });

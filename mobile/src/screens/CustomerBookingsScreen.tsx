@@ -16,7 +16,12 @@ import { StatusPill } from '../components/StatusPill';
 import { ReviewModal } from '../components/ReviewModal';
 import { COLORS } from '../theme/tokens';
 
-const LIFECYCLE_STEPS: BookingStatus[] = ['PENDING', 'ACCEPTED', 'IN_PROGRESS', 'COMPLETED'];
+const LIFECYCLE_STEPS: Array<{ key: BookingStatus; label: string }> = [
+  { key: 'PENDING', label: 'Requested' },
+  { key: 'ACCEPTED', label: 'Assigned' },
+  { key: 'IN_PROGRESS', label: 'On Site' },
+  { key: 'COMPLETED', label: 'Done' },
+];
 
 export function CustomerBookingsScreen({
   token,
@@ -67,12 +72,12 @@ export function CustomerBookingsScreen({
 
   function confirmCancel(booking: BookingItem) {
     Alert.alert(
-      'Cancel Booking',
-      `Cancel "${booking.service.name}" on ${booking.scheduledDate} (${booking.timeSlot})?`,
+      'Cancel request',
+      `Cancel ${booking.service.name} on ${booking.scheduledDate} (${booking.timeSlot})?`,
       [
-        { text: 'Keep Booking', style: 'cancel' },
+        { text: 'Keep booking', style: 'cancel' },
         {
-          text: 'Cancel Booking',
+          text: 'Cancel booking',
           style: 'destructive',
           onPress: async () => {
             setBusyId(booking.id);
@@ -84,7 +89,7 @@ export function CustomerBookingsScreen({
               await loadBookings();
             } catch (err) {
               Alert.alert(
-                'Cannot Cancel',
+                'Cannot cancel',
                 err instanceof ApiError ? err.message : 'Unable to cancel booking.',
               );
             } finally {
@@ -99,16 +104,23 @@ export function CustomerBookingsScreen({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>My Bookings</Text>
-        <Text style={styles.subtitle}>Track status, cancel pending requests, and leave reviews</Text>
+        <Text style={styles.title}>Your Bookings</Text>
+        <Text style={styles.subtitle}>Track service progress, manage requests, and rate pros</Text>
         <View style={styles.tabs}>
-          {(['ALL', 'ACTIVE', 'COMPLETED', 'CANCELLED'] as const).map((tab) => (
+          {([
+            { key: 'ALL', label: 'All' },
+            { key: 'ACTIVE', label: 'Active' },
+            { key: 'COMPLETED', label: 'Completed' },
+            { key: 'CANCELLED', label: 'Cancelled' },
+          ] as const).map((tab) => (
             <TouchableOpacity
-              key={tab}
-              onPress={() => setFilter(tab)}
-              style={[styles.tab, filter === tab && styles.tabActive]}
+              key={tab.key}
+              onPress={() => setFilter(tab.key)}
+              style={[styles.tab, filter === tab.key && styles.tabActive]}
             >
-              <Text style={[styles.tabText, filter === tab && styles.tabTextActive]}>{tab}</Text>
+              <Text style={[styles.tabText, filter === tab.key && styles.tabTextActive]}>
+                {tab.label}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -135,68 +147,84 @@ export function CustomerBookingsScreen({
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadBookings(true)}
-              tintColor={COLORS.primary}
+              tintColor={COLORS.obsidian}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="calendar-outline" size={40} color={COLORS.textMuted} />
+              <Ionicons name="calendar-outline" size={36} color={COLORS.textMuted} />
               <Text style={styles.emptyTitle}>No bookings yet</Text>
               <Text style={styles.emptySubtitle}>
-                Browse services on the Explore tab to schedule your first booking.
+                Browse services in Explore to schedule a pro.
               </Text>
             </View>
           }
           renderItem={({ item }) => {
-            const stepIndex = LIFECYCLE_STEPS.indexOf(item.status);
+            const stepIndex = LIFECYCLE_STEPS.findIndex((s) => s.key === item.status);
             return (
               <View style={styles.card}>
                 <View style={styles.cardHeader}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.serviceName}>{item.service.name}</Text>
-                    <Text style={styles.category}>{item.service.category} · ${item.totalPrice}</Text>
+                    <Text style={styles.category}>
+                      {item.service.category} · ${item.totalPrice}
+                    </Text>
                   </View>
                   <StatusPill status={item.status} />
                 </View>
 
-                <View style={styles.metaRow}>
-                  <Ionicons name="calendar-outline" size={15} color={COLORS.textSecondary} />
-                  <Text style={styles.metaText}>
-                    {item.scheduledDate} · {item.timeSlot}
-                  </Text>
-                </View>
-                <View style={styles.metaRow}>
-                  <Ionicons name="location-outline" size={15} color={COLORS.textSecondary} />
-                  <Text style={styles.metaText}>{item.address}</Text>
-                </View>
-                {item.provider && (
+                <View style={styles.detailBox}>
                   <View style={styles.metaRow}>
-                    <Ionicons name="person-circle-outline" size={15} color={COLORS.primary} />
-                    <Text style={[styles.metaText, { color: COLORS.primary, fontWeight: '600' }]}>
-                      Provider: {item.provider.name}
+                    <Ionicons name="time-outline" size={14} color={COLORS.textSecondary} />
+                    <Text style={styles.metaText}>
+                      {item.scheduledDate} · {item.timeSlot}
                     </Text>
                   </View>
-                )}
+                  <View style={styles.metaRow}>
+                    <Ionicons name="location-outline" size={14} color={COLORS.textSecondary} />
+                    <Text style={styles.metaText}>{item.address}</Text>
+                  </View>
+                  {item.provider && (
+                    <View style={styles.metaRow}>
+                      <Ionicons name="person-outline" size={14} color={COLORS.primary} />
+                      <Text style={[styles.metaText, { color: COLORS.primary, fontWeight: '600' }]}>
+                        Pro assigned: {item.provider.name}
+                      </Text>
+                    </View>
+                  )}
+                </View>
 
                 {item.status !== 'CANCELLED' && (
-                  <View style={styles.progressRow}>
+                  <View style={styles.timeline}>
                     {LIFECYCLE_STEPS.map((step, idx) => {
                       const reached = stepIndex >= idx;
                       return (
-                        <View key={step} style={styles.progressStep}>
-                          <View
-                            style={[
-                              styles.progressBar,
-                              reached ? styles.progressBarActive : styles.progressBarIdle,
-                            ]}
-                          />
+                        <View key={step.key} style={styles.timelineStep}>
+                          <View style={styles.nodeRow}>
+                            <View
+                              style={[
+                                styles.node,
+                                reached ? styles.nodeActive : styles.nodeIdle,
+                              ]}
+                            >
+                              {reached && <View style={styles.nodeInner} />}
+                            </View>
+                            {idx < LIFECYCLE_STEPS.length - 1 && (
+                              <View
+                                style={[
+                                  styles.connector,
+                                  stepIndex > idx ? styles.connectorActive : styles.connectorIdle,
+                                ]}
+                              />
+                            )}
+                          </View>
                           <Text
                             style={[
-                              styles.progressLabel,
-                              reached && { color: COLORS.primary, fontWeight: '700' },
+                              styles.timelineLabel,
+                              reached && { color: COLORS.textPrimary, fontWeight: '600' },
                             ]}
                           >
-                            {step === 'IN_PROGRESS' ? 'Active' : step.slice(0, 1) + step.slice(1).toLowerCase()}
+                            {step.label}
                           </Text>
                         </View>
                       );
@@ -207,8 +235,8 @@ export function CustomerBookingsScreen({
                 {item.review ? (
                   <View style={styles.reviewBox}>
                     <View style={styles.reviewHeader}>
-                      <Ionicons name="star" size={15} color="#F59E0B" />
-                      <Text style={styles.reviewRating}>{item.review.rating}/5 Your Review</Text>
+                      <Ionicons name="star" size={14} color="#D97706" />
+                      <Text style={styles.reviewRating}>{item.review.rating}/5 Rated</Text>
                     </View>
                     <Text style={styles.reviewComment}>{item.review.comment}</Text>
                   </View>
@@ -233,7 +261,7 @@ export function CustomerBookingsScreen({
                     style={styles.reviewBtn}
                     onPress={() => setReviewBooking(item)}
                   >
-                    <Ionicons name="star-outline" size={16} color="#FFFFFF" />
+                    <Ionicons name="star-outline" size={15} color="#FFFFFF" />
                     <Text style={styles.reviewBtnText}>Rate & Review</Text>
                   </TouchableOpacity>
                 )}
@@ -249,7 +277,7 @@ export function CustomerBookingsScreen({
         onClose={() => setReviewBooking(null)}
         onSubmitted={() => {
           setReviewBooking(null);
-          Alert.alert('Thank you!', 'Your rating and review have been submitted.');
+          Alert.alert('Review submitted', 'Thank you for sharing your feedback.');
           loadBookings();
         }}
       />
@@ -271,35 +299,36 @@ const styles = StyleSheet.create({
     borderBottomColor: COLORS.border,
   },
   title: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 21,
+    fontWeight: '700',
     color: COLORS.textPrimary,
+    letterSpacing: -0.3,
   },
   subtitle: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textSecondary,
     marginTop: 2,
   },
   tabs: {
     flexDirection: 'row',
-    gap: 8,
+    gap: 7,
     marginTop: 12,
   },
   tab: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 999,
+    borderRadius: 9,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
   tabActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: COLORS.obsidian,
+    borderColor: COLORS.obsidian,
   },
   tabText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   tabTextActive: {
@@ -309,28 +338,28 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.dangerBg,
     margin: 16,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   errorText: {
     color: COLORS.dangerText,
-    fontSize: 13,
+    fontSize: 12,
   },
   skeletonWrap: {
     padding: 16,
     gap: 12,
   },
   skeleton: {
-    height: 165,
-    borderRadius: 18,
-    backgroundColor: '#E2E8F0',
+    height: 160,
+    borderRadius: 16,
+    backgroundColor: '#EAE8E2',
   },
   list: {
     padding: 16,
-    gap: 14,
+    gap: 12,
   },
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 18,
+    borderRadius: 16,
     padding: 16,
     borderWidth: 1,
     borderColor: COLORS.border,
@@ -343,8 +372,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   serviceName: {
-    fontSize: 16,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
   category: {
@@ -352,45 +381,71 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     marginTop: 2,
   },
+  detailBox: {
+    backgroundColor: COLORS.surfaceMuted,
+    borderRadius: 10,
+    padding: 10,
+    gap: 5,
+  },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    marginTop: 5,
   },
   metaText: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textSecondary,
     flex: 1,
   },
-  progressRow: {
+  timeline: {
     flexDirection: 'row',
-    gap: 6,
     marginTop: 14,
   },
-  progressStep: {
+  timelineStep: {
     flex: 1,
   },
-  progressBar: {
-    height: 4,
-    borderRadius: 999,
+  nodeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
-  progressBarActive: {
+  node: {
+    width: 14,
+    height: 14,
+    borderRadius: 999,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nodeActive: {
     backgroundColor: COLORS.primary,
   },
-  progressBarIdle: {
-    backgroundColor: COLORS.border,
+  nodeIdle: {
+    backgroundColor: '#E4E4E7',
   },
-  progressLabel: {
+  nodeInner: {
+    width: 5,
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: '#FFFFFF',
+  },
+  connector: {
+    flex: 1,
+    height: 2,
+  },
+  connectorActive: {
+    backgroundColor: COLORS.primary,
+  },
+  connectorIdle: {
+    backgroundColor: '#E4E4E7',
+  },
+  timelineLabel: {
     fontSize: 10,
     color: COLORS.textMuted,
-    marginTop: 4,
-    textAlign: 'center',
+    marginTop: 5,
   },
   reviewBox: {
     marginTop: 12,
-    backgroundColor: '#FFFBEB',
-    borderRadius: 12,
+    backgroundColor: COLORS.warningBg,
+    borderRadius: 10,
     padding: 10,
   },
   reviewHeader: {
@@ -404,7 +459,7 @@ const styles = StyleSheet.create({
     color: '#92400E',
   },
   reviewComment: {
-    fontSize: 13,
+    fontSize: 12,
     color: '#78350F',
     marginTop: 3,
   },
@@ -413,14 +468,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#FECDD3',
     backgroundColor: COLORS.dangerBg,
-    borderRadius: 12,
+    borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
   },
   cancelText: {
     color: COLORS.dangerText,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
   },
   reviewBtn: {
     marginTop: 14,
@@ -428,14 +483,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    backgroundColor: COLORS.primary,
-    borderRadius: 12,
+    backgroundColor: COLORS.obsidian,
+    borderRadius: 10,
     paddingVertical: 11,
   },
   reviewBtnText: {
     color: '#FFFFFF',
     fontSize: 13,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   emptyBox: {
     alignItems: 'center',
@@ -443,7 +498,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: COLORS.textPrimary,
     marginTop: 10,

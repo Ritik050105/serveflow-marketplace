@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError } from '../lib/api';
 import type { ServiceItem, User } from '../lib/types';
 import { BookingModal } from '../components/BookingModal';
-import { COLORS } from '../theme/tokens';
+import { COLORS, formatDuration, getCategoryVisual } from '../theme/tokens';
 
 interface Props {
   user: User;
@@ -69,21 +69,29 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
   return (
     <View style={styles.container}>
       <View style={styles.topHeader}>
-        <Text style={styles.greeting}>Hi {user.name.split(' ')[0]},</Text>
-        <Text style={styles.headline}>What home service do you need?</Text>
+        <View style={styles.headerRow}>
+          <View>
+            <Text style={styles.greeting}>Good day, {user.name.split(' ')[0]}</Text>
+            <Text style={styles.headline}>Book a home service</Text>
+          </View>
+          <View style={styles.trustPill}>
+            <Ionicons name="shield-checkmark" size={13} color={COLORS.primary} />
+            <Text style={styles.trustText}>Verified pros</Text>
+          </View>
+        </View>
 
         <View style={styles.searchBar}>
-          <Ionicons name="search" size={18} color={COLORS.textMuted} />
+          <Ionicons name="search-outline" size={17} color={COLORS.textMuted} />
           <TextInput
             style={styles.searchInput}
             value={searchQuery}
             onChangeText={setSearchQuery}
-            placeholder="Search cleaning, plumbing, AC repair..."
+            placeholder="Search AC repair, plumbing, cleaning..."
             placeholderTextColor={COLORS.textMuted}
           />
           {searchQuery ? (
             <TouchableOpacity onPress={() => setSearchQuery('')}>
-              <Ionicons name="close-circle" size={18} color={COLORS.textMuted} />
+              <Ionicons name="close-circle" size={17} color={COLORS.textMuted} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -102,7 +110,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                 style={[styles.catChip, active && styles.catChipActive]}
               >
                 <Text style={[styles.catChipText, active && styles.catChipTextActive]}>
-                  {cat === 'ALL' ? 'All Services' : cat}
+                  {cat === 'ALL' ? 'All' : cat}
                 </Text>
               </TouchableOpacity>
             );
@@ -134,15 +142,15 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
             <RefreshControl
               refreshing={refreshing}
               onRefresh={() => loadCatalog(selectedCategory, searchQuery, true)}
-              tintColor={COLORS.primary}
+              tintColor={COLORS.obsidian}
             />
           }
           ListEmptyComponent={
             <View style={styles.emptyBox}>
-              <Ionicons name="construct-outline" size={40} color={COLORS.textMuted} />
-              <Text style={styles.emptyTitle}>No services found</Text>
+              <Ionicons name="search-outline" size={36} color={COLORS.textMuted} />
+              <Text style={styles.emptyTitle}>No matching services</Text>
               <Text style={styles.emptySubtitle}>
-                Try changing your category filter or search term.
+                Try another category or clear your search term.
               </Text>
               {(selectedCategory !== 'ALL' || searchQuery) && (
                 <TouchableOpacity
@@ -152,43 +160,49 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                     setSearchQuery('');
                   }}
                 >
-                  <Text style={styles.clearBtnText}>Clear Filters</Text>
+                  <Text style={styles.clearBtnText}>Reset filters</Text>
                 </TouchableOpacity>
               )}
             </View>
           }
-          renderItem={({ item }) => (
-            <View style={styles.serviceCard}>
-              <View style={styles.cardTop}>
-                <View style={styles.categoryBadge}>
-                  <Text style={styles.categoryBadgeText}>{item.category}</Text>
+          renderItem={({ item }) => {
+            const visual = getCategoryVisual(item.category);
+            return (
+              <View style={styles.serviceCard}>
+                <View style={styles.cardMain}>
+                  <View style={[styles.iconTile, { backgroundColor: visual.bg }]}>
+                    <Ionicons name={visual.icon} size={22} color={visual.fg} />
+                  </View>
+                  <View style={styles.cardBody}>
+                    <View style={styles.cardMetaRow}>
+                      <Text style={styles.categoryLabel}>{item.category}</Text>
+                      <Text style={styles.dotSep}>·</Text>
+                      <Text style={styles.durationText}>
+                        {formatDuration(item.durationMinutes)}
+                      </Text>
+                    </View>
+                    <Text style={styles.serviceTitle}>{item.name}</Text>
+                    <Text style={styles.serviceDesc} numberOfLines={2}>
+                      {item.description}
+                    </Text>
+                  </View>
                 </View>
-                <View style={styles.durationWrap}>
-                  <Ionicons name="time-outline" size={14} color={COLORS.textSecondary} />
-                  <Text style={styles.durationText}>{item.durationMinutes} min</Text>
+
+                <View style={styles.cardFooter}>
+                  <View style={styles.priceWrap}>
+                    <Text style={styles.priceValue}>${item.basePrice}</Text>
+                    <Text style={styles.priceNote}>base rate</Text>
+                  </View>
+                  <TouchableOpacity
+                    style={styles.bookBtn}
+                    onPress={() => setBookingService(item)}
+                  >
+                    <Text style={styles.bookBtnText}>Select slot</Text>
+                  </TouchableOpacity>
                 </View>
               </View>
-
-              <Text style={styles.serviceTitle}>{item.name}</Text>
-              <Text style={styles.serviceDesc} numberOfLines={2}>
-                {item.description}
-              </Text>
-
-              <View style={styles.cardFooter}>
-                <View>
-                  <Text style={styles.priceLabel}>Starting at</Text>
-                  <Text style={styles.priceValue}>${item.basePrice}</Text>
-                </View>
-                <TouchableOpacity
-                  style={styles.bookBtn}
-                  onPress={() => setBookingService(item)}
-                >
-                  <Text style={styles.bookBtnText}>Book Slot</Text>
-                  <Ionicons name="arrow-forward" size={15} color="#FFFFFF" />
-                </TouchableOpacity>
-              </View>
-            </View>
-          )}
+            );
+          }}
         />
       )}
 
@@ -199,8 +213,8 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
         onBooked={() => {
           setBookingService(null);
           Alert.alert(
-            'Booking Requested',
-            'Your booking is PENDING provider acceptance. Track it in My Bookings.',
+            'Request submitted',
+            'Your booking is awaiting provider confirmation. You can track progress in Bookings.',
           );
           onBookingCreated();
         }}
@@ -222,17 +236,39 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
   greeting: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.primary,
+    fontSize: 12,
+    fontWeight: '500',
+    color: COLORS.textSecondary,
   },
   headline: {
     fontSize: 21,
-    fontWeight: '800',
+    fontWeight: '700',
     color: COLORS.textPrimary,
-    marginTop: 2,
-    marginBottom: 12,
+    letterSpacing: -0.3,
+    marginTop: 1,
+  },
+  trustPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primaryBorder,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+  },
+  trustText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.primary,
   },
   searchBar: {
     flexDirection: 'row',
@@ -240,7 +276,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.background,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: 14,
+    borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 10,
     gap: 8,
@@ -255,21 +291,21 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   catChip: {
-    paddingHorizontal: 14,
+    paddingHorizontal: 13,
     paddingVertical: 7,
-    borderRadius: 999,
+    borderRadius: 9,
     borderWidth: 1,
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
-    marginRight: 8,
+    marginRight: 7,
   },
   catChipActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
+    backgroundColor: COLORS.obsidian,
+    borderColor: COLORS.obsidian,
   },
   catChipText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: COLORS.textSecondary,
   },
   catChipTextActive: {
@@ -282,16 +318,17 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.dangerBg,
     margin: 16,
     padding: 12,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   errorText: {
     color: COLORS.dangerText,
-    fontSize: 13,
+    fontSize: 12,
     flex: 1,
   },
   retryText: {
-    color: COLORS.primary,
-    fontWeight: '700',
+    color: COLORS.obsidian,
+    fontWeight: '600',
+    fontSize: 12,
     marginLeft: 12,
   },
   skeletonList: {
@@ -299,58 +336,65 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   skeletonCard: {
-    height: 150,
-    borderRadius: 18,
-    backgroundColor: '#E2E8F0',
+    height: 136,
+    borderRadius: 14,
+    backgroundColor: '#EAE8E2',
   },
   listContent: {
     padding: 16,
-    gap: 14,
+    gap: 12,
   },
   serviceCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 16,
+    padding: 15,
     borderWidth: 1,
     borderColor: COLORS.border,
   },
-  cardTop: {
+  cardMain: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    gap: 12,
+  },
+  iconTile: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  categoryBadge: {
-    backgroundColor: COLORS.primaryLight,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
+  cardBody: {
+    flex: 1,
   },
-  categoryBadgeText: {
+  cardMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  categoryLabel: {
     fontSize: 11,
-    fontWeight: '700',
+    fontWeight: '600',
     color: COLORS.primary,
   },
-  durationWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
+  dotSep: {
+    fontSize: 11,
+    color: COLORS.textMuted,
   },
   durationText: {
-    fontSize: 12,
+    fontSize: 11,
+    fontWeight: '500',
     color: COLORS.textSecondary,
-    fontWeight: '600',
   },
   serviceTitle: {
-    fontSize: 17,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
     color: COLORS.textPrimary,
-    marginTop: 10,
+    marginTop: 3,
   },
   serviceDesc: {
-    fontSize: 13,
+    fontSize: 12,
     color: COLORS.textSecondary,
-    marginTop: 5,
-    lineHeight: 19,
+    marginTop: 4,
+    lineHeight: 17,
   },
   cardFooter: {
     flexDirection: 'row',
@@ -359,31 +403,32 @@ const styles = StyleSheet.create({
     marginTop: 14,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#F1F5F9',
+    borderTopColor: '#F1EFEA',
   },
-  priceLabel: {
-    fontSize: 11,
-    color: COLORS.textMuted,
-    fontWeight: '600',
+  priceWrap: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 5,
   },
   priceValue: {
-    fontSize: 20,
-    fontWeight: '800',
+    fontSize: 18,
+    fontWeight: '700',
     color: COLORS.textPrimary,
   },
+  priceNote: {
+    fontSize: 11,
+    color: COLORS.textMuted,
+  },
   bookBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
+    backgroundColor: COLORS.obsidian,
+    paddingHorizontal: 15,
+    paddingVertical: 9,
+    borderRadius: 10,
   },
   bookBtnText: {
     color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
   },
   emptyBox: {
     alignItems: 'center',
@@ -391,10 +436,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   emptyTitle: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: COLORS.textPrimary,
-    marginTop: 12,
+    marginTop: 10,
   },
   emptySubtitle: {
     fontSize: 13,
@@ -404,14 +449,16 @@ const styles = StyleSheet.create({
   },
   clearBtn: {
     marginTop: 14,
-    paddingHorizontal: 16,
+    paddingHorizontal: 15,
     paddingVertical: 8,
-    borderRadius: 10,
-    backgroundColor: COLORS.primaryLight,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
   clearBtnText: {
-    color: COLORS.primary,
-    fontWeight: '700',
-    fontSize: 13,
+    color: COLORS.textPrimary,
+    fontWeight: '600',
+    fontSize: 12,
   },
 });
