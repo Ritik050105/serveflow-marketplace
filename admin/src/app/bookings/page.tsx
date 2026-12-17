@@ -251,7 +251,7 @@ function AdminBookingsContent() {
           <button
             onClick={() => loadData(statusFilter, search)}
             disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#123752] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#123752] hover:bg-[#EAF3F8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1D3557] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF9F5] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -259,7 +259,7 @@ function AdminBookingsContent() {
           <button
             onClick={exportCsv}
             disabled={displayedBookings.length === 0}
-            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#123752] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#123752] hover:bg-[#EAF3F8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF7F2] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+            className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#1D3557] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FBF9F5] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -268,15 +268,15 @@ function AdminBookingsContent() {
       }
     >
       {toast && (
-        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#123752]/25 bg-[#EAF3F8] px-4 py-2.5 text-xs font-semibold text-[#123752]">
+        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#1D3557]/25 bg-[#EDF2F9] px-4 py-2.5 text-xs font-semibold text-[#1D3557]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#155480]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1E4E8C]" />
             {toast}
           </span>
           <button
             onClick={() => setToast('')}
             aria-label="Dismiss notification"
-            className="text-[#155480] hover:text-[#123752]"
+            className="text-[#1E4E8C] hover:text-[#1D3557]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -293,20 +293,20 @@ function AdminBookingsContent() {
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2.5">
           <div className="relative min-w-[240px] max-w-sm flex-1">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#685F55]" />
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#78716C]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search customer, service, provider..."
-              className="w-full rounded-xl border border-[#8C8275] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#1E1B18] placeholder:text-[#685F55] outline-hidden transition focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/20"
+              className="w-full rounded-xl border border-[#8C8275] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#1C1917] placeholder:text-[#78716C] outline-hidden transition focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/20"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-2 rounded p-0.5 text-[#685F55] hover:bg-[#F2EDE4] hover:text-[#1E1B18]"
+                className="absolute right-2.5 top-2 rounded p-0.5 text-[#78716C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -314,17 +314,17 @@ function AdminBookingsContent() {
           </div>
 
           <div className="relative flex items-center">
-            <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#685F55]" />
+            <Calendar className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#78716C]" />
             <input
               type="date"
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
-              className="rounded-xl border border-[#8C8275] bg-[#FFFFFF] py-2 pl-8 pr-2.5 text-xs text-[#1E1B18] outline-hidden transition focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/20"
+              className="rounded-xl border border-[#8C8275] bg-[#FFFFFF] py-2 pl-8 pr-2.5 text-xs text-[#1C1917] outline-hidden transition focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/20"
             />
             {dateFilter && (
               <button
                 onClick={() => setDateFilter('')}
-                className="ml-1.5 text-xs font-semibold text-[#155480] hover:text-[#123752]"
+                className="ml-1.5 text-xs font-semibold text-[#1E4E8C] hover:text-[#1D3557]"
               >
                 Clear
               </button>
@@ -333,12 +333,12 @@ function AdminBookingsContent() {
         </div>
 
         <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-[#685F55]" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#78716C]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort bookings"
-            className="rounded-xl border border-[#8C8275] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1E1B18] outline-hidden transition focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/20"
+            className="rounded-xl border border-[#8C8275] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1C1917] outline-hidden transition focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/20"
           >
             <option value="newest">Sort: Newest</option>
             <option value="soonest">Scheduled Soonest</option>
@@ -353,10 +353,10 @@ function AdminBookingsContent() {
           <button
             key={s.key}
             onClick={() => setStatusFilter(s.key)}
-            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] ${
+            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] ${
               statusFilter === s.key
-                ? 'bg-[#123752] text-[#FFFFFF] hover:bg-[#0D293E]'
-                : 'border border-[#E2DAD0] bg-[#FFFFFF] text-[#524B43] hover:bg-[#EAF3F8] hover:text-[#123752]'
+                ? 'bg-[#1D3557] text-[#FFFFFF] hover:bg-[#162A47]'
+                : 'border border-[#E4DDD0] bg-[#FFFFFF] text-[#44403C] hover:bg-[#EDF2F9] hover:text-[#1D3557]'
             }`}
           >
             {s.label}
@@ -367,21 +367,21 @@ function AdminBookingsContent() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="skeleton-shimmer h-20 rounded-2xl border border-[#E2DAD0]" />
+            <div key={i} className="skeleton-shimmer h-20 rounded-2xl border border-[#E4DDD0]" />
           ))}
         </div>
       ) : displayedBookings.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E2DAD0] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
-          <p className="text-sm font-semibold text-[#1E1B18]">No bookings match this filter</p>
-          <p className="mt-1 text-xs text-[#685F55]">
+        <div className="rounded-2xl border border-dashed border-[#E4DDD0] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
+          <p className="text-sm font-semibold text-[#1C1917]">No bookings match this filter</p>
+          <p className="mt-1 text-xs text-[#78716C]">
             Switch status tabs or clear your date/search filter.
           </p>
         </div>
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#E2DAD0] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E2DAD0] bg-[#F2EDE4] text-[11px] font-semibold uppercase tracking-wider text-[#524B43]">
+              <thead className="border-b border-[#E4DDD0] bg-[#F3EFE6] text-[11px] font-semibold uppercase tracking-wider text-[#44403C]">
                 <tr>
                   <th className="px-5 py-3">Service &amp; Schedule</th>
                   <th className="px-5 py-3">Customer</th>
@@ -391,7 +391,7 @@ function AdminBookingsContent() {
                   <th className="px-5 py-3 text-right">Controls</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2DAD0]">
+              <tbody className="divide-y divide-[#E4DDD0]">
                 {displayedBookings.map((b) => {
                   const canModify = b.status !== 'COMPLETED' && b.status !== 'CANCELLED';
                   const isRowBusy = busyId === b.id;
@@ -399,34 +399,34 @@ function AdminBookingsContent() {
                     <tr
                       key={b.id}
                       onClick={() => setInspecting(b)}
-                      className="cursor-pointer transition-colors hover:bg-[#EAE2D6]"
+                      className="cursor-pointer transition-colors hover:bg-[#EAE3D5]"
                     >
                       <td className="px-5 py-3.5">
-                        <p className="font-semibold text-[#1E1B18]">
+                        <p className="font-semibold text-[#1C1917]">
                           {b.service.name}{' '}
-                          <span className="font-medium text-[#524B43] tabular-nums">
+                          <span className="font-medium text-[#44403C] tabular-nums">
                             · ${b.totalPrice}
                           </span>
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[#524B43] tabular-nums">
+                        <p className="mt-0.5 text-[11px] text-[#44403C] tabular-nums">
                           {b.scheduledDate} · {b.timeSlot}
                         </p>
-                        <p className="mt-0.5 max-w-xs truncate text-[11px] text-[#685F55]">
+                        <p className="mt-0.5 max-w-xs truncate text-[11px] text-[#78716C]">
                           {b.address}
                         </p>
                       </td>
                       <td className="px-5 py-3.5">
-                        <p className="font-medium text-[#1E1B18]">{b.customer.name}</p>
-                        <p className="text-[11px] text-[#685F55]">{b.customer.email}</p>
+                        <p className="font-medium text-[#1C1917]">{b.customer.name}</p>
+                        <p className="text-[11px] text-[#78716C]">{b.customer.email}</p>
                       </td>
                       <td className="px-5 py-3.5">
                         {b.provider ? (
                           <div>
-                            <p className="font-medium text-[#1E1B18]">{b.provider.name}</p>
-                            <p className="text-[11px] text-[#685F55]">{b.provider.email}</p>
+                            <p className="font-medium text-[#1C1917]">{b.provider.name}</p>
+                            <p className="text-[11px] text-[#78716C]">{b.provider.email}</p>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-[#685F55]">Unassigned</span>
+                          <span className="text-[11px] text-[#78716C]">Unassigned</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5">
@@ -439,12 +439,12 @@ function AdminBookingsContent() {
                               <Star className="h-3 w-3 fill-[#B45309] text-[#B45309]" />
                               {b.review.rating}/5
                             </span>
-                            <p className="truncate text-[11px] text-[#524B43]">
+                            <p className="truncate text-[11px] text-[#44403C]">
                               {b.review.comment}
                             </p>
                           </div>
                         ) : (
-                          <span className="text-[11px] text-[#685F55]">—</span>
+                          <span className="text-[11px] text-[#78716C]">—</span>
                         )}
                       </td>
                       <td
@@ -454,7 +454,7 @@ function AdminBookingsContent() {
                         <div className="inline-flex gap-1.5">
                           <button
                             onClick={() => setInspecting(b)}
-                            className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#123752] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#123752] hover:bg-[#EAF3F8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752]"
+                            className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1D3557] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557]"
                           >
                             <Eye className="h-3 w-3" />
                             Inspect
@@ -464,19 +464,19 @@ function AdminBookingsContent() {
                               <button
                                 disabled={isRowBusy}
                                 onClick={() => openReassign(b)}
-                                className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#123752] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#123752] hover:bg-[#EAF3F8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                                className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#1D3557] bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                               >
                                 {isRowBusy ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />
                                 ) : (
-                                  <UserCog className="h-3 w-3 text-[#155480]" />
+                                  <UserCog className="h-3 w-3 text-[#1E4E8C]" />
                                 )}
                                 {b.providerId ? 'Reassign' : 'Assign'}
                               </button>
                               <button
                                 disabled={isRowBusy}
                                 onClick={() => openCancelModal(b)}
-                                className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#FDA4AF] bg-[#FFF1F2] px-2.5 py-1 text-[11px] font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                                className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#FDA4AF] bg-[#FFF1F2] px-2.5 py-1 text-[11px] font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                               >
                                 <XCircle className="h-3 w-3" />
                                 Cancel
@@ -496,21 +496,21 @@ function AdminBookingsContent() {
 
       {/* Slide-Over Booking Detail Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#123752]/35 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#1D3557]/35 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#E2DAD0] bg-[#FFFFFF] p-6 shadow-2xl">
+          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#E4DDD0] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="space-y-5 overflow-y-auto">
-              <div className="flex items-start justify-between border-b border-[#E2DAD0] pb-4">
+              <div className="flex items-start justify-between border-b border-[#E4DDD0] pb-4">
                 <div>
                   <span className="inline-block rounded-md bg-[#E0F2FE] px-2 py-0.5 text-[11px] font-semibold text-[#075985]">
                     {inspecting.service.category}
                   </span>
-                  <h2 className="mt-1.5 text-base font-bold text-[#1E1B18]">
+                  <h2 className="mt-1.5 text-base font-bold text-[#1C1917]">
                     {inspecting.service.name}
                   </h2>
                   <button
                     onClick={() => copyId(inspecting.id)}
-                    className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#685F55] hover:text-[#155480]"
+                    className="mt-1 inline-flex items-center gap-1 text-[11px] text-[#78716C] hover:text-[#1E4E8C]"
                   >
                     <Copy className="h-3 w-3" />
                     {inspecting.id.slice(0, 8)}...
@@ -519,22 +519,22 @@ function AdminBookingsContent() {
                 <button
                   onClick={() => setInspecting(null)}
                   aria-label="Close booking inspector"
-                  className="rounded-lg p-1 text-[#685F55] hover:bg-[#F2EDE4] hover:text-[#1E1B18]"
+                  className="rounded-lg p-1 text-[#78716C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-[#E2DAD0] bg-[#F2EDE4] p-3.5">
+              <div className="flex items-center justify-between rounded-xl border border-[#E4DDD0] bg-[#F3EFE6] p-3.5">
                 <BookingStatusBadge status={inspecting.status} />
-                <span className="text-base font-bold text-[#1E1B18] tabular-nums">
+                <span className="text-base font-bold text-[#1C1917] tabular-nums">
                   ${inspecting.totalPrice}
                 </span>
               </div>
 
               {inspecting.status !== 'CANCELLED' && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#524B43]">
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[#44403C]">
                     Lifecycle Progress
                   </p>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -545,12 +545,12 @@ function AdminBookingsContent() {
                         <div key={step} className="space-y-1">
                           <div
                             className={`h-1.5 rounded-full ${
-                              reached ? 'bg-[#123752]' : 'bg-[#E2DAD0]'
+                              reached ? 'bg-[#1D3557]' : 'bg-[#E4DDD0]'
                             }`}
                           />
                           <p
                             className={`text-[10px] ${
-                              reached ? 'font-semibold text-[#1E1B18]' : 'text-[#685F55]'
+                              reached ? 'font-semibold text-[#1C1917]' : 'text-[#78716C]'
                             }`}
                           >
                             {step.replace('_', ' ')}
@@ -562,58 +562,58 @@ function AdminBookingsContent() {
                 </div>
               )}
 
-              <div className="space-y-2.5 rounded-xl border border-[#E2DAD0] p-4 text-xs">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#524B43]">
+              <div className="space-y-2.5 rounded-xl border border-[#E4DDD0] p-4 text-xs">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#44403C]">
                   Schedule &amp; Location
                 </p>
-                <p className="font-semibold text-[#1E1B18] tabular-nums">
+                <p className="font-semibold text-[#1C1917] tabular-nums">
                   {inspecting.scheduledDate} · {inspecting.timeSlot}
                 </p>
-                <p className="flex items-start gap-1.5 text-[#524B43]">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#685F55]" />
+                <p className="flex items-start gap-1.5 text-[#44403C]">
+                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#78716C]" />
                   {inspecting.address}
                 </p>
                 {inspecting.notes && (
-                  <p className="rounded-lg bg-[#F2EDE4] p-2 text-[#524B43] italic">
+                  <p className="rounded-lg bg-[#F3EFE6] p-2 text-[#44403C] italic">
                     &ldquo;{inspecting.notes}&rdquo;
                   </p>
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-3 text-xs">
-                <div className="rounded-xl border border-[#E2DAD0] p-3.5">
-                  <p className="text-[11px] text-[#685F55]">Customer</p>
-                  <p className="mt-1 font-semibold text-[#1E1B18]">{inspecting.customer.name}</p>
-                  <p className="truncate text-[11px] text-[#524B43]">{inspecting.customer.email}</p>
+                <div className="rounded-xl border border-[#E4DDD0] p-3.5">
+                  <p className="text-[11px] text-[#78716C]">Customer</p>
+                  <p className="mt-1 font-semibold text-[#1C1917]">{inspecting.customer.name}</p>
+                  <p className="truncate text-[11px] text-[#44403C]">{inspecting.customer.email}</p>
                 </div>
-                <div className="rounded-xl border border-[#E2DAD0] p-3.5">
-                  <p className="text-[11px] text-[#685F55]">Provider</p>
-                  <p className="mt-1 font-semibold text-[#1E1B18]">
+                <div className="rounded-xl border border-[#E4DDD0] p-3.5">
+                  <p className="text-[11px] text-[#78716C]">Provider</p>
+                  <p className="mt-1 font-semibold text-[#1C1917]">
                     {inspecting.provider?.name ?? 'Unassigned'}
                   </p>
-                  <p className="truncate text-[11px] text-[#524B43]">
+                  <p className="truncate text-[11px] text-[#44403C]">
                     {inspecting.provider?.email ?? 'Awaiting dispatch'}
                   </p>
                 </div>
               </div>
 
               {inspecting.review && (
-                <div className="rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-3.5 text-xs">
+                <div className="rounded-xl border border-[#E4DDD0] bg-[#FBF9F5] p-3.5 text-xs">
                   <div className="flex items-center gap-1 font-semibold text-[#B45309]">
                     <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                     Customer Rating: {inspecting.review.rating}/5
                   </div>
-                  <p className="mt-1 text-[#1E1B18]">&ldquo;{inspecting.review.comment}&rdquo;</p>
+                  <p className="mt-1 text-[#1C1917]">&ldquo;{inspecting.review.comment}&rdquo;</p>
                 </div>
               )}
             </div>
 
             {inspecting.status !== 'COMPLETED' && inspecting.status !== 'CANCELLED' && (
-              <div className="flex gap-2 border-t border-[#E2DAD0] pt-4">
+              <div className="flex gap-2 border-t border-[#E4DDD0] pt-4">
                 <button
                   disabled={busyId === inspecting.id}
                   onClick={() => openReassign(inspecting)}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C2481B] px-3 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A43912] active:bg-[#8A2E0C] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#E85D04] px-3 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#C84B00] active:bg-[#A63D00] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                 >
                   <UserCog className="h-3.5 w-3.5" />
                   {inspecting.providerId ? 'Reassign Provider' : 'Assign Provider'}
@@ -621,7 +621,7 @@ function AdminBookingsContent() {
                 <button
                   disabled={busyId === inspecting.id}
                   onClick={() => openCancelModal(inspecting)}
-                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                  className="btn-press flex items-center justify-center gap-1.5 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-semibold text-[#BE123C] hover:bg-[#FFE4E6] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                 >
                   <XCircle className="h-3.5 w-3.5" />
                   Cancel
@@ -635,26 +635,26 @@ function AdminBookingsContent() {
       {/* Reassign Modal */}
       {reassignTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#123752]/40 p-4 backdrop-blur-[2px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#1D3557]/40 p-4 backdrop-blur-[2px]"
           onClick={() => setReassignTarget(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-[#FFFFFF] p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-bold text-[#1E1B18]">Assign Provider</h2>
+              <h2 className="text-base font-bold text-[#1C1917]">Assign Provider</h2>
               <button
                 onClick={() => setReassignTarget(null)}
                 aria-label="Close modal"
-                className="rounded-lg p-1 text-[#685F55] hover:bg-[#F2EDE4] hover:text-[#1E1B18]"
+                className="rounded-lg p-1 text-[#78716C] hover:bg-[#F3EFE6] hover:text-[#1C1917]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mb-4 rounded-xl border border-[#E2DAD0] bg-[#F2EDE4] p-3 text-xs text-[#524B43]">
-              <p className="font-semibold text-[#1E1B18]">{reassignTarget.service.name}</p>
+            <div className="mb-4 rounded-xl border border-[#E4DDD0] bg-[#F3EFE6] p-3 text-xs text-[#44403C]">
+              <p className="font-semibold text-[#1C1917]">{reassignTarget.service.name}</p>
               <p className="mt-0.5 tabular-nums">
                 {reassignTarget.scheduledDate} · {reassignTarget.timeSlot}
               </p>
@@ -669,7 +669,7 @@ function AdminBookingsContent() {
 
             <form onSubmit={submitReassign} className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#1E1B18]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#1C1917]">
                   Verified Provider
                 </label>
                 {providers.length === 0 ? (
@@ -678,7 +678,7 @@ function AdminBookingsContent() {
                   <select
                     value={selectedProviderId}
                     onChange={(e) => setSelectedProviderId(e.target.value)}
-                    className="w-full rounded-xl border border-[#8C8275] bg-[#FFFFFF] px-3 py-2 text-xs text-[#1E1B18] outline-hidden transition focus:border-[#123752] focus:ring-2 focus:ring-[#123752]/20"
+                    className="w-full rounded-xl border border-[#8C8275] bg-[#FFFFFF] px-3 py-2 text-xs text-[#1C1917] outline-hidden transition focus:border-[#1D3557] focus:ring-2 focus:ring-[#1D3557]/20"
                   >
                     {providers.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -689,19 +689,19 @@ function AdminBookingsContent() {
                 )}
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-[#E2DAD0] pt-3">
+              <div className="flex justify-end gap-2 border-t border-[#E4DDD0] pt-3">
                 <button
                   type="button"
                   disabled={actionBusy}
                   onClick={() => setReassignTarget(null)}
-                  className="btn-press rounded-xl border border-[#123752] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#123752] hover:bg-[#EAF3F8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                  className="btn-press rounded-xl border border-[#1D3557] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionBusy || providers.length === 0}
-                  className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#C2481B] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A43912] active:bg-[#8A2E0C] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                  className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E85D04] px-4 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#C84B00] active:bg-[#A63D00] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                 >
                   {actionBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                   {actionBusy ? 'Assigning...' : 'Confirm'}
@@ -715,16 +715,16 @@ function AdminBookingsContent() {
       {/* Cancel Confirmation Modal */}
       {cancelTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#123752]/40 p-4 backdrop-blur-[2px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#1D3557]/40 p-4 backdrop-blur-[2px]"
           onClick={() => setCancelTarget(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-[#FFFFFF] p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl border border-[#E4DDD0] bg-[#FFFFFF] p-6 shadow-2xl"
           >
-            <h2 className="text-base font-bold text-[#1E1B18]">Cancel this booking?</h2>
-            <p className="mt-1.5 text-xs text-[#524B43]">
-              {cancelTarget.service.name} for <strong className="text-[#1E1B18]">{cancelTarget.customer.name}</strong> on{' '}
+            <h2 className="text-base font-bold text-[#1C1917]">Cancel this booking?</h2>
+            <p className="mt-1.5 text-xs text-[#44403C]">
+              {cancelTarget.service.name} for <strong className="text-[#1C1917]">{cancelTarget.customer.name}</strong> on{' '}
               {cancelTarget.scheduledDate} ({cancelTarget.timeSlot}) will be marked as Cancelled.
             </p>
 
@@ -739,14 +739,14 @@ function AdminBookingsContent() {
               <button
                 disabled={actionBusy}
                 onClick={() => setCancelTarget(null)}
-                className="btn-press rounded-xl border border-[#123752] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#123752] hover:bg-[#EAF3F8] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                className="btn-press rounded-xl border border-[#1D3557] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#1D3557] hover:bg-[#EDF2F9] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
               >
                 Keep Booking
               </button>
               <button
                 disabled={actionBusy}
                 onClick={confirmCancel}
-                className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#BE123C] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#9F1239] active:bg-[#881337] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#123752] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                className="btn-press inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#BE123C] px-3.5 py-2 text-xs font-semibold text-[#FFFFFF] hover:bg-[#9F1239] active:bg-[#881337] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#1D3557] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
               >
                 {actionBusy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {actionBusy ? 'Cancelling...' : 'Yes, Cancel Booking'}
@@ -763,8 +763,8 @@ export default function AdminBookingsPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FAF7F2]">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#123752] border-t-transparent" />
+        <div className="flex min-h-screen items-center justify-center bg-[#FBF9F5]">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#1D3557] border-t-transparent" />
         </div>
       }
     >

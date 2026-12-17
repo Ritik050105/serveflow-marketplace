@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { PALETTE_SPEC } from '../theme/tokens';
 
 interface MobileBrandLogoProps {
@@ -35,13 +36,15 @@ export function MobileBrandLogo({
             width: boxSize,
             height: boxSize,
             borderRadius: 12,
-            backgroundColor: isDark ? '#072A26' : '#0B3B36',
-            borderColor: isDark ? '#165C54' : '#DCE3EC',
+            backgroundColor: isDark ? '#112138' : '#1D3557',
+            borderColor: isDark ? '#2C4B75' : '#DCE7F5',
           },
         ]}
       >
-        <Text style={[styles.monogram, { fontSize: size === 'sm' ? 13 : 15 }]}>SF</Text>
-        <View style={styles.accentDot} />
+        <Ionicons name="home-outline" size={resolvedSize === 'sm' ? 18 : 20} color="#FBF9F5" />
+        <View style={styles.wrenchPill}>
+          <Ionicons name="construct" size={9} color="#FFFFFF" />
+        </View>
       </View>
 
       {!hideWordmark ? (
@@ -51,7 +54,7 @@ export function MobileBrandLogo({
               styles.wordmark,
               {
                 fontSize: titleSize,
-                color: isDark ? '#F8FAFC' : PALETTE_SPEC.text.primary,
+                color: isDark ? '#FBF9F5' : PALETTE_SPEC.trust.primary,
               },
             ]}
           >
@@ -62,7 +65,7 @@ export function MobileBrandLogo({
             <Text
               style={[
                 styles.subtitle,
-                { color: isDark ? '#CBD5E1' : PALETTE_SPEC.text.muted },
+                { color: isDark ? '#E2E8F0' : PALETTE_SPEC.text.muted },
               ]}
             >
               {subtitle}
@@ -86,19 +89,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     position: 'relative',
   },
-  monogram: {
-    color: '#FFFFFF',
-    fontWeight: '800',
-    letterSpacing: -0.5,
-  },
-  accentDot: {
+  wrenchPill: {
     position: 'absolute',
-    top: 5,
-    right: 5,
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: '#D94E1F',
+    bottom: 3,
+    right: 3,
+    width: 15,
+    height: 15,
+    borderRadius: 8,
+    backgroundColor: '#E85D04',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   wordmark: {
     fontWeight: '800',

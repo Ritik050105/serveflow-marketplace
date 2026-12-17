@@ -56,7 +56,7 @@ type SortOption =
 function getCategoryMeta(cat: string) {
   const key = cat.trim().toLowerCase();
   if (key === 'all') {
-    return { Icon: LayoutGrid, iconColor: '#123752', discBg: '#EAF3F8' };
+    return { Icon: LayoutGrid, iconColor: '#1D3557', discBg: '#EDF2F9' };
   }
   if (key === 'cleaning') {
     return { Icon: Sparkles, iconColor: '#0E7490', discBg: '#ECFEFF' };
@@ -73,7 +73,7 @@ function getCategoryMeta(cat: string) {
   if (key === 'carpentry') {
     return { Icon: Hammer, iconColor: '#7C3D18', discBg: '#F6EDE4' };
   }
-  return { Icon: Wrench, iconColor: '#123752', discBg: '#EAF3F8' };
+  return { Icon: Wrench, iconColor: '#1D3557', discBg: '#EDF2F9' };
 }
 
 function formatLocalYmd(d: Date): string {
@@ -407,7 +407,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/login?next=/explore"
-          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#C2481B] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#A43912] active:bg-[#8A2E0C]`}
+          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#E85D04] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#C84B00] active:bg-[#A63D00]`}
         >
           <LogIn className="h-3.5 w-3.5" />
           Sign in to Book
@@ -419,7 +419,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/provider"
-          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#123752] ${pad} text-xs font-semibold text-[#FAF7F2] shadow-xs hover:bg-[#0D293E] active:bg-[#091E2E]`}
+          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1D3557] ${pad} text-xs font-semibold text-[#FBF9F5] shadow-xs hover:bg-[#162A47] active:bg-[#112138]`}
         >
           <Briefcase className="h-3.5 w-3.5 text-[#E06D4B]" />
           Open Workbench
@@ -431,7 +431,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/services"
-          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#123752] ${pad} text-xs font-semibold text-[#FAF7F2] shadow-xs hover:bg-[#0D293E] active:bg-[#091E2E]`}
+          className={`btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#1D3557] ${pad} text-xs font-semibold text-[#FBF9F5] shadow-xs hover:bg-[#162A47] active:bg-[#112138]`}
         >
           <Settings2 className="h-3.5 w-3.5 text-[#E06D4B]" />
           Manage in Admin
@@ -444,7 +444,7 @@ export default function CustomerExplorePage() {
       <button
         type="button"
         onClick={() => openBookingModal(svc)}
-        className={`btn-press rounded-xl border border-transparent bg-[#C2481B] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#A43912] active:bg-[#8A2E0C]`}
+        className={`btn-press rounded-xl border border-transparent bg-[#E85D04] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#C84B00] active:bg-[#A63D00]`}
       >
         {hasActive ? 'Book Another' : 'Select Slot'}
       </button>
@@ -454,14 +454,14 @@ export default function CustomerExplorePage() {
   return (
     <PortalShell>
       {/* 20% Harbor Navy Hero Banner */}
-      <section className="animate-fade-up mb-6 overflow-hidden rounded-2xl border border-[#275170] bg-[#123752] p-6 text-[#FAF7F2] shadow-md sm:p-8">
+      <section className="animate-fade-up mb-6 overflow-hidden rounded-2xl border border-[#2C4B75] bg-[#1D3557] p-6 text-[#FBF9F5] shadow-md sm:p-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="max-w-xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#275170] bg-[#0E2A3F] px-3 py-1 text-xs font-medium text-[#EDE8E0]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2C4B75] bg-[#112138] px-3 py-1 text-xs font-medium text-[#EDE8E0]">
               <ShieldCheck className="h-3.5 w-3.5 text-[#E06D4B]" />
               Verified Professionals · Conflict-Guarded Slots
             </span>
-            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#FAF7F2] sm:text-3xl">
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-[#FBF9F5] sm:text-3xl">
               Book trusted home services in seconds
             </h1>
             <p className="mt-2 text-sm text-[#EDE8E0]">
@@ -469,14 +469,14 @@ export default function CustomerExplorePage() {
             </p>
           </div>
 
-          <div className="flex w-full max-w-md items-center rounded-xl border border-[#275170] bg-[#0E2A3F] p-1.5">
+          <div className="flex w-full max-w-md items-center rounded-xl border border-[#2C4B75] bg-[#112138] p-1.5">
             <Search className="ml-2.5 h-4 w-4 shrink-0 text-[#EDE8E0]/80" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search cleaning, plumbing, AC repair..."
-              className="w-full bg-transparent px-3 py-2 text-sm text-[#FAF7F2] placeholder-[#EDE8E0]/60 outline-hidden"
+              className="w-full bg-transparent px-3 py-2 text-sm text-[#FBF9F5] placeholder-[#EDE8E0]/60 outline-hidden"
             />
             {query && (
               <button
@@ -494,14 +494,14 @@ export default function CustomerExplorePage() {
 
       {/* Provider Context Banner */}
       {currentUser?.role === 'PROVIDER' && (
-        <div className="animate-fade-up mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B8D4E6] bg-[#EAF3F8] px-4 py-3 text-xs font-medium text-[#123752]">
+        <div className="animate-fade-up mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#BBD0EA] bg-[#EDF2F9] px-4 py-3 text-xs font-medium text-[#1D3557]">
           <span className="flex items-center gap-2">
-            <Briefcase className="h-4 w-4 shrink-0 text-[#155480]" />
+            <Briefcase className="h-4 w-4 shrink-0 text-[#1E4E8C]" />
             Signed in as Provider — switch to a Customer account to book services
           </span>
           <Link
             href="/provider"
-            className="font-semibold text-[#155480] underline hover:text-[#123752]"
+            className="font-semibold text-[#1E4E8C] underline hover:text-[#1D3557]"
           >
             Open Provider Workbench →
           </Link>
@@ -519,7 +519,7 @@ export default function CustomerExplorePage() {
               <button
                 type="button"
                 onClick={() => router.push('/my-bookings')}
-                className="font-semibold text-[#155480] underline hover:text-[#123752]"
+                className="font-semibold text-[#1E4E8C] underline hover:text-[#1D3557]"
               >
                 View My Bookings →
               </button>
@@ -551,8 +551,8 @@ export default function CustomerExplorePage() {
                 onClick={() => setCategory(cat)}
                 className={`btn-press inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   isSelected
-                    ? 'border-[#123752] bg-[#FAF7F2] text-[#1E1B18] ring-1 ring-[#123752]'
-                    : 'border-[#E2DAD0] bg-white text-[#1E1B18] hover:bg-[#EAE2D6]/60'
+                    ? 'border-[#1D3557] bg-[#FBF9F5] text-[#1C1917] ring-1 ring-[#1D3557]'
+                    : 'border-[#E4DDD0] bg-white text-[#1C1917] hover:bg-[#EAE3D5]/60'
                 }`}
               >
                 <span
@@ -568,12 +568,12 @@ export default function CustomerExplorePage() {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <ArrowUpDown className="h-3.5 w-3.5 text-[#685F55]" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#78716C]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort services"
-            className="rounded-xl border border-[#8C8275] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] outline-hidden focus:border-[#123752]"
+            className="rounded-xl border border-[#8C8275] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] outline-hidden focus:border-[#1D3557]"
           >
             <option value="featured">Sort: Recommended</option>
             <option value="price_asc">Price: Low-High</option>
@@ -589,14 +589,14 @@ export default function CustomerExplorePage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-[#E2DAD0]" />
+            <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-[#E4DDD0]" />
           ))}
         </div>
       ) : sortedServices.length === 0 ? (
         <div className="material-card rounded-2xl p-12 text-center">
-          <Sparkles className="mx-auto h-8 w-8 text-[#685F55]" />
-          <p className="mt-3 text-sm font-semibold text-[#1E1B18]">No matching services</p>
-          <p className="mt-1 text-xs text-[#685F55]">Try clearing your category or search query.</p>
+          <Sparkles className="mx-auto h-8 w-8 text-[#78716C]" />
+          <p className="mt-3 text-sm font-semibold text-[#1C1917]">No matching services</p>
+          <p className="mt-1 text-xs text-[#78716C]">Try clearing your category or search query.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -614,14 +614,14 @@ export default function CustomerExplorePage() {
                 className="material-card material-card-hover animate-fade-up group flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl"
               >
                 <div>
-                  <div className="relative h-36 w-full overflow-hidden bg-[#F2EDE4]">
+                  <div className="relative h-36 w-full overflow-hidden bg-[#F3EFE6]">
                     <img
                       src={getServiceImage(svc.name, svc.category)}
                       alt={`${svc.name} — ${svc.category}`}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123752]/55 via-transparent to-transparent" />
-                    <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#FAF7F2]/95 px-2 py-1 text-[11px] font-semibold text-[#1E1B18] backdrop-blur-xs">
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1D3557]/55 via-transparent to-transparent" />
+                    <span className="absolute bottom-2.5 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-[#FBF9F5]/95 px-2 py-1 text-[11px] font-semibold text-[#1C1917] backdrop-blur-xs">
                       <span
                         className="inline-flex h-4 w-4 items-center justify-center rounded-full"
                         style={{ backgroundColor: catMeta.discBg, color: catMeta.iconColor }}
@@ -630,7 +630,7 @@ export default function CustomerExplorePage() {
                       </span>
                       {svc.category}
                     </span>
-                    <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 rounded-lg bg-[#123752]/85 px-2 py-1 text-[11px] font-semibold text-[#FAF7F2] backdrop-blur-xs tabular-nums">
+                    <div className="absolute bottom-2.5 right-3 flex items-center gap-1.5 rounded-lg bg-[#1D3557]/85 px-2 py-1 text-[11px] font-semibold text-[#FBF9F5] backdrop-blur-xs tabular-nums">
                       {svc.avgRating != null && (
                         <span className="inline-flex items-center gap-0.5 text-[#FDE68A]">
                           <Star className="h-3 w-3 fill-[#FDE68A] text-[#FDE68A]" />
@@ -646,38 +646,38 @@ export default function CustomerExplorePage() {
 
                   <div className="p-5 pb-0">
                     <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-base font-bold text-[#1E1B18] transition group-hover:text-[#123752]">
+                      <h3 className="text-base font-bold text-[#1C1917] transition group-hover:text-[#1D3557]">
                         {svc.name}
                       </h3>
                       {hasActiveBooking && (
-                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#BBD0EA] bg-[#EDF2F9] px-2 py-0.5 text-[10px] font-semibold text-[#1D3557]">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
                           Active Booking
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#524B43]">
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#44403C]">
                       {svc.description}
                     </p>
                   </div>
                 </div>
 
                 <div
-                  className="m-5 mb-5 mt-4 flex items-center justify-between border-t border-[#E2DAD0] pt-4"
+                  className="m-5 mb-5 mt-4 flex items-center justify-between border-t border-[#E4DDD0] pt-4"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div>
-                    <p className="text-[11px] text-[#685F55]">Starting at</p>
-                    <p className="text-xl font-bold text-[#1E1B18] tabular-nums">${svc.basePrice}</p>
+                    <p className="text-[11px] text-[#78716C]">Starting at</p>
+                    <p className="text-xl font-bold text-[#1C1917] tabular-nums">${svc.basePrice}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => openDetailModal(svc)}
-                      className="btn-press inline-flex items-center gap-1 rounded-xl border border-[#E2DAD0] bg-white px-3 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
+                      className="btn-press inline-flex items-center gap-1 rounded-xl border border-[#E4DDD0] bg-white px-3 py-2 text-xs font-semibold text-[#1C1917] hover:bg-[#EAE3D5]"
                     >
-                      <Info className="h-3.5 w-3.5 text-[#524B43]" />
+                      <Info className="h-3.5 w-3.5 text-[#44403C]" />
                       Details
                     </button>
                     {renderRoleActionButton(svc, 'card')}
@@ -692,29 +692,29 @@ export default function CustomerExplorePage() {
       {/* Service Detail Modal */}
       {detailService && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#091E2E]/45 p-4 backdrop-blur-[3px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#112138]/45 p-4 backdrop-blur-[3px]"
           onClick={() => setDetailService(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-2xl"
           >
-            <div className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-[#F2EDE4]">
+            <div className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-[#F3EFE6]">
               <img
                 src={getServiceImage(detailService.name, detailService.category)}
                 alt={`${detailService.name} — ${detailService.category}`}
                 className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#123752]/55 via-transparent to-transparent" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1D3557]/55 via-transparent to-transparent" />
               <button
                 type="button"
                 onClick={() => setDetailService(null)}
                 aria-label="Close service details"
-                className="absolute right-3 top-3 rounded-lg bg-white/90 p-1.5 text-[#1E1B18] shadow-xs backdrop-blur-xs hover:bg-white"
+                className="absolute right-3 top-3 rounded-lg bg-white/90 p-1.5 text-[#1C1917] shadow-xs backdrop-blur-xs hover:bg-white"
               >
                 <X className="h-4 w-4" />
               </button>
-              <span className="absolute bottom-3 left-3 rounded-md border border-white/25 bg-[#123752]/85 px-2.5 py-1 text-[11px] font-semibold text-[#FAF7F2] backdrop-blur-xs">
+              <span className="absolute bottom-3 left-3 rounded-md border border-white/25 bg-[#1D3557]/85 px-2.5 py-1 text-[11px] font-semibold text-[#FBF9F5] backdrop-blur-xs">
                 {detailService.category}
               </span>
             </div>
@@ -724,40 +724,40 @@ export default function CustomerExplorePage() {
                 <div className="flex flex-wrap items-center gap-2">
                   {currentUser?.role === 'CUSTOMER' &&
                     activeBookingServiceIds.has(detailService.id) && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#B8D4E6] bg-[#EAF3F8] px-2 py-0.5 text-[10px] font-semibold text-[#123752]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#BBD0EA] bg-[#EDF2F9] px-2 py-0.5 text-[10px] font-semibold text-[#1D3557]">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488]" />
                         Active Booking
                       </span>
                     )}
                 </div>
-                <h2 className="text-lg font-bold text-[#1E1B18]">{detailService.name}</h2>
-                <p className="mt-0.5 text-xs text-[#685F55] tabular-nums">
+                <h2 className="text-lg font-bold text-[#1C1917]">{detailService.name}</h2>
+                <p className="mt-0.5 text-xs text-[#78716C] tabular-nums">
                   Est. {detailService.durationMinutes} min · ${detailService.basePrice} base rate
                 </p>
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#685F55]">
+            <div className="rounded-xl border border-[#E4DDD0] bg-[#FBF9F5] p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#78716C]">
                 Service Scope
               </p>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#524B43]">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#44403C]">
                 {detailService.description}
               </p>
             </div>
 
             {/* Rating Breakdown */}
-            <div className="mt-4 rounded-xl border border-[#E2DAD0] p-4">
+            <div className="mt-4 rounded-xl border border-[#E4DDD0] p-4">
               <div className="flex items-center justify-between">
-                <p className="text-xs font-bold text-[#1E1B18]">Customer Rating Breakdown</p>
+                <p className="text-xs font-bold text-[#1C1917]">Customer Rating Breakdown</p>
                 {ratingBreakdown.avg !== null ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1E1B18] tabular-nums">
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1C1917] tabular-nums">
                     <Star className="h-3.5 w-3.5 fill-[#B45309] text-[#B45309]" />
                     {ratingBreakdown.avg} / 5 ({detailService.reviewCount ?? ratingBreakdown.total}{' '}
                     reviews)
                   </span>
                 ) : (
-                  <span className="text-[11px] text-[#685F55]">No reviews yet</span>
+                  <span className="text-[11px] text-[#78716C]">No reviews yet</span>
                 )}
               </div>
 
@@ -768,16 +768,16 @@ export default function CustomerExplorePage() {
                     const pct = Math.round((count / ratingBreakdown.total) * 100);
                     return (
                       <div key={stars} className="flex items-center gap-2 text-[11px]">
-                        <span className="w-7 font-semibold text-[#524B43] tabular-nums">
+                        <span className="w-7 font-semibold text-[#44403C] tabular-nums">
                           {stars}★
                         </span>
-                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F2EDE4]">
+                        <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#F3EFE6]">
                           <div
                             className="h-full rounded-full bg-[#B45309]"
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <span className="w-6 text-right text-[#685F55] tabular-nums">{count}</span>
+                        <span className="w-6 text-right text-[#78716C] tabular-nums">{count}</span>
                       </div>
                     );
                   })}
@@ -787,11 +787,11 @@ export default function CustomerExplorePage() {
 
             {/* Customer Reviews */}
             <div className="mt-4">
-              <p className="mb-2 text-xs font-bold text-[#1E1B18]">Recent Customer Reviews</p>
+              <p className="mb-2 text-xs font-bold text-[#1C1917]">Recent Customer Reviews</p>
               {detailLoading ? (
                 <div className="space-y-2">
                   {[1, 2].map((i) => (
-                    <div key={i} className="skeleton-shimmer h-16 rounded-xl border border-[#E2DAD0]" />
+                    <div key={i} className="skeleton-shimmer h-16 rounded-xl border border-[#E4DDD0]" />
                   ))}
                 </div>
               ) : detailError ? (
@@ -799,7 +799,7 @@ export default function CustomerExplorePage() {
                   {detailError}
                 </div>
               ) : detailReviews.length === 0 ? (
-                <p className="rounded-xl border border-dashed border-[#E2DAD0] p-4 text-center text-xs text-[#685F55]">
+                <p className="rounded-xl border border-dashed border-[#E4DDD0] p-4 text-center text-xs text-[#78716C]">
                   Be the first to review this service after booking!
                 </p>
               ) : (
@@ -807,17 +807,17 @@ export default function CustomerExplorePage() {
                   {detailReviews.map((rev) => (
                     <div
                       key={rev.id}
-                      className="rounded-xl border border-[#E2DAD0] bg-[#FAF7F2] p-3 text-xs"
+                      className="rounded-xl border border-[#E4DDD0] bg-[#FBF9F5] p-3 text-xs"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#1E1B18]">{rev.customer.name}</span>
+                        <span className="font-semibold text-[#1C1917]">{rev.customer.name}</span>
                         <span className="inline-flex items-center gap-0.5 font-semibold text-[#92400E] tabular-nums">
                           <Star className="h-3 w-3 fill-[#B45309] text-[#B45309]" />
                           {rev.rating}/5
                         </span>
                       </div>
-                      <p className="mt-1 text-[#524B43]">&ldquo;{rev.comment}&rdquo;</p>
-                      <p className="mt-1 text-[10px] text-[#685F55] tabular-nums">
+                      <p className="mt-1 text-[#44403C]">&ldquo;{rev.comment}&rdquo;</p>
+                      <p className="mt-1 text-[10px] text-[#78716C] tabular-nums">
                         {new Date(rev.createdAt).toLocaleDateString()}
                       </p>
                     </div>
@@ -826,10 +826,10 @@ export default function CustomerExplorePage() {
               )}
             </div>
 
-            <div className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-4">
+            <div className="mt-5 flex items-center justify-between border-t border-[#E4DDD0] pt-4">
               <div>
-                <p className="text-[11px] text-[#685F55]">Starting at</p>
-                <p className="text-lg font-bold text-[#1E1B18] tabular-nums">
+                <p className="text-[11px] text-[#78716C]">Starting at</p>
+                <p className="text-lg font-bold text-[#1C1917] tabular-nums">
                   ${detailService.basePrice}
                 </p>
               </div>
@@ -837,7 +837,7 @@ export default function CustomerExplorePage() {
                 <button
                   type="button"
                   onClick={() => setDetailService(null)}
-                  className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-4 py-2 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
+                  className="btn-press rounded-xl border border-[#E4DDD0] bg-white px-4 py-2 text-xs font-semibold text-[#1C1917] hover:bg-[#EAE3D5]"
                 >
                   Close
                 </button>
@@ -851,20 +851,20 @@ export default function CustomerExplorePage() {
       {/* Slot Booking Modal */}
       {bookingService && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#091E2E]/45 p-4 backdrop-blur-[3px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#112138]/45 p-4 backdrop-blur-[3px]"
           onClick={() => setBookingService(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2DAD0] bg-white p-6 shadow-2xl"
+            className="animate-scale-in max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E4DDD0] bg-white p-6 shadow-2xl"
           >
             <div className="mb-4 flex items-start justify-between">
               <div>
-                <span className="text-[11px] font-semibold text-[#155480]">
+                <span className="text-[11px] font-semibold text-[#1E4E8C]">
                   {bookingService.category}
                 </span>
-                <h2 className="text-lg font-bold text-[#1E1B18]">{bookingService.name}</h2>
-                <p className="text-xs text-[#685F55] tabular-nums">
+                <h2 className="text-lg font-bold text-[#1C1917]">{bookingService.name}</h2>
+                <p className="text-xs text-[#78716C] tabular-nums">
                   Est. {bookingService.durationMinutes} min · ${bookingService.basePrice} base rate
                 </p>
               </div>
@@ -872,7 +872,7 @@ export default function CustomerExplorePage() {
                 type="button"
                 onClick={() => setBookingService(null)}
                 aria-label="Close booking modal"
-                className="rounded-lg p-1.5 text-[#685F55] hover:bg-[#EAE2D6] hover:text-[#1E1B18]"
+                className="rounded-lg p-1.5 text-[#78716C] hover:bg-[#EAE3D5] hover:text-[#1C1917]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -887,8 +887,8 @@ export default function CustomerExplorePage() {
 
             <form onSubmit={submitBooking} className="space-y-4">
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1E1B18]">
-                  <Calendar className="h-3.5 w-3.5 text-[#C2481B]" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1C1917]">
+                  <Calendar className="h-3.5 w-3.5 text-[#E85D04]" />
                   Select Date
                 </label>
                 <div className="overflow-x-auto pb-1">
@@ -900,8 +900,8 @@ export default function CustomerExplorePage() {
                         onClick={() => setScheduledDate(d.iso)}
                         className={`btn-press rounded-xl border py-2 text-center ${
                           scheduledDate === d.iso
-                            ? 'border-[#123752] bg-[#123752] text-[#FAF7F2]'
-                            : 'border-[#E2DAD0] bg-[#FAF7F2] text-[#1E1B18] hover:bg-[#EAE2D6]'
+                            ? 'border-[#1D3557] bg-[#1D3557] text-[#FBF9F5]'
+                            : 'border-[#E4DDD0] bg-[#FBF9F5] text-[#1C1917] hover:bg-[#EAE3D5]'
                         }`}
                       >
                         <p className="text-[10px] opacity-80">{d.day}</p>
@@ -914,8 +914,8 @@ export default function CustomerExplorePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1E1B18]">
-                  <Clock className="h-3.5 w-3.5 text-[#C2481B]" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1C1917]">
+                  <Clock className="h-3.5 w-3.5 text-[#E85D04]" />
                   Arrival Time Slot
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -932,8 +932,8 @@ export default function CustomerExplorePage() {
                           isPast
                             ? 'cursor-not-allowed border-[#D6CFC5] bg-[#EAE5DD] text-[#6E655C]'
                             : timeSlot === slot
-                              ? 'border-[#123752] bg-[#EAF3F8] text-[#123752] ring-1 ring-[#123752]'
-                              : 'border-[#E2DAD0] bg-[#FAF7F2] text-[#524B43] hover:bg-[#EAE2D6] hover:text-[#1E1B18]'
+                              ? 'border-[#1D3557] bg-[#EDF2F9] text-[#1D3557] ring-1 ring-[#1D3557]'
+                              : 'border-[#E4DDD0] bg-[#FBF9F5] text-[#44403C] hover:bg-[#EAE3D5] hover:text-[#1C1917]'
                         }`}
                       >
                         <span>{formatSlotLabel(slot)}</span>
@@ -954,8 +954,8 @@ export default function CustomerExplorePage() {
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1E1B18]">
-                  <MapPin className="h-3.5 w-3.5 text-[#C2481B]" />
+                <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#1C1917]">
+                  <MapPin className="h-3.5 w-3.5 text-[#E85D04]" />
                   Service Address
                 </label>
                 <div className="mb-2 flex gap-2">
@@ -964,7 +964,7 @@ export default function CustomerExplorePage() {
                       type="button"
                       key={preset.label}
                       onClick={() => setAddress(preset.value)}
-                      className="rounded-lg border border-[#E2DAD0] bg-[#FAF7F2] px-2.5 py-1 text-[11px] font-semibold text-[#524B43] hover:border-[#B8D4E6] hover:bg-[#EAF3F8] hover:text-[#123752]"
+                      className="rounded-lg border border-[#E4DDD0] bg-[#FBF9F5] px-2.5 py-1 text-[11px] font-semibold text-[#44403C] hover:border-[#BBD0EA] hover:bg-[#EDF2F9] hover:text-[#1D3557]"
                     >
                       + {preset.label}
                     </button>
@@ -976,12 +976,12 @@ export default function CustomerExplorePage() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House/Flat no., street, landmark"
-                  className="w-full rounded-xl border border-[#8C8275] bg-white px-3.5 py-2 text-sm text-[#1E1B18] outline-hidden placeholder:text-[#685F55] focus:border-[#123752]"
+                  className="w-full rounded-xl border border-[#8C8275] bg-white px-3.5 py-2 text-sm text-[#1C1917] outline-hidden placeholder:text-[#78716C] focus:border-[#1D3557]"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#1E1B18]">
+                <label className="mb-1 block text-xs font-semibold text-[#1C1917]">
                   Notes for Provider (optional)
                 </label>
                 <textarea
@@ -989,14 +989,14 @@ export default function CustomerExplorePage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Gate code, appliance model, issue details..."
-                  className="w-full rounded-xl border border-[#8C8275] bg-white px-3.5 py-2 text-sm text-[#1E1B18] outline-hidden placeholder:text-[#685F55] focus:border-[#123752]"
+                  className="w-full rounded-xl border border-[#8C8275] bg-white px-3.5 py-2 text-sm text-[#1C1917] outline-hidden placeholder:text-[#78716C] focus:border-[#1D3557]"
                 />
               </div>
 
-              <div className="flex items-center justify-between border-t border-[#E2DAD0] pt-4">
+              <div className="flex items-center justify-between border-t border-[#E4DDD0] pt-4">
                 <div>
-                  <p className="text-[11px] text-[#685F55]">Estimated Total</p>
-                  <p className="text-lg font-bold text-[#1E1B18] tabular-nums">
+                  <p className="text-[11px] text-[#78716C]">Estimated Total</p>
+                  <p className="text-lg font-bold text-[#1C1917] tabular-nums">
                     ${bookingService.basePrice}
                   </p>
                 </div>
@@ -1004,14 +1004,14 @@ export default function CustomerExplorePage() {
                   <button
                     type="button"
                     onClick={() => setBookingService(null)}
-                    className="btn-press rounded-xl border border-[#E2DAD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#1E1B18] hover:bg-[#EAE2D6]"
+                    className="btn-press rounded-xl border border-[#E4DDD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#1C1917] hover:bg-[#EAE3D5]"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || isSlotPastForDate(timeSlot, scheduledDate)}
-                    className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#C2481B] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#A43912] active:bg-[#8A2E0C] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
+                    className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-transparent bg-[#E85D04] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#C84B00] active:bg-[#A63D00] disabled:cursor-not-allowed disabled:border-[#D6CFC5] disabled:bg-[#EAE5DD] disabled:text-[#6E655C]"
                   >
                     {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                     {submitting ? 'Booking...' : 'Confirm Booking'}
