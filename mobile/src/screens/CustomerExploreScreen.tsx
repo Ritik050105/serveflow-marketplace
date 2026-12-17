@@ -35,6 +35,17 @@ const SORT_OPTIONS: Array<{ key: SortKey; label: string }> = [
 
 const ACTIVE_BOOKING_STATUSES = new Set(['PENDING', 'ACCEPTED', 'IN_PROGRESS']);
 
+const SERVICE_NAME_IMAGE_SOURCES: Record<string, ImageSourcePropType> = {
+  'AC Gas Refill & Leak Check': require('../../assets/images/cat-ac.jpg'),
+  'Split AC Foam-Jet Service': require('../../assets/images/svc-ac-foam.jpg'),
+  'Ceiling Fan & Light Fixture Setup': require('../../assets/images/svc-ceiling-fan.jpg'),
+  'Switchboard & Socket Installation': require('../../assets/images/cat-electrical.jpg'),
+  'Deep Home Cleaning (2 BHK)': require('../../assets/images/cat-cleaning.jpg'),
+  'Sofa & Upholstery Shampooing': require('../../assets/images/svc-sofa-cleaning.jpg'),
+  'Bathroom Drain Unclogging': require('../../assets/images/svc-drain-unclog.jpg'),
+  'Tap, Sink & Pipe Leak Repair': require('../../assets/images/cat-plumbing.jpg'),
+};
+
 const CATEGORY_IMAGE_SOURCES: Record<string, ImageSourcePropType> = {
   'Home Cleaning': require('../../assets/images/cat-cleaning.jpg'),
   Cleaning: require('../../assets/images/cat-cleaning.jpg'),
@@ -45,8 +56,12 @@ const CATEGORY_IMAGE_SOURCES: Record<string, ImageSourcePropType> = {
   Carpentry: require('../../assets/images/cat-carpentry.jpg'),
 };
 
-function getCategoryImageSource(category: string): ImageSourcePropType {
-  return CATEGORY_IMAGE_SOURCES[category] ?? require('../../assets/images/cat-cleaning.jpg');
+function getServiceImageSource(serviceName: string, category: string): ImageSourcePropType {
+  return (
+    SERVICE_NAME_IMAGE_SOURCES[serviceName] ??
+    CATEGORY_IMAGE_SOURCES[category] ??
+    require('../../assets/images/cat-cleaning.jpg')
+  );
 }
 
 interface AnimatedServiceCardProps {
@@ -359,7 +374,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                 >
                   <View style={styles.cardMain}>
                     <Image
-                      source={getCategoryImageSource(item.category)}
+                      source={getServiceImageSource(item.name, item.category)}
                       style={styles.cardThumb}
                       resizeMode="cover"
                     />
@@ -451,7 +466,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
 
               <ScrollView showsVerticalScrollIndicator={false}>
                 <Image
-                  source={getCategoryImageSource(detailService.category)}
+                  source={getServiceImageSource(detailService.name, detailService.category)}
                   style={styles.detailBanner}
                   resizeMode="cover"
                 />

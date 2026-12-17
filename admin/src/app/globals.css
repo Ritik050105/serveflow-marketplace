@@ -2,34 +2,34 @@
 
 @layer base {
   :root {
-    /* 70% Warm Neutrals: Canvas, Surfaces, Borders & Inks */
-    --bg-canvas: #faf7f2;
+    /* 70% Crisp Pearl & Soft Slate Neutrals */
+    --bg-canvas: #f6f8fa;
     --bg-surface: #ffffff;
-    --bg-muted: #f2ede4;
-    --bg-hover: #eae2d6;
-    --border-subtle: #e2dad0;
-    --border-input: #8c8275;
-    --ink-primary: #1e1b18;
-    --ink-secondary: #524b43;
-    --ink-muted: #685f55;
+    --bg-muted: #eef2f6;
+    --bg-hover: #e2e8f0;
+    --border-subtle: #dce3ec;
+    --border-input: #8a99ad;
+    --ink-primary: #0f172a;
+    --ink-secondary: #334155;
+    --ink-muted: #526071;
 
-    /* 20% Harbor Navy Anchor */
-    --brand-navy: #123752;
-    --brand-navy-hover: #0d293e;
-    --brand-navy-active: #091e2e;
-    --admin-rail: #0e2a3f;
-    --trust-tint: #eaf3f8;
-    --trust-tint-strong: #d5e7f2;
-    --trust-border: #b8d4e6;
-    --link-navy: #155480;
-    --inverse-text: #faf7f2;
-    --inverse-muted: #ede8e0;
-    --inverse-divider: #275170;
+    /* 20% Deep Forest Emerald Anchor */
+    --brand-navy: #0b3b36;
+    --brand-navy-hover: #082d29;
+    --brand-navy-active: #05201d;
+    --admin-rail: #072a26;
+    --trust-tint: #e6f4f1;
+    --trust-tint-strong: #cde9e2;
+    --trust-border: #a7d7ce;
+    --link-navy: #0e6ba8;
+    --inverse-text: #f8fafc;
+    --inverse-muted: #cbd5e1;
+    --inverse-divider: #165c54;
 
-    /* 10% Copper-Terracotta CTA & Destructive */
-    --cta-primary: #c2481b;
-    --cta-hover: #a43912;
-    --cta-active: #8a2e0c;
+    /* 10% Terracotta-Amber CTA & Destructive */
+    --cta-primary: #d94e1f;
+    --cta-hover: #b83e15;
+    --cta-active: #9a320e;
     --destructive: #be123c;
     --destructive-hover: #9f1239;
     --destructive-active: #881337;
@@ -38,8 +38,8 @@
   body {
     background-color: var(--bg-canvas);
     background-image:
-      radial-gradient(at 0% 0%, rgba(194, 72, 27, 0.045) 0px, transparent 46%),
-      radial-gradient(at 100% 0%, rgba(18, 55, 82, 0.055) 0px, transparent 44%);
+      radial-gradient(at 0% 0%, rgba(217, 78, 31, 0.045) 0px, transparent 46%),
+      radial-gradient(at 100% 0%, rgba(11, 59, 54, 0.06) 0px, transparent 44%);
     color: var(--ink-primary);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     -webkit-font-smoothing: antialiased;

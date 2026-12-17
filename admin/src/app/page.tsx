@@ -19,7 +19,7 @@ import {
 import { BrandLogo } from '@/components/BrandLogo';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
-import { getCategoryImage } from '@/lib/serviceImages';
+import { getServiceImage } from '@/lib/serviceImages';
 import type { ServiceItem, User } from '@/lib/types';
 
 const HOW_IT_WORKS = [
@@ -394,7 +394,7 @@ export default function ServeFlowLandingPage() {
                   <div>
                     <div className="relative h-40 w-full overflow-hidden bg-[#F2EDE4]">
                       <img
-                        src={getCategoryImage(svc.category)}
+                        src={getServiceImage(svc.name, svc.category)}
                         alt={`${svc.name} — ${svc.category}`}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />

@@ -1,62 +1,86 @@
-'use client';
+import React from 'react';
+
+interface BrandLogoProps {
+  size?: 'sm' | 'md' | 'lg';
+  tone?: 'light' | 'dark';
+  inverted?: boolean;
+  showSubtitle?: boolean;
+  subtitle?: string;
+}
+
+const SIZE_MAP = {
+  sm: { box: 'h-9 w-9', icon: 24, title: 'text-base', sub: 'text-[10px]' },
+  md: { box: 'h-10 w-10', icon: 26, title: 'text-lg', sub: 'text-[11px]' },
+  lg: { box: 'h-12 w-12', icon: 32, title: 'text-xl', sub: 'text-xs' },
+};
 
 export function BrandLogo({
   size = 'md',
+  tone = 'light',
+  inverted = false,
   showSubtitle = false,
   subtitle = 'Home Services',
-  inverted = false,
-}: {
-  size?: 'sm' | 'md' | 'lg';
-  showSubtitle?: boolean;
-  subtitle?: string;
-  inverted?: boolean;
-}) {
-  const iconBox =
-    size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-11 w-11' : 'h-9 w-9';
-  const titleSize =
-    size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-xl' : 'text-base';
-
-  const houseColor = inverted ? '#FFFFFF' : '#123752';
-  const sparkColor = inverted ? '#E06D4B' : '#C2481B';
+}: BrandLogoProps) {
+  const s = SIZE_MAP[size];
+  const isDark = tone === 'dark' || inverted;
 
   return (
-    <div className="inline-flex items-center gap-2.5">
-      <div
-        className={`${iconBox} relative flex shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-xs ring-1 ${
-          inverted
-            ? 'bg-[#123752] ring-[#275170]'
-            : 'bg-[#FAF7F2] ring-[#E2DAD0]'
+    <div className="inline-flex items-center gap-2.5 select-none">
+      <span
+        className={`inline-flex ${s.box} shrink-0 items-center justify-center rounded-xl border shadow-xs ${
+          isDark
+            ? 'border-[#165C54] bg-[#072A26]'
+            : 'border-[#DCE3EC] bg-[#0B3B36]'
         }`}
       >
-        <svg viewBox="0 0 36 36" className="h-[74%] w-[74%]" fill="none" aria-hidden="true">
-          <path
-            d="M6.5 16.5L18 7L29.5 16.5V27.5C29.5 28.8807 28.3807 30 27 30H9C7.61929 30 6.5 28.8807 6.5 27.5V16.5Z"
-            stroke={houseColor}
-            strokeWidth="2.3"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M11.5 21.5C14 21.5 14.8 24.5 17.5 24.5C20.2 24.5 21.4 18.8 24.5 17.5"
-            stroke={sparkColor}
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx="25.2" cy="17.2" r="1.8" fill={sparkColor} />
-        </svg>
-      </div>
-      <div className="leading-tight">
-        <span
-          className={`${titleSize} font-bold tracking-tight ${
-            inverted ? 'text-[#FFFFFF]' : 'text-[#123752]'
-          }`}
+        {/* Symbol + Alphanumeric SF Monogram */}
+        <svg
+          width={s.icon}
+          height={s.icon}
+          viewBox="0 0 36 36"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
         >
-          Serve<span className={inverted ? 'text-[#E06D4B]' : 'text-[#C2481B]'}>Flow</span>
-        </span>
+          {/* Geometric House-Shield Symbol */}
+          <path
+            d="M18 3.5L31 11.2V24.8L18 32.5L5 24.8V11.2L18 3.5Z"
+            stroke="#A7D7CE"
+            strokeWidth="1.75"
+            fill="#072A26"
+          />
+          {/* Alphanumeric SF Monogram */}
+          <text
+            x="18"
+            y="22.5"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="13.5"
+            fontWeight="800"
+            fontFamily="system-ui, -apple-system, sans-serif"
+            letterSpacing="-0.5"
+          >
+            SF
+          </text>
+          {/* Terracotta-Amber Accent Dot */}
+          <circle cx="27.5" cy="9.5" r="2.6" fill="#D94E1F" />
+        </svg>
+      </span>
+
+      <div className="leading-tight">
+        <div className="flex items-baseline gap-1">
+          <span
+            className={`${s.title} font-bold tracking-tight ${
+              isDark ? 'text-[#F8FAFC]' : 'text-[#0F172A]'
+            }`}
+          >
+            Serve<span className={isDark ? 'text-[#FB923C]' : 'text-[#D94E1F]'}>Flow</span>
+          </span>
+        </div>
         {showSubtitle && (
           <p
-            className={`text-[11px] font-medium ${
-              inverted ? 'text-[#EDE8E0]' : 'text-[#685F55]'
+            className={`${s.sub} font-medium ${
+              isDark ? 'text-[#CBD5E1]' : 'text-[#526071]'
             }`}
           >
             {subtitle}

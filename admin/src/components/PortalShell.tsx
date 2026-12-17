@@ -301,14 +301,20 @@ export function PortalShell({
             )}
             {!user && (
               <>
-                <Link href="/signup?role=PROVIDER" className="transition hover:text-[#155480]">
+                <Link href="/signup?role=PROVIDER" className="transition hover:text-[#0E6BA8]">
                   Join as Provider
                 </Link>
-                <Link href="/login" className="transition hover:text-[#155480]">
+                <Link href="/login" className="transition hover:text-[#0E6BA8]">
                   Sign in
                 </Link>
               </>
             )}
+            <Link href="/terms" className="transition hover:text-[#0E6BA8]">
+              Terms
+            </Link>
+            <Link href="/privacy" className="transition hover:text-[#0E6BA8]">
+              Privacy
+            </Link>
           </div>
         </div>
       </footer>

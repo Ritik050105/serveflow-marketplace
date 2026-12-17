@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, ApiError, getStoredToken, getStoredUser } from '@/lib/api';
-import { getCategoryImage } from '@/lib/serviceImages';
+import { getServiceImage } from '@/lib/serviceImages';
 import type { BookingItem, ServiceItem, ServiceReviewItem, User } from '@/lib/types';
 
 const FALLBACK_SLOTS = [
@@ -616,7 +616,7 @@ export default function CustomerExplorePage() {
                 <div>
                   <div className="relative h-36 w-full overflow-hidden bg-[#F2EDE4]">
                     <img
-                      src={getCategoryImage(svc.category)}
+                      src={getServiceImage(svc.name, svc.category)}
                       alt={`${svc.name} — ${svc.category}`}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -701,7 +701,7 @@ export default function CustomerExplorePage() {
           >
             <div className="relative mb-4 h-40 w-full overflow-hidden rounded-xl bg-[#F2EDE4]">
               <img
-                src={getCategoryImage(detailService.category)}
+                src={getServiceImage(detailService.name, detailService.category)}
                 alt={`${detailService.name} — ${detailService.category}`}
                 className="h-full w-full object-cover"
               />

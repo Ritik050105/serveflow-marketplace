@@ -99,18 +99,74 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="bg-dot-grid flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="material-card animate-fade-up w-full max-w-md rounded-2xl p-8">
-        <div className="mb-6">
+    <div className="grid min-h-screen lg:grid-cols-12">
+      {/* Left 20% Deep Forest Emerald Editorial Panel */}
+      <div className="hidden flex-col justify-between bg-[#0B3B36] p-10 text-[#F8FAFC] lg:col-span-5 lg:flex">
+        <div>
           <Link href="/">
-            <BrandLogo size="md" showSubtitle subtitle="Create your account" />
+            <BrandLogo size="md" tone="dark" showSubtitle subtitle="On-Demand Home Services" />
           </Link>
         </div>
 
-        <h1 className="text-xl font-bold tracking-tight text-[#1E1B18]">Join ServeFlow</h1>
-        <p className="mt-1 text-xs text-[#524B43]">
-          Book trusted home services or register as a verified service pro.
-        </p>
+        <div className="my-8 space-y-6">
+          <div className="overflow-hidden rounded-2xl border border-[#165C54] bg-[#072A26] shadow-lg">
+            <img
+              src="/images/hero-home.jpg"
+              alt="ServeFlow verified home service specialist"
+              className="h-48 w-full object-cover"
+            />
+            <div className="p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FB923C]">
+                Trusted Local Marketplace
+              </p>
+              <h2 className="mt-1 text-xl font-bold leading-snug text-[#F8FAFC]">
+                Join thousands of homeowners &amp; vetted service pros.
+              </h2>
+            </div>
+          </div>
+
+          <ul className="space-y-3 text-sm text-[#CBD5E1]">
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#D94E1F]" />
+              <span>Book vetted pros in seconds with 2-hour arrival windows</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#D94E1F]" />
+              <span>Transparent upfront pricing &amp; live job status tracking</span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#D94E1F]" />
+              <span>Providers keep full schedule control with conflict-free slots</span>
+            </li>
+          </ul>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#165C54] pt-4 text-xs text-[#CBD5E1]">
+          <span>© {new Date().getFullYear()} ServeFlow</span>
+          <div className="flex items-center gap-4">
+            <Link href="/terms" className="hover:text-white">
+              Terms
+            </Link>
+            <Link href="/privacy" className="hover:text-white">
+              Privacy
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Right Signup Form Panel */}
+      <div className="bg-dot-grid flex items-center justify-center px-4 py-10 lg:col-span-7">
+        <div className="material-card animate-fade-up w-full max-w-md rounded-2xl p-8">
+          <div className="mb-5 lg:hidden">
+            <Link href="/">
+              <BrandLogo size="md" showSubtitle subtitle="Create your account" />
+            </Link>
+          </div>
+
+          <h1 className="text-xl font-bold tracking-tight text-[#0F172A]">Join ServeFlow</h1>
+          <p className="mt-1 text-xs text-[#526071]">
+            Book trusted home services or register as a verified service pro.
+          </p>
 
         {error && (
           <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-medium text-[#BE123C]">
@@ -253,15 +309,27 @@ export default function SignupPage() {
             {loading ? 'Creating account...' : 'Create Account'}
             {!loading && <ArrowRight className="h-4 w-4" />}
           </button>
+          <p className="text-center text-[11px] text-[#526071]">
+            By creating an account, you agree to our{' '}
+            <Link href="/terms" className="font-semibold text-[#0E6BA8] underline hover:text-[#0B3B36]">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy" className="font-semibold text-[#0E6BA8] underline hover:text-[#0B3B36]">
+              Privacy Policy
+            </Link>
+            .
+          </p>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#E2DAD0] pt-4 text-xs">
-          <span className="text-[#524B43]">Already have an account?</span>
-          <Link href="/login" className="font-semibold text-[#155480] hover:text-[#123752]">
+        <div className="mt-5 flex items-center justify-between border-t border-[#DCE3EC] pt-4 text-xs">
+          <span className="text-[#526071]">Already have an account?</span>
+          <Link href="/login" className="font-semibold text-[#0E6BA8] hover:text-[#0B3B36]">
             Sign in →
           </Link>
         </div>
       </div>
+    </div>
     </div>
   );
 }

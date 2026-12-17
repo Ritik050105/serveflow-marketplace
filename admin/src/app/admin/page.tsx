@@ -377,6 +377,88 @@ export default function AdminOverviewPage() {
                   </div>
                 )}
               </div>
+
+              {/* Fulfillment & Revenue Analytics Chart Card */}
+              <div className="material-card rounded-2xl p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#0F172A]">
+                      Fulfillment &amp; Completion Analytics
+                    </h2>
+                    <p className="text-xs text-[#526071]">
+                      Live completion rate, active pipeline share &amp; average ticket value
+                    </p>
+                  </div>
+                  <span className="rounded-lg border border-[#A7D7CE] bg-[#E6F4F1] px-2.5 py-1 text-xs font-bold text-[#0B3B36] tabular-nums">
+                    {metrics.totalBookings > 0
+                      ? `${Math.round(((metrics.bookingsByStatus.COMPLETED ?? 0) / metrics.totalBookings) * 100)}%`
+                      : '0%'}{' '}
+                    Completion
+                  </span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-[#DCE3EC] bg-[#EEF2F6]/65 p-3.5">
+                    <p className="text-[11px] font-medium text-[#526071]">Avg Completed Ticket</p>
+                    <p className="mt-1 text-xl font-bold text-[#0F172A] tabular-nums">
+                      $
+                      {(metrics.bookingsByStatus.COMPLETED ?? 0) > 0
+                        ? Math.round(metrics.completedRevenue / (metrics.bookingsByStatus.COMPLETED ?? 1))
+                        : 0}
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                      <div className="h-full w-3/4 rounded-full bg-[#0B3B36]" />
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#DCE3EC] bg-[#EEF2F6]/65 p-3.5">
+                    <p className="text-[11px] font-medium text-[#526071]">Active In-Flight Jobs</p>
+                    <p className="mt-1 text-xl font-bold text-[#0F172A] tabular-nums">
+                      {(metrics.bookingsByStatus.ACCEPTED ?? 0) +
+                        (metrics.bookingsByStatus.IN_PROGRESS ?? 0)}
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                      <div
+                        className="h-full rounded-full bg-[#D94E1F]"
+                        style={{
+                          width: `${
+                            metrics.totalBookings > 0
+                              ? Math.min(
+                                  100,
+                                  Math.round(
+                                    (((metrics.bookingsByStatus.ACCEPTED ?? 0) +
+                                      (metrics.bookingsByStatus.IN_PROGRESS ?? 0)) /
+                                      metrics.totalBookings) *
+                                      100,
+                                  ),
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#DCE3EC] bg-[#EEF2F6]/65 p-3.5">
+                    <p className="text-[11px] font-medium text-[#526071]">Catalog Utilization</p>
+                    <p className="mt-1 text-xl font-bold text-[#0F172A] tabular-nums">
+                      {metrics.activeServices}/{metrics.totalServices} Active
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                      <div
+                        className="h-full rounded-full bg-[#0D9488]"
+                        style={{
+                          width: `${
+                            metrics.totalServices > 0
+                              ? Math.round((metrics.activeServices / metrics.totalServices) * 100)
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="space-y-5">
@@ -460,6 +542,88 @@ export default function AdminOverviewPage() {
                     ))}
                   </div>
                 )}
+              </div>
+
+              {/* Fulfillment & Revenue Analytics Chart Card */}
+              <div className="material-card rounded-2xl p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#0F172A]">
+                      Fulfillment &amp; Completion Analytics
+                    </h2>
+                    <p className="text-xs text-[#526071]">
+                      Live completion rate, active pipeline share &amp; average ticket value
+                    </p>
+                  </div>
+                  <span className="rounded-lg border border-[#A7D7CE] bg-[#E6F4F1] px-2.5 py-1 text-xs font-bold text-[#0B3B36] tabular-nums">
+                    {metrics.totalBookings > 0
+                      ? `${Math.round(((metrics.bookingsByStatus.COMPLETED ?? 0) / metrics.totalBookings) * 100)}%`
+                      : '0%'}{' '}
+                    Completion
+                  </span>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-[#DCE3EC] bg-[#EEF2F6]/65 p-3.5">
+                    <p className="text-[11px] font-medium text-[#526071]">Avg Completed Ticket</p>
+                    <p className="mt-1 text-xl font-bold text-[#0F172A] tabular-nums">
+                      $
+                      {(metrics.bookingsByStatus.COMPLETED ?? 0) > 0
+                        ? Math.round(metrics.completedRevenue / (metrics.bookingsByStatus.COMPLETED ?? 1))
+                        : 0}
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                      <div className="h-full w-3/4 rounded-full bg-[#0B3B36]" />
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#DCE3EC] bg-[#EEF2F6]/65 p-3.5">
+                    <p className="text-[11px] font-medium text-[#526071]">Active In-Flight Jobs</p>
+                    <p className="mt-1 text-xl font-bold text-[#0F172A] tabular-nums">
+                      {(metrics.bookingsByStatus.ACCEPTED ?? 0) +
+                        (metrics.bookingsByStatus.IN_PROGRESS ?? 0)}
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                      <div
+                        className="h-full rounded-full bg-[#D94E1F]"
+                        style={{
+                          width: `${
+                            metrics.totalBookings > 0
+                              ? Math.min(
+                                  100,
+                                  Math.round(
+                                    (((metrics.bookingsByStatus.ACCEPTED ?? 0) +
+                                      (metrics.bookingsByStatus.IN_PROGRESS ?? 0)) /
+                                      metrics.totalBookings) *
+                                      100,
+                                  ),
+                                )
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#DCE3EC] bg-[#EEF2F6]/65 p-3.5">
+                    <p className="text-[11px] font-medium text-[#526071]">Catalog Utilization</p>
+                    <p className="mt-1 text-xl font-bold text-[#0F172A] tabular-nums">
+                      {metrics.activeServices}/{metrics.totalServices} Active
+                    </p>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#DCE3EC]">
+                      <div
+                        className="h-full rounded-full bg-[#0D9488]"
+                        style={{
+                          width: `${
+                            metrics.totalServices > 0
+                              ? Math.round((metrics.activeServices / metrics.totalServices) * 100)
+                              : 0
+                          }%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
