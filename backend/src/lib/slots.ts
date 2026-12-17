@@ -43,6 +43,8 @@ export function isValidScheduledDate(dateStr: string): boolean {
   }
 
   const now = new Date();
-  const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  return parsed >= todayUtc;
+  const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  // Allow 1-day UTC-west tolerance so evening bookings in Americas timezones aren't rejected after UTC midnight.
+  const minAllowedUtc = todayUtc - 86_400_000;
+  return parsed.getTime() >= minAllowedUtc;
 }

@@ -226,16 +226,66 @@ router.post('/', authenticate, requireRole(Role.CUSTOMER), async (req, res, next
   }
 });
 
+type HydratedBooking = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
+
+async function enrichBookingsWithProviderStats(bookings: HydratedBooking[]) {
+  const providerIds = Array.from(
+    new Set(bookings.map((b) => b.provider?.id).filter((id): id is string => Boolean(id))),
+  );
+  if (providerIds.length === 0) return bookings;
+
+  const providerBookings = await prisma.booking.findMany({
+    where: { providerId: { in: providerIds } },
+    select: {
+      providerId: true,
+      status: true,
+      review: { select: { rating: true } },
+    },
+  });
+
+  const statsMap = new Map<string, { completedJobs: number; ratings: number[] }>();
+  for (const pb of providerBookings) {
+    if (!pb.providerId) continue;
+    const entry = statsMap.get(pb.providerId) ?? { completedJobs: 0, ratings: [] };
+    if (pb.status === BookingStatus.COMPLETED) {
+      entry.completedJobs += 1;
+    }
+    if (typeof pb.review?.rating === 'number') {
+      entry.ratings.push(pb.review.rating);
+    }
+    statsMap.set(pb.providerId, entry);
+  }
+
+  return bookings.map((b) => {
+    if (!b.provider) return b;
+    const entry = statsMap.get(b.provider.id);
+    const completedJobs = entry?.completedJobs ?? 0;
+    const avgRating =
+      entry && entry.ratings.length > 0
+        ? Number((entry.ratings.reduce((sum, r) => sum + r, 0) / entry.ratings.length).toFixed(1))
+        : null;
+    return {
+      ...b,
+      provider: {
+        ...b.provider,
+        avgRating,
+        completedJobs,
+      },
+    };
+  });
+}
+
 router.get('/my', authenticate, async (req, res, next) => {
   try {
     const user = req.user!;
 
     if (user.role === Role.CUSTOMER) {
-      const bookings = await prisma.booking.findMany({
+      const rawBookings = await prisma.booking.findMany({
         where: { customerId: user.id },
         include: bookingInclude,
         orderBy: [{ createdAt: 'desc' }],
       });
+      const bookings = await enrichBookingsWithProviderStats(rawBookings);
       res.json({ bookings });
       return;
     }
@@ -250,7 +300,7 @@ router.get('/my', authenticate, async (req, res, next) => {
         return;
       }
 
-      const [incoming, assigned] = await Promise.all([
+      const [incoming, rawAssigned] = await Promise.all([
         prisma.booking.findMany({
           where: {
             status: BookingStatus.PENDING,
@@ -266,6 +316,7 @@ router.get('/my', authenticate, async (req, res, next) => {
         }),
       ]);
 
+      const assigned = await enrichBookingsWithProviderStats(rawAssigned);
       res.json({
         providerStatus: user.providerStatus,
         incoming,
@@ -274,10 +325,11 @@ router.get('/my', authenticate, async (req, res, next) => {
       return;
     }
 
-    const bookings = await prisma.booking.findMany({
+    const rawBookings = await prisma.booking.findMany({
       include: bookingInclude,
       orderBy: [{ createdAt: 'desc' }],
     });
+    const bookings = await enrichBookingsWithProviderStats(rawBookings);
     res.json({ bookings });
   } catch (err) {
     next(err);

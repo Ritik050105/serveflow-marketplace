@@ -72,13 +72,30 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
   };
   const nextUuid = () => `00000000-0000-4000-8000-${String(idCounter++).padStart(12, '0')}`;
 
-  function pickSelect<T extends Record<string, any>>(row: T, select?: Record<string, boolean>) {
+  function pickSelect<T extends Record<string, any>>(row: T, select?: Record<string, any>) {
     if (!select) return { ...row };
     const out: Record<string, any> = {};
     for (const key of Object.keys(select)) {
-      if (select[key]) out[key] = row[key];
+      if (select[key] && key in row) out[key] = row[key];
     }
     return out;
+  }
+
+  function hydrateReview(r: StoreReview, select?: Record<string, any>) {
+    const result: Record<string, any> = select ? pickSelect(r, select) : { ...r };
+    if (select?.customer) {
+      const cust = store.users.find((u) => u.id === r.customerId) ?? null;
+      result.customer = cust ? pickSelect(cust, select.customer.select) : null;
+    }
+    if (select?.booking) {
+      const bk = store.bookings.find((b) => b.id === r.bookingId) ?? null;
+      if (bk) {
+        result.booking = hydrateBooking(bk, select.booking.select ?? select.booking.include);
+      } else {
+        result.booking = null;
+      }
+    }
+    return result;
   }
 
   function hydrateBooking(b: StoreBooking, include?: Record<string, any>) {
@@ -96,7 +113,33 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
       result.provider = prov ? pickSelect(prov, include.provider.select) : null;
     }
     if (include?.review) {
-      result.review = store.reviews.find((r) => r.bookingId === b.id) ?? null;
+      const rev = store.reviews.find((r) => r.bookingId === b.id) ?? null;
+      result.review = rev ? hydrateReview(rev, include.review.select) : null;
+    }
+    return result;
+  }
+
+  function hydrateService(s: StoreService, include?: Record<string, any>, select?: Record<string, any>) {
+    const result: Record<string, any> = select ? pickSelect(s, select) : { ...s };
+    if (include?.bookings) {
+      let bookings = store.bookings.filter((b) => b.serviceId === s.id);
+      if (include.bookings.where) {
+        bookings = bookings.filter((b) => matchBookingWhere(b, include.bookings.where));
+      }
+      if (include.bookings.orderBy?.createdAt === 'desc') {
+        bookings = [...bookings].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      }
+      if (typeof include.bookings.take === 'number') {
+        bookings = bookings.slice(0, include.bookings.take);
+      }
+      result.bookings = bookings.map((b) =>
+        hydrateBooking(b, include.bookings.select ?? include.bookings.include),
+      );
+    }
+    if (include?._count?.select?.bookings) {
+      result._count = {
+        bookings: store.bookings.filter((b) => b.serviceId === s.id).length,
+      };
     }
     return result;
   }
@@ -107,8 +150,19 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
       if (typeof where.id === 'object' && where.id.not && b.id === where.id.not) return false;
     }
     if (where.customerId && b.customerId !== where.customerId) return false;
-    if ('providerId' in where && b.providerId !== where.providerId) return false;
-    if (where.serviceId && b.serviceId !== where.serviceId) return false;
+    if ('providerId' in where) {
+      if (where.providerId && typeof where.providerId === 'object' && Array.isArray(where.providerId.in)) {
+        if (!b.providerId || !where.providerId.in.includes(b.providerId)) return false;
+      } else if (b.providerId !== where.providerId) {
+        return false;
+      }
+    }
+    if (where.serviceId) {
+      if (typeof where.serviceId === 'string' && b.serviceId !== where.serviceId) return false;
+      if (typeof where.serviceId === 'object' && Array.isArray(where.serviceId.in)) {
+        if (!where.serviceId.in.includes(b.serviceId)) return false;
+      }
+    }
     if (where.scheduledDate && b.scheduledDate !== where.scheduledDate) return false;
     if (where.timeSlot && b.timeSlot !== where.timeSlot) return false;
     if (where.status) {
@@ -117,6 +171,10 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
         if (where.status.not && b.status === where.status.not) return false;
         if (where.status.in && !where.status.in.includes(b.status)) return false;
       }
+    }
+    if (where.review?.isNot === null) {
+      const hasReview = store.reviews.some((r) => r.bookingId === b.id);
+      if (!hasReview) return false;
     }
     return true;
   }
@@ -133,22 +191,34 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
         );
         return found ? pickSelect(found, select) : null;
       }),
-      findMany: vi.fn(async ({ where = {}, select }: any = {}) => {
-        const rows = store.users.filter((u) => {
+      findMany: vi.fn(async ({ where = {}, select, orderBy }: any = {}) => {
+        let rows = store.users.filter((u) => {
           if (where.role && u.role !== where.role) return false;
           if (where.providerStatus && u.providerStatus !== where.providerStatus) return false;
           return true;
         });
+        if (orderBy?.createdAt === 'desc') {
+          rows = [...rows].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        }
         return rows.map((u) => {
           const picked = pickSelect(u, select);
           if (select?.providerBookings) {
             picked.providerBookings = store.bookings
               .filter((b) => b.providerId === u.id)
-              .map((b) => ({
-                id: b.id,
-                status: b.status,
-                review: store.reviews.find((r) => r.bookingId === b.id) ?? null,
-              }));
+              .map((b) =>
+                hydrateBooking(b, select.providerBookings.select ?? select.providerBookings.include),
+              );
+          }
+          if (select?.customerBookings) {
+            let custBookings = store.bookings.filter((b) => b.customerId === u.id);
+            if (select.customerBookings.orderBy?.createdAt === 'desc') {
+              custBookings = [...custBookings].sort(
+                (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+              );
+            }
+            picked.customerBookings = custBookings.map((b) =>
+              hydrateBooking(b, select.customerBookings.select ?? select.customerBookings.include),
+            );
           }
           return picked;
         });
@@ -184,8 +254,8 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
       }),
     },
     service: {
-      findMany: vi.fn(async ({ where = {} }: any = {}) => {
-        return store.services.filter((s) => {
+      findMany: vi.fn(async ({ where = {}, include, select, distinct }: any = {}) => {
+        let rows = store.services.filter((s) => {
           if (where.isActive !== undefined && s.isActive !== where.isActive) return false;
           if (where.category?.equals) {
             if (s.category.toLowerCase() !== where.category.equals.toLowerCase()) return false;
@@ -200,9 +270,19 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
           }
           return true;
         });
+        if (Array.isArray(distinct) && distinct.includes('category')) {
+          const seen = new Set<string>();
+          rows = rows.filter((s) => {
+            if (seen.has(s.category)) return false;
+            seen.add(s.category);
+            return true;
+          });
+        }
+        return rows.map((s) => hydrateService(s, include, select));
       }),
-      findUnique: vi.fn(async ({ where }: any) => {
-        return store.services.find((s) => s.id === where.id) ?? null;
+      findUnique: vi.fn(async ({ where, include, select }: any) => {
+        const found = store.services.find((s) => s.id === where.id) ?? null;
+        return found ? hydrateService(found, include, select) : null;
       }),
       create: vi.fn(async ({ data }: any) => {
         const svc: StoreService = {
@@ -286,7 +366,16 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
       }),
     },
     review: {
-      findMany: vi.fn(async () => []),
+      findMany: vi.fn(async ({ take, orderBy, select, include }: any = {}) => {
+        let rows = [...store.reviews];
+        if (orderBy?.createdAt === 'desc') {
+          rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+        }
+        if (typeof take === 'number') {
+          rows = rows.slice(0, take);
+        }
+        return rows.map((r) => hydrateReview(r, select ?? include));
+      }),
       create: vi.fn(async ({ data }: any) => {
         const review: StoreReview = {
           id: nextUuid(),
@@ -311,6 +400,7 @@ vi.mock('../src/lib/prisma', () => ({
 
 import app from '../src/app';
 import { signToken } from '../src/middleware/auth';
+import { isValidScheduledDate } from '../src/lib/slots';
 
 function futureDate(daysAhead = 3): string {
   const d = new Date();
@@ -629,5 +719,231 @@ describe('Service Marketplace API', () => {
     expect(metricsRes.body.metrics.totalServices).toBe(2);
     expect(metricsRes.body.metrics.activeProviders).toBe(2);
     expect(metricsRes.body.metrics.pendingProviders).toBe(1);
+    expect(metricsRes.body.metrics.todaysScheduledCount).toBe(0);
+    expect(Array.isArray(metricsRes.body.metrics.topProviders)).toBe(true);
+    expect(metricsRes.body.metrics.topProviders).toHaveLength(2);
+  });
+
+  it('sorts services and enriches avgRating, reviewCount, and bookingCount', async () => {
+    const date1 = futureDate(2);
+    const date2 = futureDate(3);
+
+    // Book Tap Leak Repair twice: 1 completed + reviewed (rating 4), 1 cancelled
+    const b1 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        serviceId: plumbingServiceId,
+        address: '100 First St',
+        scheduledDate: date1,
+        timeSlot: '09:00-11:00',
+      });
+    const b2 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customer2Token}`)
+      .send({
+        serviceId: plumbingServiceId,
+        address: '200 Second St',
+        scheduledDate: date2,
+        timeSlot: '09:00-11:00',
+      });
+    await request(app)
+      .patch(`/api/bookings/${b2.body.booking.id}/cancel`)
+      .set('Authorization', `Bearer ${customer2Token}`);
+
+    // Complete and review Tap Leak Repair (rating 4)
+    await request(app)
+      .patch(`/api/bookings/${b1.body.booking.id}/accept`)
+      .set('Authorization', `Bearer ${provider1Token}`);
+    await request(app)
+      .patch(`/api/bookings/${b1.body.booking.id}/start`)
+      .set('Authorization', `Bearer ${provider1Token}`);
+    await request(app)
+      .patch(`/api/bookings/${b1.body.booking.id}/complete`)
+      .set('Authorization', `Bearer ${provider1Token}`);
+    await request(app)
+      .post(`/api/bookings/${b1.body.booking.id}/review`)
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ rating: 4, comment: 'Quick fix' });
+
+    // Book & complete Deep Home Cleaning twice with ratings 5 and 4 -> avg 4.5
+    const c1 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        serviceId: cleaningServiceId,
+        address: '300 Third St',
+        scheduledDate: date1,
+        timeSlot: '14:00-16:00',
+      });
+    const c2 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customer2Token}`)
+      .send({
+        serviceId: cleaningServiceId,
+        address: '400 Fourth St',
+        scheduledDate: date2,
+        timeSlot: '14:00-16:00',
+      });
+
+    for (const [bkRes, tok, rating] of [
+      [c1, customerToken, 5],
+      [c2, customer2Token, 4],
+    ] as const) {
+      const id = bkRes.body.booking.id;
+      await request(app).patch(`/api/bookings/${id}/accept`).set('Authorization', `Bearer ${provider2Token}`);
+      await request(app).patch(`/api/bookings/${id}/start`).set('Authorization', `Bearer ${provider2Token}`);
+      await request(app).patch(`/api/bookings/${id}/complete`).set('Authorization', `Bearer ${provider2Token}`);
+      await request(app)
+        .post(`/api/bookings/${id}/review`)
+        .set('Authorization', `Bearer ${tok}`)
+        .send({ rating, comment: 'Great job!' });
+    }
+
+    // price_asc: Tap Leak Repair (35) before Deep Home Cleaning (79)
+    const ascRes = await request(app).get('/api/services?sort=price_asc');
+    expect(ascRes.status).toBe(200);
+    expect(ascRes.body.services.map((s: any) => s.name)).toEqual([
+      'Tap Leak Repair',
+      'Deep Home Cleaning',
+    ]);
+    expect(ascRes.body.services[0]).toMatchObject({
+      avgRating: 4,
+      reviewCount: 1,
+      bookingCount: 1,
+    });
+    expect(ascRes.body.services[1]).toMatchObject({
+      avgRating: 4.5,
+      reviewCount: 2,
+      bookingCount: 2,
+    });
+
+    // price_desc: Deep Home Cleaning (79) before Tap Leak Repair (35)
+    const descRes = await request(app).get('/api/services?sort=price_desc');
+    expect(descRes.status).toBe(200);
+    expect(descRes.body.services.map((s: any) => s.name)).toEqual([
+      'Deep Home Cleaning',
+      'Tap Leak Repair',
+    ]);
+
+    // rating_desc: Deep Home Cleaning (4.5) before Tap Leak Repair (4)
+    const ratingRes = await request(app).get('/api/services?sort=rating_desc');
+    expect(ratingRes.status).toBe(200);
+    expect(ratingRes.body.services.map((s: any) => s.name)).toEqual([
+      'Deep Home Cleaning',
+      'Tap Leak Repair',
+    ]);
+
+    // GET /api/services/:id includes stats on service object and reviews array
+    const detailRes = await request(app).get(`/api/services/${cleaningServiceId}`);
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.service).toMatchObject({
+      id: cleaningServiceId,
+      avgRating: 4.5,
+      reviewCount: 2,
+      bookingCount: 2,
+    });
+    expect(detailRes.body.reviews).toHaveLength(2);
+  });
+
+  it('enriches provider avgRating & completedJobs in /api/bookings/my and admin endpoints', async () => {
+    const todayStr = futureDate(0);
+    const futureStr = futureDate(2);
+
+    // Create 2 bookings for customer1 assigned to provider1: 1 completed+reviewed today, 1 accepted future
+    const b1 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        serviceId: plumbingServiceId,
+        address: '101 Oak St',
+        scheduledDate: todayStr,
+        timeSlot: '09:00-11:00',
+      });
+    const b2 = await request(app)
+      .post('/api/bookings')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({
+        serviceId: cleaningServiceId,
+        address: '101 Oak St',
+        scheduledDate: futureStr,
+        timeSlot: '11:00-13:00',
+      });
+
+    const b1Id = b1.body.booking.id;
+    const b2Id = b2.body.booking.id;
+
+    await request(app).patch(`/api/bookings/${b1Id}/accept`).set('Authorization', `Bearer ${provider1Token}`);
+    await request(app).patch(`/api/bookings/${b1Id}/start`).set('Authorization', `Bearer ${provider1Token}`);
+    await request(app).patch(`/api/bookings/${b1Id}/complete`).set('Authorization', `Bearer ${provider1Token}`);
+    await request(app)
+      .post(`/api/bookings/${b1Id}/review`)
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ rating: 5, comment: 'Excellent work' });
+
+    await request(app).patch(`/api/bookings/${b2Id}/accept`).set('Authorization', `Bearer ${provider1Token}`);
+
+    // Customer /api/bookings/my should enrich provider stats and include durationMinutes
+    const custMyRes = await request(app)
+      .get('/api/bookings/my')
+      .set('Authorization', `Bearer ${customerToken}`);
+    expect(custMyRes.status).toBe(200);
+    expect(custMyRes.body.bookings).toHaveLength(2);
+    for (const bk of custMyRes.body.bookings) {
+      expect(typeof bk.service.durationMinutes).toBe('number');
+      expect(bk.provider).toMatchObject({
+        name: 'Provider One',
+        avgRating: 5,
+        completedJobs: 1,
+      });
+    }
+
+    // Provider /api/bookings/my should enrich assigned bookings
+    const provMyRes = await request(app)
+      .get('/api/bookings/my')
+      .set('Authorization', `Bearer ${provider1Token}`);
+    expect(provMyRes.status).toBe(200);
+    expect(provMyRes.body.assigned).toHaveLength(2);
+    expect(provMyRes.body.assigned[0].provider).toMatchObject({
+      avgRating: 5,
+      completedJobs: 1,
+    });
+
+    // Admin metrics should reflect todaysScheduledCount and topProviders ordering
+    const metricsRes = await request(app)
+      .get('/api/admin/metrics')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(metricsRes.status).toBe(200);
+    expect(metricsRes.body.metrics.todaysScheduledCount).toBe(1);
+    expect(metricsRes.body.metrics.topProviders[0]).toMatchObject({
+      name: 'Provider One',
+      completedJobs: 1,
+      avgRating: 5,
+    });
+
+    // Admin customers should include recentBookings
+    const customersRes = await request(app)
+      .get('/api/admin/customers')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(customersRes.status).toBe(200);
+    const cust1 = customersRes.body.customers.find((c: any) => c.email === 'customer@demo.com');
+    expect(cust1.recentBookings).toHaveLength(2);
+    expect(cust1.recentBookings[0]).toHaveProperty('serviceName');
+    expect(cust1.recentBookings[0]).toHaveProperty('category');
+    expect(cust1.recentBookings[0]).toHaveProperty('timeSlot');
+  });
+
+  it('allows a 1-day UTC-west tolerance in isValidScheduledDate', () => {
+    const yesterdayUtc = futureDate(-1);
+    const twoDaysAgoUtc = futureDate(-2);
+    const todayUtc = futureDate(0);
+    const tomorrowUtc = futureDate(1);
+
+    expect(isValidScheduledDate(yesterdayUtc)).toBe(true);
+    expect(isValidScheduledDate(todayUtc)).toBe(true);
+    expect(isValidScheduledDate(tomorrowUtc)).toBe(true);
+    expect(isValidScheduledDate(twoDaysAgoUtc)).toBe(false);
+    expect(isValidScheduledDate('2025-02-30')).toBe(false);
+    expect(isValidScheduledDate('not-a-date')).toBe(false);
   });
 });

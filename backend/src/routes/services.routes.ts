@@ -1,11 +1,26 @@
 import { Router } from 'express';
-import { Prisma, Role } from '@prisma/client';
+import { BookingStatus, Prisma, Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
 import { authenticate, requireRole } from '../middleware/auth';
 
 const router = Router();
+
+function computeServiceStats(
+  bookings: Array<{ status: BookingStatus; review: { rating: number } | null }>,
+) {
+  const ratings = bookings
+    .map((b) => b.review?.rating)
+    .filter((r): r is number => typeof r === 'number');
+  const reviewCount = ratings.length;
+  const avgRating =
+    reviewCount > 0
+      ? Number((ratings.reduce((sum, r) => sum + r, 0) / reviewCount).toFixed(1))
+      : null;
+  const bookingCount = bookings.filter((b) => b.status !== BookingStatus.CANCELLED).length;
+  return { avgRating, reviewCount, bookingCount };
+}
 
 const serviceCreateSchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -22,6 +37,7 @@ router.get('/', async (req, res, next) => {
   try {
     const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const sort = typeof req.query.sort === 'string' ? req.query.sort.trim() : '';
 
     const where: Prisma.ServiceWhereInput = {
       isActive: true,
@@ -39,9 +55,50 @@ router.get('/', async (req, res, next) => {
       ];
     }
 
-    const services = await prisma.service.findMany({
+    const rawServices = await prisma.service.findMany({
       where,
+      include: {
+        bookings: {
+          select: {
+            status: true,
+            review: { select: { rating: true } },
+          },
+        },
+      },
       orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    });
+
+    const services = rawServices.map(({ bookings, ...svc }) => ({
+      ...svc,
+      ...computeServiceStats(bookings),
+    }));
+
+    services.sort((a, b) => {
+      switch (sort) {
+        case 'featured':
+          return (
+            b.bookingCount - a.bookingCount ||
+            (b.avgRating ?? -1) - (a.avgRating ?? -1) ||
+            a.category.localeCompare(b.category) ||
+            a.name.localeCompare(b.name)
+          );
+        case 'price_asc':
+          return a.basePrice - b.basePrice || a.name.localeCompare(b.name);
+        case 'price_desc':
+          return b.basePrice - a.basePrice || a.name.localeCompare(b.name);
+        case 'duration_asc':
+          return a.durationMinutes - b.durationMinutes || a.name.localeCompare(b.name);
+        case 'rating_desc':
+          return (
+            (b.avgRating ?? -1) - (a.avgRating ?? -1) ||
+            b.reviewCount - a.reviewCount ||
+            a.name.localeCompare(b.name)
+          );
+        case 'name_asc':
+          return a.name.localeCompare(b.name);
+        default:
+          return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+      }
     });
 
     res.json({ services });
@@ -67,11 +124,11 @@ router.get('/categories', async (_req, res, next) => {
 router.get('/:id', async (req, res, next) => {
   try {
     const service = await prisma.service.findUnique({
-      where: { id: req.params.id },
+      where: { id: String(req.params.id) },
       include: {
         bookings: {
-          where: { review: { isNot: null } },
           select: {
+            status: true,
             review: {
               select: {
                 id: true,
@@ -82,7 +139,6 @@ router.get('/:id', async (req, res, next) => {
               },
             },
           },
-          take: 10,
           orderBy: { createdAt: 'desc' },
         },
       },
@@ -92,12 +148,14 @@ router.get('/:id', async (req, res, next) => {
       throw new AppError(404, 'Service not found', 'NOT_FOUND');
     }
 
+    const stats = computeServiceStats(service.bookings);
     const reviews = service.bookings
       .map((b) => b.review)
-      .filter((r): r is NonNullable<typeof r> => r !== null);
+      .filter((r): r is NonNullable<typeof r> => r !== null)
+      .slice(0, 10);
 
     const { bookings: _bookings, ...serviceData } = service;
-    res.json({ service: serviceData, reviews });
+    res.json({ service: { ...serviceData, ...stats }, reviews });
   } catch (err) {
     next(err);
   }

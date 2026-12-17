@@ -18,6 +18,24 @@ const reassignSchema = z.object({
   providerId: z.string().uuid('Valid providerId is required'),
 });
 
+function summarizeProviderBookings(
+  bookings: Array<{ status: BookingStatus; review: { rating: number } | null }>,
+) {
+  const ratings = bookings
+    .map((b) => b.review?.rating)
+    .filter((r): r is number => typeof r === 'number');
+  const avgRating =
+    ratings.length > 0
+      ? Number((ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1))
+      : null;
+
+  return {
+    totalJobs: bookings.length,
+    completedJobs: bookings.filter((b) => b.status === BookingStatus.COMPLETED).length,
+    avgRating,
+  };
+}
+
 router.get('/metrics', async (_req, res, next) => {
   try {
     const [
@@ -33,6 +51,7 @@ router.get('/metrics', async (_req, res, next) => {
       completedAggregate,
       allBookingsForCategories,
       recentReviews,
+      approvedProviders,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { role: Role.CUSTOMER } }),
@@ -54,6 +73,7 @@ router.get('/metrics', async (_req, res, next) => {
         select: {
           status: true,
           totalPrice: true,
+          scheduledDate: true,
           service: { select: { category: true } },
         },
       }),
@@ -74,6 +94,20 @@ router.get('/metrics', async (_req, res, next) => {
           },
         },
       }),
+      prisma.user.findMany({
+        where: { role: Role.PROVIDER, providerStatus: ProviderStatus.APPROVED },
+        select: {
+          id: true,
+          name: true,
+          specialty: true,
+          providerBookings: {
+            select: {
+              status: true,
+              review: { select: { rating: true } },
+            },
+          },
+        },
+      }),
     ]);
 
     const bookingsByStatus: Record<BookingStatus, number> = {
@@ -90,6 +124,11 @@ router.get('/metrics', async (_req, res, next) => {
       totalBookings += row._count._all;
     }
 
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const todaysScheduledCount = allBookingsForCategories.filter(
+      (b) => b.scheduledDate === todayStr && b.status !== BookingStatus.CANCELLED,
+    ).length;
+
     const categoryMap = new Map<string, { category: string; bookings: number; revenue: number }>();
     for (const b of allBookingsForCategories) {
       const cat = b.service?.category ?? 'Other';
@@ -103,6 +142,23 @@ router.get('/metrics', async (_req, res, next) => {
 
     const categoryStats = Array.from(categoryMap.values()).sort((a, b) => b.bookings - a.bookings);
 
+    const topProviders = approvedProviders
+      .map((p) => {
+        const { completedJobs, avgRating } = summarizeProviderBookings(p.providerBookings);
+        return {
+          id: p.id,
+          name: p.name,
+          specialty: p.specialty,
+          completedJobs,
+          avgRating,
+        };
+      })
+      .sort((a, b) => {
+        if (b.completedJobs !== a.completedJobs) return b.completedJobs - a.completedJobs;
+        return (b.avgRating ?? -1) - (a.avgRating ?? -1);
+      })
+      .slice(0, 4);
+
     res.json({
       metrics: {
         totalUsers,
@@ -114,10 +170,12 @@ router.get('/metrics', async (_req, res, next) => {
         totalServices,
         activeServices,
         totalBookings,
+        todaysScheduledCount,
         bookingsByStatus,
         completedRevenue: completedAggregate._sum.totalPrice ?? 0,
         categoryStats,
         recentReviews,
+        topProviders,
       },
     });
   } catch (err) {
@@ -163,13 +221,7 @@ router.get('/providers', async (_req, res, next) => {
     });
 
     const formatted = providers.map((p) => {
-      const ratings = p.providerBookings
-        .map((b) => b.review?.rating)
-        .filter((r): r is number => typeof r === 'number');
-      const avgRating =
-        ratings.length > 0
-          ? Number((ratings.reduce((sum, r) => sum + r, 0) / ratings.length).toFixed(1))
-          : null;
+      const { totalJobs, completedJobs, avgRating } = summarizeProviderBookings(p.providerBookings);
 
       return {
         id: p.id,
@@ -179,8 +231,8 @@ router.get('/providers', async (_req, res, next) => {
         providerStatus: p.providerStatus,
         specialty: p.specialty,
         createdAt: p.createdAt,
-        totalJobs: p.providerBookings.length,
-        completedJobs: p.providerBookings.filter((b) => b.status === BookingStatus.COMPLETED).length,
+        totalJobs,
+        completedJobs,
         avgRating,
       };
     });
@@ -207,6 +259,8 @@ router.get('/customers', async (_req, res, next) => {
             status: true,
             totalPrice: true,
             scheduledDate: true,
+            timeSlot: true,
+            service: { select: { name: true, category: true } },
           },
           orderBy: { createdAt: 'desc' },
         },
@@ -226,6 +280,15 @@ router.get('/customers', async (_req, res, next) => {
         .filter((b) => b.status === BookingStatus.COMPLETED)
         .reduce((sum, b) => sum + b.totalPrice, 0),
       lastBookedDate: c.customerBookings[0]?.scheduledDate ?? null,
+      recentBookings: c.customerBookings.slice(0, 5).map((b) => ({
+        id: b.id,
+        serviceName: b.service?.name ?? 'Service',
+        category: b.service?.category ?? 'Other',
+        scheduledDate: b.scheduledDate,
+        timeSlot: b.timeSlot,
+        status: b.status,
+        totalPrice: b.totalPrice,
+      })),
     }));
 
     res.json({ customers: formatted });
