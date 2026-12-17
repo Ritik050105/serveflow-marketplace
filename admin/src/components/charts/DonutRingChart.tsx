@@ -28,7 +28,7 @@ export function DonutRingChart({
 
   if (total <= 0) {
     return (
-      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-[#DDD6CA] bg-[#F1EDE5]/50 text-xs text-[#665F56]">
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-[#DBD6D0] bg-[#EFECE9]/50 text-xs text-[#625A62]">
         {emptyText}
       </div>
     );
@@ -49,7 +49,7 @@ export function DonutRingChart({
             cy="80"
             r={radius}
             fill="none"
-            stroke="#F1EDE5"
+            stroke="#EFECE9"
             strokeWidth="20"
           />
           {segments.map((seg) => {
@@ -83,12 +83,12 @@ export function DonutRingChart({
           })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <p className="font-display text-lg font-extrabold text-[#1C1A17] tabular-nums">
+          <p className="font-display text-lg font-extrabold text-[#171317] tabular-nums">
             {activeSegment
               ? `${Math.round((activeSegment.value / total) * 100)}%`
               : centerValue}
           </p>
-          <p className="max-w-[82px] truncate text-[10px] font-semibold uppercase tracking-wider text-[#665F56]">
+          <p className="max-w-[82px] truncate text-[10px] font-semibold uppercase tracking-wider text-[#625A62]">
             {activeSegment ? activeSegment.label : centerLabel}
           </p>
         </div>
@@ -105,8 +105,8 @@ export function DonutRingChart({
               onMouseLeave={() => setHoveredKey(null)}
               className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-xs transition ${
                 isHovered
-                  ? 'border-[#B8CCC1] bg-[#E9F0EC]'
-                  : 'border-[#DDD6CA] bg-[#F1EDE5]/55 hover:bg-[#F1EDE5]'
+                  ? 'border-[#CDB8CB] bg-[#F4EDF3]'
+                  : 'border-[#DBD6D0] bg-[#EFECE9]/55 hover:bg-[#EFECE9]'
               }`}
             >
               <div className="flex min-w-0 items-center gap-2">
@@ -114,11 +114,11 @@ export function DonutRingChart({
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: seg.color }}
                 />
-                <span className="truncate font-semibold text-[#1C1A17]">{seg.label}</span>
+                <span className="truncate font-semibold text-[#171317]">{seg.label}</span>
               </div>
               <div className="flex shrink-0 items-center gap-2 tabular-nums">
-                {seg.sublabel && <span className="text-[11px] text-[#665F56]">{seg.sublabel}</span>}
-                <span className="font-bold text-[#173328]">{pct}%</span>
+                {seg.sublabel && <span className="text-[11px] text-[#625A62]">{seg.sublabel}</span>}
+                <span className="font-bold text-[#2A1228]">{pct}%</span>
               </div>
             </div>
           );

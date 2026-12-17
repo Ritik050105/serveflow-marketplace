@@ -20,7 +20,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
 
   if (totalCustomers === 0) {
     return (
-      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-[#DDD6CA] bg-[#F1EDE5]/50 text-xs text-[#665F56]">
+      <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-[#DBD6D0] bg-[#EFECE9]/50 text-xs text-[#625A62]">
         Customer spend buckets populate as accounts register.
       </div>
     );
@@ -41,14 +41,14 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between text-xs">
-        <span className="text-[#665F56]">Spend distribution across registered accounts</span>
+        <span className="text-[#625A62]">Spend distribution across registered accounts</span>
         {active ? (
-          <span className="rounded-lg border border-[#B8CCC1] bg-[#E9F0EC] px-2 py-0.5 text-[11px] font-bold text-[#173328] tabular-nums">
+          <span className="rounded-lg border border-[#CDB8CB] bg-[#F4EDF3] px-2 py-0.5 text-[11px] font-bold text-[#2A1228] tabular-nums">
             {active.label}: {active.count} customer{active.count === 1 ? '' : 's'} ($
             {active.revenue})
           </span>
         ) : (
-          <span className="text-[11px] font-semibold text-[#C23B1D] tabular-nums">
+          <span className="text-[11px] font-semibold text-[#2244FF] tabular-nums">
             {totalCustomers} total accounts
           </span>
         )}
@@ -68,7 +68,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
               x2={width - padX}
               y1={padTop + plotH * t}
               y2={padTop + plotH * t}
-              stroke="#DDD6CA"
+              stroke="#DBD6D0"
               strokeDasharray="3 4"
               strokeWidth={1}
             />
@@ -79,7 +79,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
             const barH = b.count > 0 ? Math.max(8, (b.count / maxCount) * plotH) : 4;
             const y = padTop + plotH - barH;
             const isHovered = hoveredIdx === i;
-            const fill = b.highlight ? '#C23B1D' : '#173328';
+            const fill = b.highlight ? '#2244FF' : '#2A1228';
             return (
               <g
                 key={b.label}
@@ -102,7 +102,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
                   textAnchor="middle"
                   fontSize="10.5"
                   fontWeight="700"
-                  fill="#1C1A17"
+                  fill="#171317"
                 >
                   {b.count}
                 </text>
@@ -112,7 +112,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
                   textAnchor="middle"
                   fontSize="10"
                   fontWeight={isHovered ? '700' : '600'}
-                  fill={isHovered ? '#173328' : '#665F56'}
+                  fill={isHovered ? '#2A1228' : '#625A62'}
                 >
                   {b.label}
                 </text>

@@ -12,83 +12,71 @@
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
 
-  --color-brand-pine: var(--brand-pine);
-  --color-brand-pine-hover: var(--brand-pine-hover);
-  --color-brand-pine-active: var(--brand-pine-active);
+  --color-brand-aubergine: var(--brand-aubergine);
+  --color-brand-aubergine-hover: var(--brand-aubergine-hover);
   --color-admin-rail: var(--admin-rail);
   --color-trust-tint: var(--trust-tint);
-  --color-trust-tint-strong: var(--trust-tint-strong);
   --color-trust-border: var(--trust-border);
-  --color-link-spruce: var(--link-spruce);
-
   --color-cta-primary: var(--cta-primary);
   --color-cta-hover: var(--cta-hover);
   --color-cta-active: var(--cta-active);
   --color-cta-tint: var(--cta-tint);
-  --color-cta-border: var(--cta-border);
-  --color-accent-brass-text: var(--accent-brass-text);
-  --color-accent-brass-wash: var(--accent-brass-wash);
-  --color-accent-brass-border: var(--accent-brass-border);
-  --color-accent-star-light: var(--accent-star-light);
-  --color-accent-spark-dark: var(--accent-spark-dark);
   --color-destructive: var(--destructive);
-  --color-destructive-hover: var(--destructive-hover);
-  --color-destructive-active: var(--destructive-active);
-  --color-destructive-wash: var(--destructive-wash);
-  --color-destructive-border: var(--destructive-border);
 }
 
 @layer base {
   :root {
-    /* 70% Warm Gesso Daylight */
-    --bg-canvas: #faf8f4;
+    /* 70% Chalk Alabaster Daylight */
+    --bg-canvas: #f9f8f6;
     --bg-surface: #ffffff;
-    --bg-muted: #f1ede5;
-    --bg-disabled: #eae5dc;
-    --bg-hover: #e6e0d5;
-    --border-subtle: #ddd6ca;
-    --border-input: #857d71;
-    --ink-primary: #1c1a17;
-    --ink-secondary: #4a453e;
-    --ink-muted: #665f56;
+    --bg-muted: #efece9;
+    --bg-disabled: #e8e4df;
+    --bg-hover: #e3dfda;
+    --border-subtle: #dbd6d0;
+    --border-input: #797279;
+    --ink-primary: #171317;
+    --ink-secondary: #473f47;
+    --ink-muted: #625a62;
 
-    /* 20% Botanical Pine Structural Anchor */
-    --brand-pine: #173328;
-    --brand-pine-hover: #10241c;
-    --brand-pine-active: #0b1a14;
-    --admin-rail: #10241c;
-    --trust-tint: #e9f0ec;
-    --trust-tint-strong: #dae6df;
-    --trust-border: #b8ccc1;
-    --link-spruce: #1e4d3b;
-    --inverse-text: #faf8f4;
-    --inverse-muted: #c8d6ce;
-    --inverse-divider: #2a5242;
+    /* 20% Deep Aubergine Structural Anchor */
+    --brand-aubergine: #2a1228;
+    --brand-aubergine-hover: #1f0c1e;
+    --admin-rail: #170816;
+    --trust-tint: #f4edf3;
+    --trust-tint-active: #eae0e9;
+    --trust-border: #cdb8cb;
+    --link-cobalt: #1834d9;
+    --inverse-text: #f9f8f6;
+    --inverse-muted: #d8c7d6;
+    --inverse-divider: #4b2748;
 
-    /* 10% Signal Vermilion CTA + Ochre Brass + Deep Crimson Brick */
-    --cta-primary: #c23b1d;
-    --cta-hover: #a82f15;
-    --cta-active: #8e2610;
-    --cta-tint: #fcece8;
-    --cta-border: #ebb8ac;
-    --accent-brass-text: #8c5a08;
-    --accent-brass-wash: #fbf3e0;
-    --accent-brass-border: #e8d3a1;
-    --accent-star-light: #b5780c;
-    --accent-spark-dark: #e0a334;
-    --destructive: #a61c2b;
-    --destructive-hover: #8b1522;
-    --destructive-active: #70101b;
-    --destructive-wash: #fdecef;
-    --destructive-border: #f3c2c9;
+    /* 10% Electric Ultramarine Cobalt CTA & Semantic Accents */
+    --cta-primary: #2244ff;
+    --cta-hover: #1834d9;
+    --cta-active: #1228b3;
+    --cta-tint: #ecefff;
+    --cta-border: #bfcbff;
+    --accent-amber-text: #854d0e;
+    --accent-amber-wash: #fef6e6;
+    --accent-amber-border: #ead09c;
+    --accent-star-light: #a86207;
+    --accent-spark-dark: #f5be3b;
+    --destructive: #c2183a;
+    --destructive-hover: #9e112e;
+    --destructive-active: #7d0c23;
+    --destructive-wash: #fff0f3;
+    --destructive-border: #f5c2cd;
+    --success-text: #0f5c48;
+    --success-wash: #e9f5f1;
+    --success-border: #b5dbd0;
 
-    /* 6-Series ColorBrewer/Tufte Chart Tokens */
-    --chart-1: #173328;
-    --chart-2: #c23b1d;
-    --chart-3: #21568a;
-    --chart-4: #9e6610;
-    --chart-5: #6e3b63;
-    --chart-6: #4a8c6f;
+    /* 6-Series ColorBrewer/Tufte Chart Palette */
+    --chart-1: #2a1228;
+    --chart-2: #2244ff;
+    --chart-3: #0e7c6b;
+    --chart-4: #d9531e;
+    --chart-5: #9e6300;
+    --chart-6: #7a3e8c;
   }
 
   body {
@@ -99,7 +87,7 @@
   }
 
   :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #173328;
+    outline: 2px solid #2244ff;
     outline-offset: 2px;
   }
 }
@@ -121,40 +109,40 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Architectural Paper Grid (Zero AI Neon Glow) */
+/* Subtle Architectural Paper Grid */
 .bg-blueprint-grid {
   background-image:
-    linear-gradient(to right, rgba(28, 26, 23, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(28, 26, 23, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(42, 18, 40, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 18, 40, 0.045) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .bg-dot-grid {
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(rgba(28, 26, 23, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(42, 18, 40, 0.07) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
-/* Editorial Studio Surfaces */
+/* Studio Glass Header & Elevated Cards */
 .glass-panel {
-  background: rgba(250, 248, 244, 0.94);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-color: #ddd6ca;
+  background: rgba(249, 248, 246, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-color: #dbd6d0;
 }
 
 .glass-dark {
-  background: #173328;
-  border: 1px solid #2a5242;
-  box-shadow: 0 4px 16px rgba(16, 36, 28, 0.14);
+  background: #2a1228;
+  border: 1px solid #4b2748;
+  box-shadow: 0 8px 24px -6px rgba(23, 8, 22, 0.24);
 }
 
 .bento-card,
 .material-card,
 .editorial-card {
   background: #ffffff;
-  border: 1px solid #ddd6ca;
-  box-shadow: 0 1px 2px rgba(28, 26, 23, 0.04);
+  border: 1px solid #dbd6d0;
+  box-shadow: 0 1px 2px rgba(23, 19, 23, 0.04);
   transition:
     transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
@@ -163,14 +151,113 @@
 
 .bento-card-interactive:hover,
 .material-card-hover:hover {
-  transform: translate3d(0, -2px, 0);
-  border-color: #173328;
-  box-shadow: 0 10px 24px -8px rgba(23, 51, 40, 0.12);
+  transform: translate3d(0, -3px, 0);
+  border-color: #2a1228;
+  box-shadow: 0 14px 28px -10px rgba(42, 18, 40, 0.16), 0 4px 10px -4px rgba(34, 68, 255, 0.1);
 }
 
 .tactile-well {
-  background: #f1ede5;
-  border: 1px solid #ddd6ca;
+  background: #efece9;
+  border: 1px solid #dbd6d0;
+}
+
+/* Structured Key-Value Detail Spec Grid */
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  border: 1px solid #dbd6d0;
+  background: #f9f8f6;
+  border-radius: 0.75rem;
+  padding: 0.875rem;
+}
+
+.spec-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #625a62;
+}
+
+.spec-value {
+  margin-top: 0.125rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #171317;
+}
+
+/* Motion, Button Sheen, Hover Overlays & Row Highlight */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    background-color 0.16s ease;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-125%) skewX(-18deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 10px 22px -6px rgba(34, 68, 255, 0.42);
+}
+
+.btn-sheen:hover:not(:disabled)::after {
+  transform: translateX(125%) skewX(-18deg);
+}
+
+.btn-sheen:active:not(:disabled) {
+  transform: scale3d(0.98, 0.98, 1);
+}
+
+.btn-press {
+  transition:
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-press:hover:not(:disabled) {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 6px 14px -4px rgba(42, 18, 40, 0.14);
+}
+
+.btn-press:active:not(:disabled) {
+  transform: scale3d(0.98, 0.98, 1);
+}
+
+.img-caption-reveal {
+  opacity: 0;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 0.24s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .img-caption-reveal,
+.group:focus-visible .img-caption-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.row-hover-rail {
+  box-shadow: inset 3px 0 0 transparent;
+  transition: background-color 0.16s ease, box-shadow 0.18s ease;
+}
+
+.row-hover-rail:hover {
+  background-color: #f4edf3;
+  box-shadow: inset 3px 0 0 #2244ff;
 }
 
 .icon-tilt {
@@ -178,7 +265,7 @@
 }
 
 .group:hover .icon-tilt {
-  transform: scale(1.06) rotate(-3deg);
+  transform: scale(1.08) rotate(-4deg);
 }
 
 .arrow-slide {
@@ -231,6 +318,17 @@
   }
 }
 
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes slideDown {
   from {
     opacity: 0;
@@ -252,46 +350,33 @@
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-scale-in {
-  animation: scaleIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-slide-right {
-  animation: slideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-slide-down {
-  animation: slideDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .skeleton-shimmer {
-  background: linear-gradient(90deg, #f1ede5 25%, #e6e0d5 50%, #f1ede5 75%);
+  background: linear-gradient(90deg, #efece9 25%, #e3dfda 50%, #efece9 75%);
   background-size: 800px 100%;
   animation: shimmer 1.4s infinite linear;
-}
-
-.btn-press {
-  transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.btn-press:hover:not(:disabled) {
-  transform: translate3d(0, -1px, 0);
-}
-
-.btn-press:active:not(:disabled) {
-  transform: scale3d(0.985, 0.985, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -299,6 +384,7 @@
   .animate-fade-in,
   .animate-scale-in,
   .animate-slide-right,
+  .animate-slide-left,
   .animate-slide-down,
   .skeleton-shimmer {
     animation: none !important;
@@ -309,7 +395,10 @@
   .material-card,
   .material-card-hover:hover,
   .btn-press,
-  .btn-press:active:not(:disabled),
+  .btn-sheen,
+  .btn-sheen::after,
+  .img-caption-reveal,
+  .row-hover-rail,
   .icon-tilt,
   .arrow-slide {
     transition: none !important;

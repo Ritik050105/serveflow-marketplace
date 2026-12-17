@@ -16,10 +16,9 @@ const SIZE_MAP = {
 };
 
 /**
- * Mender — "The Open Threshold & Hearth Keystone"
- * Bespoke, unboxed 2-path solid geometric identity designed on a 32x32 optical grid.
- * Encodes Home (pitched architectural gable + broken joinery threshold) + Mending (interlocked Signal Vermilion keystone).
- * Zero rounded-box containers, zero sparkles, unified single-ink wordmark.
+ * Mender — "The Joined Gable & Hearth Keystone"
+ * Light surface: Deep Aubergine (#2A1228) gable + Electric Ultramarine (#2244FF) keystone.
+ * Dark surface: Chalk Alabaster (#F9F8F6) gable + Solar Gold (#F5BE3B) keystone.
  */
 export function BrandLogo({
   size = 'md',
@@ -32,8 +31,8 @@ export function BrandLogo({
   const s = SIZE_MAP[size];
   const isDark = tone === 'dark' || inverted;
 
-  const primaryStroke = isDark ? '#FAF8F4' : '#173328';
-  const keystoneFill = isDark ? '#E0A334' : '#C23B1D';
+  const primaryStroke = isDark ? '#F9F8F6' : '#2A1228';
+  const keystoneFill = isDark ? '#F5BE3B' : '#2244FF';
 
   return (
     <div className={`inline-flex items-center ${s.gap} select-none`}>
@@ -46,12 +45,10 @@ export function BrandLogo({
         aria-hidden="true"
         className="shrink-0"
       >
-        {/* Path 1: Architectural Gable & Offset Joinery Pier */}
         <path
           d="M4 13.5L16 3.5L28 13.5H22.8L16 8.2L9.2 13.5V28H4V13.5ZM22.8 17.5H28V28H22.8V17.5Z"
           fill={primaryStroke}
         />
-        {/* Path 2: Grounded Hearth Keystone Seam */}
         <path
           d="M13.2 20.8L16 18.47L18.8 20.8V28H13.2V20.8Z"
           fill={keystoneFill}
@@ -62,7 +59,7 @@ export function BrandLogo({
         <div className="flex items-center gap-2.5 leading-none">
           <span
             className={`font-editorial ${s.title} font-bold tracking-[-0.03em] ${
-              isDark ? 'text-[#FAF8F4]' : 'text-[#173328]'
+              isDark ? 'text-[#F9F8F6]' : 'text-[#2A1228]'
             }`}
           >
             Mender
@@ -70,12 +67,12 @@ export function BrandLogo({
           {showSubtitle && (
             <>
               <span
-                className={`h-3.5 w-px ${isDark ? 'bg-[#2A5242]' : 'bg-[#DDD6CA]'}`}
+                className={`h-3.5 w-px ${isDark ? 'bg-[#4B2748]' : 'bg-[#DBD6D0]'}`}
                 aria-hidden="true"
               />
               <span
                 className={`${s.sub} font-semibold uppercase tracking-[0.15em] ${
-                  isDark ? 'text-[#C8D6CE]' : 'text-[#665F56]'
+                  isDark ? 'text-[#D8C7D6]' : 'text-[#625A62]'
                 }`}
               >
                 {subtitle}

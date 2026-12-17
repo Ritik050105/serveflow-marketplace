@@ -11,34 +11,34 @@ export default function TermsPage() {
         <div className="flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1834D9] hover:text-[#2A1228]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Home
           </Link>
-          <span className="rounded-full border border-[#B8CCC1] bg-[#E9F0EC] px-3 py-1 text-[11px] font-semibold text-[#173328]">
+          <span className="rounded-full border border-[#CDB8CB] bg-[#F4EDF3] px-3 py-1 text-[11px] font-semibold text-[#2A1228]">
             Effective Dec 2026
           </span>
         </div>
 
         <div className="material-card rounded-2xl p-6 sm:p-8">
-          <div className="flex items-center gap-3 border-b border-[#DDD6CA] pb-5">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#173328] text-[#F8FAFC]">
+          <div className="flex items-center gap-3 border-b border-[#DBD6D0] pb-5">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#2A1228] text-[#F8FAFC]">
               <FileText className="h-5 w-5" />
             </span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#1C1A17]">
+              <h1 className="text-2xl font-bold tracking-tight text-[#171317]">
                 Terms of Service
               </h1>
-              <p className="text-xs text-[#665F56]">
+              <p className="text-xs text-[#625A62]">
                 Mender On-Demand Home Services Marketplace
               </p>
             </div>
           </div>
 
-          <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#4A453E]">
+          <div className="mt-6 space-y-5 text-sm leading-relaxed text-[#473F47]">
             <section>
-              <h2 className="text-base font-bold text-[#1C1A17]">1. Marketplace Scope</h2>
+              <h2 className="text-base font-bold text-[#171317]">1. Marketplace Scope</h2>
               <p className="mt-1.5">
                 Mender connects homeowners and renters (&ldquo;Customers&rdquo;) with vetted
                 independent home service professionals (&ldquo;Providers&rdquo;) for scheduled
@@ -47,7 +47,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[#1C1A17]">
+              <h2 className="text-base font-bold text-[#171317]">
                 2. Bookings, Arrival Windows &amp; Cancellations
               </h2>
               <p className="mt-1.5">
@@ -58,7 +58,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[#1C1A17]">
+              <h2 className="text-base font-bold text-[#171317]">
                 3. Provider Verification &amp; Conduct
               </h2>
               <p className="mt-1.5">
@@ -69,7 +69,7 @@ export default function TermsPage() {
             </section>
 
             <section>
-              <h2 className="text-base font-bold text-[#1C1A17]">4. Pricing &amp; Reviews</h2>
+              <h2 className="text-base font-bold text-[#171317]">4. Pricing &amp; Reviews</h2>
               <p className="mt-1.5">
                 Base rates are displayed upfront prior to booking confirmation. Following job
                 completion, Customers may submit a verified 1–5 star rating and written review.
@@ -77,12 +77,12 @@ export default function TermsPage() {
             </section>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DDD6CA] bg-[#F1EDE5] p-4 text-xs">
-            <span className="inline-flex items-center gap-2 font-medium text-[#4A453E]">
-              <ShieldCheck className="h-4 w-4 text-[#173328]" />
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DBD6D0] bg-[#EFECE9] p-4 text-xs">
+            <span className="inline-flex items-center gap-2 font-medium text-[#473F47]">
+              <ShieldCheck className="h-4 w-4 text-[#2A1228]" />
               Questions? Contact operations at support@Mender.local
             </span>
-            <Link href="/privacy" className="font-semibold text-[#1E4D3B] hover:text-[#173328]">
+            <Link href="/privacy" className="font-semibold text-[#1834D9] hover:text-[#2A1228]">
               Read Privacy Policy →
             </Link>
           </div>

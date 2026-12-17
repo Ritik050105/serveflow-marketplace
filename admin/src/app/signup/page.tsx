@@ -92,8 +92,8 @@ export default function SignupPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#173328] border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F9F8F6]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#2A1228] border-t-transparent" />
       </div>
     );
   }
@@ -101,7 +101,7 @@ export default function SignupPage() {
   return (
     <div className="grid min-h-screen lg:grid-cols-12">
       {/* Left 20% Deep Forest Emerald Editorial Panel */}
-      <div className="hidden flex-col justify-between bg-[#173328] p-10 text-[#F8FAFC] lg:col-span-5 lg:flex">
+      <div className="hidden flex-col justify-between bg-[#2A1228] p-10 text-[#F8FAFC] lg:col-span-5 lg:flex">
         <div>
           <Link href="/">
             <BrandLogo size="md" tone="dark" showSubtitle subtitle="On-Demand Home Services" />
@@ -109,14 +109,14 @@ export default function SignupPage() {
         </div>
 
         <div className="my-8 space-y-6">
-          <div className="overflow-hidden rounded-2xl border border-[#2A5242] bg-[#10241C] shadow-lg">
+          <div className="overflow-hidden rounded-2xl border border-[#4B2748] bg-[#170816] shadow-lg">
             <img
               src="/images/hero-home.jpg"
               alt="Mender verified home service specialist"
               className="h-48 w-full object-cover"
             />
             <div className="p-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B5780C]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A86207]">
                 Trusted Local Marketplace
               </p>
               <h2 className="mt-1 text-xl font-bold leading-snug text-[#F8FAFC]">
@@ -125,23 +125,23 @@ export default function SignupPage() {
             </div>
           </div>
 
-          <ul className="space-y-3 text-sm text-[#C8D6CE]">
+          <ul className="space-y-3 text-sm text-[#D8C7D6]">
             <li className="flex items-start gap-2.5">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C23B1D]" />
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2244FF]" />
               <span>Book vetted pros in seconds with 2-hour arrival windows</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C23B1D]" />
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2244FF]" />
               <span>Transparent upfront pricing &amp; live job status tracking</span>
             </li>
             <li className="flex items-start gap-2.5">
-              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C23B1D]" />
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2244FF]" />
               <span>Providers keep full schedule control with conflict-free slots</span>
             </li>
           </ul>
         </div>
 
-        <div className="flex items-center justify-between border-t border-[#2A5242] pt-4 text-xs text-[#C8D6CE]">
+        <div className="flex items-center justify-between border-t border-[#4B2748] pt-4 text-xs text-[#D8C7D6]">
           <span>© {new Date().getFullYear()} Mender</span>
           <div className="flex items-center gap-4">
             <Link href="/terms" className="hover:text-white">
@@ -163,13 +163,13 @@ export default function SignupPage() {
             </Link>
           </div>
 
-          <h1 className="text-xl font-bold tracking-tight text-[#1C1A17]">Join Mender</h1>
-          <p className="mt-1 text-xs text-[#665F56]">
+          <h1 className="text-xl font-bold tracking-tight text-[#171317]">Join Mender</h1>
+          <p className="mt-1 text-xs text-[#625A62]">
             Book trusted home services or register as a verified service pro.
           </p>
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-3.5 py-2.5 text-xs font-medium text-[#A61C2B]">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-[#F5C2CD] bg-[#FFF0F3] px-3.5 py-2.5 text-xs font-medium text-[#C2183A]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -177,7 +177,7 @@ export default function SignupPage() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-[#1C1A17]">
+            <label className="mb-1.5 block text-xs font-semibold text-[#171317]">
               I want to join as
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -186,8 +186,8 @@ export default function SignupPage() {
                 onClick={() => setRole('CUSTOMER')}
                 className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${
                   role === 'CUSTOMER'
-                    ? 'border-[#173328] bg-[#173328] text-[#FAF8F4]'
-                    : 'border-[#DDD6CA] bg-[#FAF8F4] text-[#4A453E] hover:bg-[#E6E0D5] hover:text-[#1C1A17]'
+                    ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
+                    : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'
                 }`}
               >
                 <UserIcon className="h-3.5 w-3.5" />
@@ -198,8 +198,8 @@ export default function SignupPage() {
                 onClick={() => setRole('PROVIDER')}
                 className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${
                   role === 'PROVIDER'
-                    ? 'border-[#173328] bg-[#173328] text-[#FAF8F4]'
-                    : 'border-[#DDD6CA] bg-[#FAF8F4] text-[#4A453E] hover:bg-[#E6E0D5] hover:text-[#1C1A17]'
+                    ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
+                    : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'
                 }`}
               >
                 <Briefcase className="h-3.5 w-3.5" />
@@ -209,9 +209,9 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">Full name</label>
+            <label className="mb-1 block text-xs font-semibold text-[#171317]">Full name</label>
             <div className="relative">
-              <UserIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
+              <UserIcon className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
               <input
                 type="text"
                 required
@@ -219,30 +219,30 @@ export default function SignupPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Aarav Sharma"
-                className="w-full rounded-xl border border-[#857D71] bg-white py-2 pl-9 pr-3 text-sm text-[#1C1A17] outline-hidden placeholder:text-[#665F56] focus:border-[#173328]"
+                className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-3 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">Email</label>
+            <label className="mb-1 block text-xs font-semibold text-[#171317]">Email</label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
+              <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-[#857D71] bg-white py-2 pl-9 pr-3 text-sm text-[#1C1A17] outline-hidden placeholder:text-[#665F56] focus:border-[#173328]"
+                className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-3 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">Password</label>
+            <label className="mb-1 block text-xs font-semibold text-[#171317]">Password</label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
+              <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
@@ -250,13 +250,13 @@ export default function SignupPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-[#857D71] bg-white py-2 pl-9 pr-10 text-sm text-[#1C1A17] outline-hidden placeholder:text-[#665F56] focus:border-[#173328]"
+                className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-10 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-2.5 top-1.5 rounded-md p-1 text-[#665F56] transition hover:bg-[#E6E0D5] hover:text-[#1C1A17]"
+                className="absolute right-2.5 top-1.5 rounded-md p-1 text-[#625A62] transition hover:bg-[#E3DFDA] hover:text-[#171317]"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -264,37 +264,37 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">
+            <label className="mb-1 block text-xs font-semibold text-[#171317]">
               Phone (optional)
             </label>
             <div className="relative">
-              <Phone className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
+              <Phone className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+1-555-0199"
-                className="w-full rounded-xl border border-[#857D71] bg-white py-2 pl-9 pr-3 text-sm text-[#1C1A17] outline-hidden placeholder:text-[#665F56] focus:border-[#173328]"
+                className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-3 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
               />
             </div>
           </div>
 
           {role === 'PROVIDER' && (
             <div className="animate-fade-up">
-              <label className="mb-1 block text-xs font-semibold text-[#1C1A17]">
+              <label className="mb-1 block text-xs font-semibold text-[#171317]">
                 Primary Trade / Specialty
               </label>
               <div className="relative">
-                <Wrench className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
+                <Wrench className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
                 <input
                   type="text"
                   value={specialty}
                   onChange={(e) => setSpecialty(e.target.value)}
                   placeholder="e.g., Plumbing & AC Repair"
-                  className="w-full rounded-xl border border-[#857D71] bg-white py-2 pl-9 pr-3 text-sm text-[#1C1A17] outline-hidden placeholder:text-[#665F56] focus:border-[#173328]"
+                  className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-3 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
                 />
               </div>
-              <p className="mt-1.5 rounded-lg border border-[#E8D3A1] bg-[#FBF3E0] px-2.5 py-1 text-[11px] font-medium text-[#8C5A08]">
+              <p className="mt-1.5 rounded-lg border border-[#EAD09C] bg-[#FEF6E6] px-2.5 py-1 text-[11px] font-medium text-[#854D0E]">
                 New provider accounts require Admin approval before accepting jobs.
               </p>
             </div>
@@ -303,28 +303,28 @@ export default function SignupPage() {
           <button
             type="submit"
             disabled={loading}
-            className="btn-press flex w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#C23B1D] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#A82F15] active:bg-[#8E2610] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+            className="btn-press flex w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#2244FF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1834D9] active:bg-[#1228B3] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {loading ? 'Creating account...' : 'Create Account'}
             {!loading && <ArrowRight className="h-4 w-4" />}
           </button>
-          <p className="text-center text-[11px] text-[#665F56]">
+          <p className="text-center text-[11px] text-[#625A62]">
             By creating an account, you agree to our{' '}
-            <Link href="/terms" className="font-semibold text-[#1E4D3B] underline hover:text-[#173328]">
+            <Link href="/terms" className="font-semibold text-[#1834D9] underline hover:text-[#2A1228]">
               Terms of Service
             </Link>{' '}
             and{' '}
-            <Link href="/privacy" className="font-semibold text-[#1E4D3B] underline hover:text-[#173328]">
+            <Link href="/privacy" className="font-semibold text-[#1834D9] underline hover:text-[#2A1228]">
               Privacy Policy
             </Link>
             .
           </p>
         </form>
 
-        <div className="mt-5 flex items-center justify-between border-t border-[#DDD6CA] pt-4 text-xs">
-          <span className="text-[#665F56]">Already have an account?</span>
-          <Link href="/login" className="font-semibold text-[#1E4D3B] hover:text-[#173328]">
+        <div className="mt-5 flex items-center justify-between border-t border-[#DBD6D0] pt-4 text-xs">
+          <span className="text-[#625A62]">Already have an account?</span>
+          <Link href="/login" className="font-semibold text-[#1834D9] hover:text-[#2A1228]">
             Sign in →
           </Link>
         </div>

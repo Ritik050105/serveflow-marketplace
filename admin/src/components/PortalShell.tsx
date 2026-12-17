@@ -7,6 +7,7 @@ import {
   Briefcase,
   CalendarCheck,
   Compass,
+  Home,
   LogIn,
   LogOut,
   Menu,
@@ -63,11 +64,11 @@ export function PortalShell({
     syncAuth();
     window.addEventListener('storage', syncAuth);
     window.addEventListener('focus', syncAuth);
-    window.addEventListener('Mender-auth-changed', syncAuth);
+    window.addEventListener('serveflow-auth-changed', syncAuth);
     return () => {
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('focus', syncAuth);
-      window.removeEventListener('Mender-auth-changed', syncAuth);
+      window.removeEventListener('serveflow-auth-changed', syncAuth);
     };
   }, [requireAuth, allowedRoles, router]);
 
@@ -75,31 +76,62 @@ export function PortalShell({
     setMobileMenuOpen(false);
   }, [pathname]);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   function handleLogout() {
     clearAuthSession();
     setUser(null);
     setMobileMenuOpen(false);
-    window.dispatchEvent(new Event('Mender-auth-changed'));
+    window.dispatchEvent(new Event('serveflow-auth-changed'));
     router.replace('/login');
   }
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#173328] border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F9F8F6]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#2A1228] border-t-transparent" />
       </div>
     );
   }
 
+  const initials = (user?.name ?? 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   const navLinks = (
     <>
       <Link
+        href="/"
+        aria-current={pathname === '/' ? 'page' : undefined}
+        onClick={() => setMobileMenuOpen(false)}
+        className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          pathname === '/'
+            ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
+            : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
+        }`}
+      >
+        <Home className="h-3.5 w-3.5" />
+        Home
+      </Link>
+
+      <Link
         href="/explore"
+        aria-current={pathname === '/explore' ? 'page' : undefined}
         onClick={() => setMobileMenuOpen(false)}
         className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
           pathname === '/explore'
-            ? 'bg-[#173328] text-[#FAF8F4]'
-            : 'text-[#4A453E] hover:bg-[#E6E0D5] hover:text-[#1C1A17]'
+            ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
+            : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
         }`}
       >
         <Compass className="h-3.5 w-3.5" />
@@ -109,11 +141,12 @@ export function PortalShell({
       {user?.role === 'CUSTOMER' && (
         <Link
           href="/my-bookings"
+          aria-current={pathname === '/my-bookings' ? 'page' : undefined}
           onClick={() => setMobileMenuOpen(false)}
           className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             pathname === '/my-bookings'
-              ? 'bg-[#173328] text-[#FAF8F4]'
-              : 'text-[#4A453E] hover:bg-[#E6E0D5] hover:text-[#1C1A17]'
+              ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
+              : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
           }`}
         >
           <CalendarCheck className="h-3.5 w-3.5" />
@@ -124,11 +157,12 @@ export function PortalShell({
       {user?.role === 'PROVIDER' && (
         <Link
           href="/provider"
+          aria-current={pathname === '/provider' ? 'page' : undefined}
           onClick={() => setMobileMenuOpen(false)}
           className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             pathname === '/provider'
-              ? 'bg-[#173328] text-[#FAF8F4]'
-              : 'text-[#4A453E] hover:bg-[#E6E0D5] hover:text-[#1C1A17]'
+              ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
+              : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
           }`}
         >
           <Briefcase className="h-3.5 w-3.5" />
@@ -139,11 +173,12 @@ export function PortalShell({
       {user?.role === 'ADMIN' && (
         <Link
           href="/admin"
+          aria-current={pathname === '/admin' ? 'page' : undefined}
           onClick={() => setMobileMenuOpen(false)}
           className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
             pathname === '/admin'
-              ? 'bg-[#173328] text-[#FAF8F4]'
-              : 'text-[#1E4D3B] hover:bg-[#E9F0EC]'
+              ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
+              : 'text-[#1834D9] hover:bg-[#ECEFFF]'
           }`}
         >
           <ShieldCheck className="h-3.5 w-3.5" />
@@ -155,54 +190,68 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Glassmorphic Top Navbar (Spotless Mineral, Architectural Indigo, Craftsman Teal) */}
-      <header className="glass-panel sticky top-0 z-40 border-b border-[#DDD6CA]">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-6">
-            <Link href="/">
+      {/* Structured 3-Zone Studio Topbar */}
+      <header className="glass-panel sticky top-0 z-40 border-b border-[#DBD6D0]">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
+          {/* Zone 1: Brand Identity + Segmented Nav Track */}
+          <div className="flex items-center gap-5">
+            <Link href="/" className="shrink-0">
               <BrandLogo size="sm" showSubtitle subtitle="Marketplace" />
             </Link>
 
-            <nav className="hidden items-center gap-1 sm:flex">{navLinks}</nav>
+            <span className="hidden h-5 w-px bg-[#DBD6D0] md:block" aria-hidden="true" />
+
+            <nav
+              aria-label="Primary"
+              className="hidden items-center gap-1 rounded-xl border border-[#DBD6D0] bg-[#EFECE9]/80 p-1 md:flex"
+            >
+              {navLinks}
+            </nav>
           </div>
 
+          {/* Zone 3: Unified Account Cluster */}
           <div className="flex items-center gap-2">
             {user ? (
-              <>
+              <div className="hidden items-center gap-1.5 rounded-xl border border-[#DBD6D0] bg-white p-1 md:flex">
                 <Link
                   href="/profile"
-                  className="hidden items-center gap-2 rounded-lg border border-[#DDD6CA] bg-[#FAF8F4] px-2.5 py-1 transition hover:border-[#173328] hover:bg-white sm:flex"
+                  className="flex items-center gap-2 rounded-lg px-2 py-1 transition hover:bg-[#F4EDF3]"
                 >
-                  <span className="h-2 w-2 rounded-full bg-[#C23B1D]" />
-                  <span className="text-xs font-semibold text-[#1C1A17]">{user.name}</span>
-                  <span className="rounded bg-[#F1EDE5] px-1.5 py-0.5 text-[10px] font-semibold text-[#4A453E]">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2A1228] text-[10px] font-bold text-[#F9F8F6]">
+                    {initials}
+                  </span>
+                  <span className="max-w-[130px] truncate text-xs font-semibold text-[#171317]">
+                    {user.name}
+                  </span>
+                  <span className="rounded bg-[#EFECE9] px-1.5 py-0.5 text-[10px] font-semibold text-[#473F47]">
                     {user.role}
                   </span>
                 </Link>
+                <span className="h-4 w-px bg-[#DBD6D0]" aria-hidden="true" />
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="btn-press hidden items-center gap-1.5 rounded-lg border border-[#DDD6CA] bg-white px-3 py-1.5 text-xs font-semibold text-[#4A453E] hover:border-[#F3C2C9] hover:bg-[#FDECEF] hover:text-[#A61C2B] sm:inline-flex"
+                  className="btn-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#473F47] hover:bg-[#FFF0F3] hover:text-[#C2183A]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   Sign out
                 </button>
-              </>
+              </div>
             ) : (
-              <div className="hidden items-center gap-2 sm:flex">
+              <div className="hidden items-center gap-2 md:flex">
                 <Link
                   href="/login"
-                  className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#B8CCC1] bg-white px-3 py-1.5 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                  className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#CDB8CB] bg-white px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3]"
                 >
                   <LogIn className="h-3.5 w-3.5" />
                   Sign in
                 </Link>
                 <Link
                   href="/signup"
-                  className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#C23B1D] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#A82F15] active:bg-[#8E2610]"
+                  className="btn-sheen inline-flex items-center gap-1.5 rounded-lg border border-transparent bg-[#2244FF] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1834D9] active:bg-[#1228B3]"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
-                  Sign up
+                  Get Started
                 </Link>
               </div>
             )}
@@ -212,113 +261,156 @@ export function PortalShell({
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="btn-press inline-flex items-center justify-center rounded-lg border border-[#DDD6CA] bg-white p-2 text-[#1C1A17] hover:bg-[#E6E0D5] sm:hidden"
+              className="btn-press inline-flex items-center justify-center rounded-lg border border-[#DBD6D0] bg-white p-2 text-[#171317] hover:bg-[#E3DFDA] md:hidden"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
-        {/* Responsive Slide-Down Mobile Menu Drawer (<640px) */}
+        {/* Mobile Backdrop & Slide-Down Drawer (<768px) */}
         {mobileMenuOpen && (
-          <div className="animate-slide-down border-t border-[#DDD6CA] bg-white/95 px-4 py-3 backdrop-blur-md sm:hidden">
-            <nav className="flex flex-col gap-1">{navLinks}</nav>
+          <>
+            <div
+              className="animate-fade-in fixed inset-0 top-16 z-30 bg-[#170816]/35 backdrop-blur-[2px] md:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+            <div className="animate-slide-down relative z-40 border-t border-[#DBD6D0] bg-white px-4 py-4 shadow-lg md:hidden">
+              <p className="mb-1.5 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#625A62]">
+                Navigation
+              </p>
+              <nav className="flex flex-col gap-1">{navLinks}</nav>
 
-            <div className="mt-3 border-t border-[#DDD6CA] pt-3">
-              {user ? (
-                <div className="flex items-center justify-between gap-2">
-                  <Link
-                    href="/profile"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-[#E9F0EC]"
-                  >
-                    <span className="h-2 w-2 rounded-full bg-[#C23B1D]" />
-                    <span className="text-xs font-semibold text-[#1C1A17]">{user.name}</span>
-                    <span className="rounded bg-[#F1EDE5] px-1.5 py-0.5 text-[10px] font-semibold text-[#4A453E]">
-                      {user.role}
-                    </span>
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#F3C2C9] bg-[#FDECEF] px-3 py-1.5 text-xs font-semibold text-[#A61C2B] hover:bg-[#A61C2B] hover:text-white"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    Sign out
-                  </button>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#B8CCC1] bg-white px-3 py-2 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC]"
-                  >
-                    <LogIn className="h-3.5 w-3.5" />
-                    Sign in
-                  </Link>
-                  <Link
-                    href="/signup"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent bg-[#C23B1D] px-3 py-2 text-xs font-semibold text-white hover:bg-[#A82F15]"
-                  >
-                    <UserPlus className="h-3.5 w-3.5" />
-                    Sign up
-                  </Link>
-                </div>
-              )}
+              <div className="mt-4 border-t border-[#DBD6D0] pt-3">
+                <p className="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#625A62]">
+                  Account
+                </p>
+                {user ? (
+                  <div className="flex items-center justify-between gap-2">
+                    <Link
+                      href="/profile"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-[#F4EDF3]"
+                    >
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2A1228] text-[10px] font-bold text-[#F9F8F6]">
+                        {initials}
+                      </span>
+                      <span className="truncate text-xs font-semibold text-[#171317]">
+                        {user.name}
+                      </span>
+                      <span className="shrink-0 rounded bg-[#EFECE9] px-1.5 py-0.5 text-[10px] font-semibold text-[#473F47]">
+                        {user.role}
+                      </span>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="btn-press inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#F5C2CD] bg-[#FFF0F3] px-3 py-1.5 text-xs font-semibold text-[#C2183A] hover:bg-[#C2183A] hover:text-white"
+                    >
+                      <LogOut className="h-3.5 w-3.5" />
+                      Sign out
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="btn-press inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#CDB8CB] bg-white px-3 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3]"
+                    >
+                      <LogIn className="h-3.5 w-3.5" />
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="btn-sheen inline-flex items-center justify-center gap-1.5 rounded-lg border border-transparent bg-[#2244FF] px-3 py-2 text-xs font-semibold text-white hover:bg-[#1834D9]"
+                    >
+                      <UserPlus className="h-3.5 w-3.5" />
+                      Sign up
+                    </Link>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          </>
         )}
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
 
-      <footer className="border-t border-[#DDD6CA] bg-white/75 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-[#665F56] sm:flex-row sm:px-6">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#C23B1D]" />
-            <span className="font-semibold text-[#1C1A17]">Mender Home Services</span>
-            <span className="text-[#665F56]">· Verified local professionals</span>
+      {/* Structured 3-Column Editorial Studio Footer */}
+      <footer className="border-t border-[#DBD6D0] bg-white">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-xs text-[#625A62] sm:grid-cols-2 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-2 lg:col-span-5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#2244FF]" />
+              <span className="font-editorial text-sm font-bold text-[#2A1228]">
+                Mender Home Services
+              </span>
+            </div>
+            <p className="max-w-sm leading-relaxed text-[#625A62]">
+              Verified local specialists, transparent upfront pricing, and 2-hour guarded arrival
+              windows across all essential residential trades.
+            </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4 font-medium">
-            <Link href="/" className="transition hover:text-[#1E4D3B]">
-              Home
-            </Link>
-            <Link href="/explore" className="transition hover:text-[#1E4D3B]">
-              Explore Services
-            </Link>
-            {user?.role === 'CUSTOMER' && (
-              <Link href="/my-bookings" className="transition hover:text-[#1E4D3B]">
-                My Bookings
+
+          <div className="space-y-2 lg:col-span-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#473F47]">
+              Marketplace
+            </p>
+            <div className="flex flex-col gap-1.5 font-medium">
+              <Link href="/" className="transition hover:text-[#1834D9]">
+                Home
               </Link>
-            )}
-            {user?.role === 'PROVIDER' && (
-              <Link href="/provider" className="transition hover:text-[#1E4D3B]">
-                Provider Workbench
+              <Link href="/explore" className="transition hover:text-[#1834D9]">
+                Explore Services
               </Link>
-            )}
-            {user?.role === 'ADMIN' && (
-              <Link href="/admin" className="transition hover:text-[#1E4D3B]">
-                Admin Console
-              </Link>
-            )}
-            {!user && (
-              <>
-                <Link href="/signup?role=PROVIDER" className="transition hover:text-[#1E4D3B]">
-                  Join as Provider
+              {user?.role === 'CUSTOMER' && (
+                <Link href="/my-bookings" className="transition hover:text-[#1834D9]">
+                  My Bookings
                 </Link>
-                <Link href="/login" className="transition hover:text-[#1E4D3B]">
-                  Sign in
+              )}
+              {user?.role === 'PROVIDER' && (
+                <Link href="/provider" className="transition hover:text-[#1834D9]">
+                  Provider Workbench
                 </Link>
-              </>
-            )}
-            <Link href="/terms" className="transition hover:text-[#1E4D3B]">
-              Terms
-            </Link>
-            <Link href="/privacy" className="transition hover:text-[#1E4D3B]">
-              Privacy
-            </Link>
+              )}
+              {user?.role === 'ADMIN' && (
+                <Link href="/admin" className="transition hover:text-[#1834D9]">
+                  Admin Console
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-2 lg:col-span-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#473F47]">
+              Account &amp; Governance
+            </p>
+            <div className="flex flex-wrap gap-x-5 gap-y-1.5 font-medium">
+              {!user && (
+                <>
+                  <Link href="/signup?role=PROVIDER" className="transition hover:text-[#1834D9]">
+                    Join as Mender Pro
+                  </Link>
+                  <Link href="/login" className="transition hover:text-[#1834D9]">
+                    Sign in
+                  </Link>
+                </>
+              )}
+              {user && (
+                <Link href="/profile" className="transition hover:text-[#1834D9]">
+                  My Profile
+                </Link>
+              )}
+              <Link href="/terms" className="transition hover:text-[#1834D9]">
+                Terms of Service
+              </Link>
+              <Link href="/privacy" className="transition hover:text-[#1834D9]">
+                Privacy Policy
+              </Link>
+            </div>
           </div>
         </div>
       </footer>

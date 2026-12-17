@@ -98,8 +98,8 @@ export default function UnifiedLoginPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4]">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#173328] border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F9F8F6]">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#2A1228] border-t-transparent" />
       </div>
     );
   }
@@ -107,7 +107,7 @@ export default function UnifiedLoginPage() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-12">
       {/* 20% Architectural Indigo Editorial Anchor Panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#2A5242] bg-[#173328] p-10 text-[#FAF8F4] lg:col-span-5 lg:flex lg:p-12">
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-[#4B2748] bg-[#2A1228] p-10 text-[#F9F8F6] lg:col-span-5 lg:flex lg:p-12">
         <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-15" />
         <div className="relative">
           <Link href="/">
@@ -116,35 +116,35 @@ export default function UnifiedLoginPage() {
         </div>
 
         <div className="relative max-w-sm space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#2A5242] bg-[#10241C] px-3 py-1 text-xs font-medium text-[#C8D6CE]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#E0A334]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#4B2748] bg-[#170816] px-3 py-1 text-xs font-medium text-[#D8C7D6]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F5BE3B]" />
             End-to-End Platform
           </span>
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#FAF8F4]">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#F9F8F6]">
             One platform for customers, vetted pros, and operations.
           </h2>
-          <ul className="space-y-3 text-sm text-[#C8D6CE]">
+          <ul className="space-y-3 text-sm text-[#D8C7D6]">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E0A334]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F5BE3B]" />
               Book home services with real-time slot conflict guards
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E0A334]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F5BE3B]" />
               Accept, track, complete jobs &amp; submit 1–5 star feedback
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E0A334]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#F5BE3B]" />
               Manage catalog, provider approvals &amp; dispatch from Admin
             </li>
           </ul>
         </div>
 
-        <div className="relative flex items-center justify-between border-t border-[#2A5242] pt-4 text-xs text-[#C8D6CE]">
+        <div className="relative flex items-center justify-between border-t border-[#4B2748] pt-4 text-xs text-[#D8C7D6]">
           <Link
             href="/explore"
             className="inline-flex items-center gap-2 font-semibold transition hover:text-[#FFFFFF]"
           >
-            <Compass className="h-4 w-4 text-[#E0A334]" />
+            <Compass className="h-4 w-4 text-[#F5BE3B]" />
             Explore catalog →
           </Link>
           <div className="flex items-center gap-4">
@@ -167,13 +167,13 @@ export default function UnifiedLoginPage() {
             </Link>
           </div>
 
-          <h1 className="text-2xl font-bold tracking-tight text-[#1C1A17]">Sign in</h1>
-          <p className="mt-1 text-sm text-[#4A453E]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#171317]">Sign in</h1>
+          <p className="mt-1 text-sm text-[#473F47]">
             Sign in as a Customer, Service Provider, or Administrator.
           </p>
 
           {error && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-3.5 py-2.5 text-xs font-medium text-[#A61C2B]">
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#F5C2CD] bg-[#FFF0F3] px-3.5 py-2.5 text-xs font-medium text-[#C2183A]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -181,41 +181,41 @@ export default function UnifiedLoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#1C1A17]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#171317]">
                 Email address
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#665F56]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#625A62]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#857D71] bg-white py-2.5 pl-9 pr-3 text-sm text-[#1C1A17] outline-hidden transition placeholder:text-[#665F56] focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/15"
+                  className="w-full rounded-xl border border-[#797279] bg-white py-2.5 pl-9 pr-3 text-sm text-[#171317] outline-hidden transition placeholder:text-[#625A62] focus:border-[#2A1228] focus:ring-2 focus:ring-[#2A1228]/15"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-[#1C1A17]">
+              <label className="mb-1.5 block text-xs font-semibold text-[#171317]">
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#665F56]" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#625A62]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-[#857D71] bg-white py-2.5 pl-9 pr-10 text-sm text-[#1C1A17] outline-hidden transition placeholder:text-[#665F56] focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/15"
+                  className="w-full rounded-xl border border-[#797279] bg-white py-2.5 pl-9 pr-10 text-sm text-[#171317] outline-hidden transition placeholder:text-[#625A62] focus:border-[#2A1228] focus:ring-2 focus:ring-[#2A1228]/15"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#665F56] transition hover:bg-[#E6E0D5] hover:text-[#1C1A17]"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#625A62] transition hover:bg-[#E3DFDA] hover:text-[#171317]"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -225,7 +225,7 @@ export default function UnifiedLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="btn-press flex w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#C23B1D] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#A82F15] active:bg-[#8E2610] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56] disabled:shadow-none"
+              className="btn-press flex w-full items-center justify-center gap-2 rounded-xl border border-transparent bg-[#2244FF] px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#1834D9] active:bg-[#1228B3] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62] disabled:shadow-none"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               {loading ? 'Signing in...' : 'Sign in'}
@@ -233,38 +233,38 @@ export default function UnifiedLoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 rounded-xl border border-[#DDD6CA] bg-[#FAF8F4] p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#665F56]">
+          <div className="mt-5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#625A62]">
               Quick Demo Credentials
             </p>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => fillDemo('CUSTOMER')}
-                className="btn-press rounded-lg border border-[#DDD6CA] bg-white px-2 py-1.5 text-xs font-semibold text-[#1C1A17] hover:border-[#B8CCC1] hover:bg-[#E9F0EC] hover:text-[#173328]"
+                className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
               >
                 Customer
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('PROVIDER')}
-                className="btn-press rounded-lg border border-[#DDD6CA] bg-white px-2 py-1.5 text-xs font-semibold text-[#1C1A17] hover:border-[#B8CCC1] hover:bg-[#E9F0EC] hover:text-[#173328]"
+                className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
               >
                 Provider
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('ADMIN')}
-                className="btn-press rounded-lg border border-[#DDD6CA] bg-white px-2 py-1.5 text-xs font-semibold text-[#1C1A17] hover:border-[#B8CCC1] hover:bg-[#E9F0EC] hover:text-[#173328]"
+                className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
               >
                 Admin
               </button>
             </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-[#DDD6CA] pt-4 text-xs">
-            <span className="text-[#4A453E]">New to Mender?</span>
-            <Link href="/signup" className="font-semibold text-[#1E4D3B] hover:text-[#173328]">
+          <div className="mt-5 flex items-center justify-between border-t border-[#DBD6D0] pt-4 text-xs">
+            <span className="text-[#473F47]">New to Mender?</span>
+            <Link href="/signup" className="font-semibold text-[#1834D9] hover:text-[#2A1228]">
               Create an account →
             </Link>
           </div>

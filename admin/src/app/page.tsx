@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  BadgeDollarSign,
   Briefcase,
   CalendarCheck,
   Clock,
@@ -144,20 +145,20 @@ export default function MenderLandingPage() {
     <PortalShell>
       <div className="space-y-12 pb-10">
         {/* Editorial Studio Hero: Warm Gesso Canvas, Balanced 7:5 Grid & Crisp Folio Frame */}
-        <section className="animate-fade-up rounded-2xl border border-[#DDD6CA] bg-white p-6 sm:p-10 lg:p-12">
+        <section className="animate-fade-up rounded-2xl border border-[#DBD6D0] bg-white p-6 sm:p-10 lg:p-12">
           <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left 7 Cols: Editorial Eyebrow, Optical Serif Headline & Assurance Ledger */}
             <div className="flex flex-col justify-between gap-7 lg:col-span-7">
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#173328]">
-                    <span className="h-px w-5 bg-[#C23B1D]" />
+                  <span className="inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2A1228]">
+                    <span className="h-px w-5 bg-[#2244FF]" />
                     Verified Home Repair &amp; Upkeep
                   </span>
 
                   {currentUser?.role === 'CUSTOMER' && (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#B8CCC1] bg-[#E9F0EC] px-3 py-0.5 text-[11px] font-semibold text-[#173328]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#1E4D3B]" />
+                    <span className="inline-flex items-center gap-2 rounded-full border border-[#CDB8CB] bg-[#F4EDF3] px-3 py-0.5 text-[11px] font-semibold text-[#2A1228]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#1834D9]" />
                       Welcome back, {currentUser.name}
                     </span>
                   )}
@@ -166,10 +167,10 @@ export default function MenderLandingPage() {
                     <span
                       className={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
                         currentUser.providerStatus === 'APPROVED'
-                          ? 'border-[#B8CCC1] bg-[#E9F0EC] text-[#173328]'
+                          ? 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228]'
                           : currentUser.providerStatus === 'SUSPENDED'
-                            ? 'border-[#F3C2C9] bg-[#FDECEF] text-[#A61C2B]'
-                            : 'border-[#E8D3A1] bg-[#FBF3E0] text-[#8C5A08]'
+                            ? 'border-[#F5C2CD] bg-[#FFF0F3] text-[#C2183A]'
+                            : 'border-[#EAD09C] bg-[#FEF6E6] text-[#854D0E]'
                       }`}
                     >
                       {currentUser.name} ·{' '}
@@ -182,19 +183,19 @@ export default function MenderLandingPage() {
                   )}
 
                   {currentUser?.role === 'ADMIN' && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD6CA] bg-[#F1EDE5] px-3 py-0.5 text-[11px] font-semibold text-[#1C1A17]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#173328]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DBD6D0] bg-[#EFECE9] px-3 py-0.5 text-[11px] font-semibold text-[#171317]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#2A1228]" />
                       {currentUser.name} · Operations
                     </span>
                   )}
                 </div>
 
-                <h1 className="font-editorial text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#1C1A17] sm:text-5xl">
+                <h1 className="font-editorial text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-[#171317] sm:text-5xl">
                   Booked &amp; mended,{' '}
-                  <span className="text-[#C23B1D]">right on schedule.</span>
+                  <span className="text-[#2244FF]">right on schedule.</span>
                 </h1>
 
-                <p className="max-w-xl text-sm leading-relaxed text-[#4A453E] sm:text-base">
+                <p className="max-w-xl text-sm leading-relaxed text-[#473F47] sm:text-base">
                   Hire vetted specialists for home cleaning, plumbing, electrical, AC servicing, and
                   carpentry—with upfront fixed rates, conflict-guarded arrival windows, and live
                   progress tracking.
@@ -206,21 +207,22 @@ export default function MenderLandingPage() {
                     <>
                       <Link
                         href="/explore"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15] active:bg-[#8E2610]"
+                        className="btn-press btn-sheen group inline-flex items-center gap-2 rounded-xl bg-[#2244FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1834D9] active:bg-[#1228B3]"
                       >
                         Explore Services
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="arrow-slide h-4 w-4" />
                       </Link>
                       <Link
                         href="/signup?role=PROVIDER"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#173328] px-5 py-3 text-sm font-semibold text-[#FAF8F4] hover:bg-[#10241C]"
+                        className="btn-press btn-sheen group inline-flex items-center gap-2 rounded-xl bg-[#2A1228] px-5 py-3 text-sm font-semibold text-[#F9F8F6] hover:bg-[#170816]"
                       >
-                        <Briefcase className="h-4 w-4 text-[#E0A334]" />
+                        <Briefcase className="h-4 w-4 text-[#F5BE3B]" />
                         Join as Mender
+                        <ArrowRight className="arrow-slide h-4 w-4 text-[#D8C7D6]" />
                       </Link>
                       <Link
                         href="/login"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#173328] bg-white px-5 py-3 text-sm font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                        className="btn-press group inline-flex items-center gap-2 rounded-xl border border-[#2A1228] bg-white px-5 py-3 text-sm font-semibold text-[#2A1228] hover:bg-[#F4EDF3]"
                       >
                         <LogIn className="h-4 w-4" />
                         Sign In
@@ -232,16 +234,16 @@ export default function MenderLandingPage() {
                     <>
                       <Link
                         href="/explore"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15]"
+                        className="btn-press btn-sheen group inline-flex items-center gap-2 rounded-xl bg-[#2244FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1834D9]"
                       >
                         Book a Service
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="arrow-slide h-4 w-4" />
                       </Link>
                       <Link
                         href="/my-bookings"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#173328] px-5 py-3 text-sm font-semibold text-[#FAF8F4] hover:bg-[#10241C]"
+                        className="btn-press btn-sheen group inline-flex items-center gap-2 rounded-xl bg-[#2A1228] px-5 py-3 text-sm font-semibold text-[#F9F8F6] hover:bg-[#170816]"
                       >
-                        <CalendarCheck className="h-4 w-4 text-[#E0A334]" />
+                        <CalendarCheck className="h-4 w-4 text-[#F5BE3B]" />
                         My Bookings
                       </Link>
                     </>
@@ -251,15 +253,15 @@ export default function MenderLandingPage() {
                     <>
                       <Link
                         href="/provider"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15]"
+                        className="btn-press btn-sheen group inline-flex items-center gap-2 rounded-xl bg-[#2244FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1834D9]"
                       >
                         <Briefcase className="h-4 w-4" />
                         Open Mender Workbench
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="arrow-slide h-4 w-4" />
                       </Link>
                       <Link
                         href="/explore"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#173328] bg-white px-5 py-3 text-sm font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                        className="btn-press group inline-flex items-center gap-2 rounded-xl border border-[#2A1228] bg-white px-5 py-3 text-sm font-semibold text-[#2A1228] hover:bg-[#F4EDF3]"
                       >
                         <Compass className="h-4 w-4" />
                         Browse Catalog
@@ -271,21 +273,21 @@ export default function MenderLandingPage() {
                     <>
                       <Link
                         href="/admin"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#C23B1D] px-5 py-3 text-sm font-semibold text-white hover:bg-[#A82F15]"
+                        className="btn-press btn-sheen group inline-flex items-center gap-2 rounded-xl bg-[#2244FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1834D9]"
                       >
                         <LayoutGrid className="h-4 w-4" />
                         Open Admin Console
-                        <ArrowRight className="h-4 w-4" />
+                        <ArrowRight className="arrow-slide h-4 w-4" />
                       </Link>
                       <Link
                         href="/bookings"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl bg-[#173328] px-5 py-3 text-sm font-semibold text-[#FAF8F4] hover:bg-[#10241C]"
+                        className="btn-press btn-sheen inline-flex items-center gap-2 rounded-xl bg-[#2A1228] px-5 py-3 text-sm font-semibold text-[#F9F8F6] hover:bg-[#170816]"
                       >
                         Dispatch Queue
                       </Link>
                       <Link
                         href="/explore"
-                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#173328] bg-white px-5 py-3 text-sm font-semibold text-[#173328] hover:bg-[#E9F0EC]"
+                        className="btn-press inline-flex items-center gap-2 rounded-xl border border-[#2A1228] bg-white px-5 py-3 text-sm font-semibold text-[#2A1228] hover:bg-[#F4EDF3]"
                       >
                         Public Catalog
                       </Link>
@@ -294,73 +296,92 @@ export default function MenderLandingPage() {
                 </div>
               </div>
 
-              {/* Balanced Bottom Editorial Assurance Ledger */}
-              <div className="grid grid-cols-3 border-t border-[#DDD6CA] pt-5">
-                <div className="pr-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#665F56]">
-                    Pricing
-                  </p>
-                  <p className="mt-1 text-xs font-bold text-[#1C1A17] sm:text-sm">
-                    Upfront Fixed Rates
-                  </p>
+              {/* Balanced Bottom Editorial Assurance Cards */}
+              <div className="grid grid-cols-1 gap-2.5 border-t border-[#DBD6D0] pt-5 sm:grid-cols-3">
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#BFCBFF] bg-[#ECEFFF] text-[#2244FF]">
+                    <BadgeDollarSign className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#625A62]">
+                      Pricing
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#171317]">Upfront Fixed Rates</p>
+                  </div>
                 </div>
-                <div className="border-x border-[#DDD6CA] px-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#665F56]">
-                    Quality
-                  </p>
-                  <p className="mt-1 text-xs font-bold text-[#1C1A17] sm:text-sm">
-                    Admin-Vetted Pros
-                  </p>
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228]">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#625A62]">
+                      Quality
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#171317]">Admin-Vetted Pros</p>
+                  </div>
                 </div>
-                <div className="pl-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#665F56]">
-                    Arrival
-                  </p>
-                  <p className="mt-1 text-xs font-bold text-[#1C1A17] sm:text-sm">
-                    2-Hr Guarded Slots
-                  </p>
+                <div className="flex items-start gap-2.5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
+                  <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#EAD09C] bg-[#FEF6E6] text-[#854D0E]">
+                    <Clock className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#625A62]">
+                      Arrival
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-[#171317]">2-Hr Guarded Slots</p>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Right 5 Cols: Clean Gallery Photo Frame & Architectural Ledger Folio */}
             <div className="lg:col-span-5">
-              <div className="flex h-full flex-col justify-between rounded-2xl border border-[#DDD6CA] bg-[#FAF8F4] p-2.5">
-                <div className="overflow-hidden rounded-xl border border-[#DDD6CA] bg-[#F1EDE5]">
+              <div className="group flex h-full flex-col justify-between rounded-2xl border border-[#DBD6D0] bg-[#F9F8F6] p-2.5">
+                <div className="relative overflow-hidden rounded-xl border border-[#DBD6D0] bg-[#EFECE9]">
                   <img
                     src="/images/hero-home.jpg"
                     alt="Verified Mender specialist arriving at a bright modern home"
-                    className="aspect-[4/3] w-full object-cover object-center"
+                    className="aspect-[4/3] w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170816]/75 via-[#170816]/15 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
+                  <div className="img-caption-reveal pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-white">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2A1228]/90 px-2.5 py-1 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-sm">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#F5BE3B]" />
+                      Same-Week Slots Open
+                    </span>
+                    <span className="rounded-md bg-[#2244FF] px-2 py-0.5 font-mono-num text-[11px] font-bold text-white">
+                      {totalServices ?? 8} Verified Services
+                    </span>
+                  </div>
                 </div>
 
                 <div className="px-2.5 pb-2 pt-4">
-                  <div className="flex items-center justify-between border-b border-[#DDD6CA] pb-3">
+                  <div className="flex items-center justify-between border-b border-[#DBD6D0] pb-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C23B1D]">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2244FF]">
                         Mender Standard
                       </p>
-                      <p className="font-editorial text-lg font-semibold text-[#1C1A17]">
+                      <p className="font-editorial text-lg font-semibold text-[#171317]">
                         Built for the Modern Home
                       </p>
                     </div>
-                    <span className="rounded-lg border border-[#B8CCC1] bg-[#E9F0EC] px-2.5 py-1 font-mono-num text-xs font-bold text-[#173328]">
+                    <span className="rounded-lg border border-[#CDB8CB] bg-[#F4EDF3] px-2.5 py-1 font-mono-num text-xs font-bold text-[#2A1228]">
                       {totalServices ?? 8} Live
                     </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-3 text-center">
                     <div className="pr-2">
-                      <p className="font-mono-num text-lg font-bold text-[#173328]">5</p>
-                      <p className="text-[11px] text-[#665F56]">Daily Windows</p>
+                      <p className="font-mono-num text-lg font-bold text-[#2A1228]">5</p>
+                      <p className="text-[11px] text-[#625A62]">Daily Windows</p>
                     </div>
-                    <div className="border-x border-[#DDD6CA] px-2">
-                      <p className="font-mono-num text-lg font-bold text-[#173328]">100%</p>
-                      <p className="text-[11px] text-[#665F56]">Vetted Pros</p>
+                    <div className="border-x border-[#DBD6D0] px-2">
+                      <p className="font-mono-num text-lg font-bold text-[#2A1228]">100%</p>
+                      <p className="text-[11px] text-[#625A62]">Vetted Pros</p>
                     </div>
                     <div className="pl-2">
-                      <p className="font-mono-num text-lg font-bold text-[#8C5A08]">5.0★</p>
-                      <p className="text-[11px] text-[#665F56]">Rated Work</p>
+                      <p className="font-mono-num text-lg font-bold text-[#854D0E]">5.0★</p>
+                      <p className="text-[11px] text-[#625A62]">Rated Work</p>
                     </div>
                   </div>
                 </div>
@@ -371,18 +392,18 @@ export default function MenderLandingPage() {
 
         {/* All 5 Core Trades Directory Strip */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between border-b border-[#DDD6CA] pb-2.5">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#665F56]">
+          <div className="flex items-center justify-between border-b border-[#DBD6D0] pb-2.5">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#625A62]">
               Browse by Specialty
             </span>
             <Link
               href="/explore"
-              className="text-xs font-semibold text-[#1E4D3B] hover:text-[#173328]"
+              className="text-xs font-semibold text-[#1834D9] hover:text-[#2A1228]"
             >
               All categories →
             </Link>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             {CORE_TRADES.map((cat) => (
               <Link
                 key={cat.name}
@@ -392,17 +413,18 @@ export default function MenderLandingPage() {
                 <img
                   src={cat.img}
                   alt={cat.name}
-                  className="h-12 w-12 shrink-0 rounded-lg border border-[#DDD6CA] object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="h-12 w-12 shrink-0 rounded-lg border border-[#DBD6D0] object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="font-mono-num text-[10px] font-semibold text-[#C23B1D]">
+                  <p className="font-mono-num text-[10px] font-semibold text-[#2244FF]">
                     {cat.num}
                   </p>
-                  <p className="truncate text-sm font-bold text-[#1C1A17] group-hover:text-[#173328]">
+                  <p className="truncate text-sm font-bold text-[#171317] group-hover:text-[#2A1228]">
                     {cat.name}
                   </p>
-                  <p className="truncate text-[11px] text-[#665F56]">{cat.tag}</p>
+                  <p className="truncate text-[11px] text-[#625A62]">{cat.tag}</p>
                 </div>
+                <ArrowRight className="arrow-slide h-3.5 w-3.5 shrink-0 text-[#625A62] opacity-70 group-hover:text-[#2244FF] group-hover:opacity-100" />
               </Link>
             ))}
           </div>
@@ -412,28 +434,28 @@ export default function MenderLandingPage() {
         <section className="space-y-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C23B1D]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2244FF]">
                 Curated Service Ledger
               </p>
-              <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#1C1A17] sm:text-3xl">
+              <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#171317] sm:text-3xl">
                 Featured Home Services
               </h2>
             </div>
             <Link
               href={catalogHeaderCta.href}
-              className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#DDD6CA] bg-white px-4 py-2 text-xs font-semibold text-[#173328] hover:border-[#173328] hover:bg-[#F1EDE5] sm:self-auto"
+              className="btn-press group inline-flex items-center gap-1.5 self-start rounded-xl border border-[#DBD6D0] bg-white px-4 py-2 text-xs font-semibold text-[#2A1228] hover:border-[#2A1228] hover:bg-[#EFECE9] sm:self-auto"
             >
               {catalogHeaderCta.label}
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="arrow-slide h-3.5 w-3.5" />
             </Link>
           </div>
 
           {loading ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[1, 2, 3, 4].map((i) => (
+              {[1, 2, 3, 4, 5].map((i) => (
                 <div
                   key={i}
-                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DDD6CA] ${
+                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DBD6D0] ${
                     i === 1 ? 'sm:col-span-2 lg:col-span-2' : ''
                   }`}
                 />
@@ -441,18 +463,18 @@ export default function MenderLandingPage() {
             </div>
           ) : featured.length === 0 ? (
             <div className="editorial-card rounded-2xl p-8 text-center">
-              <p className="text-sm font-semibold text-[#1C1A17]">
+              <p className="text-sm font-semibold text-[#171317]">
                 Explore our complete catalog of home services
               </p>
-              <p className="mt-1 text-xs text-[#665F56]">
+              <p className="mt-1 text-xs text-[#625A62]">
                 Cleaning, plumbing, electrical, AC maintenance, and carpentry ready to schedule.
               </p>
               <Link
                 href={catalogHeaderCta.href}
-                className="btn-press mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#C23B1D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A82F15]"
+                className="btn-press btn-sheen group mt-4 inline-flex items-center gap-1.5 rounded-xl bg-[#2244FF] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1834D9]"
               >
                 Open Catalog
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="arrow-slide h-3.5 w-3.5" />
               </Link>
             </div>
           ) : (
@@ -473,15 +495,24 @@ export default function MenderLandingPage() {
                     <div
                       className={
                         isSpotlight
-                          ? 'relative h-56 overflow-hidden bg-[#F1EDE5] sm:col-span-6 sm:h-full'
-                          : 'relative h-44 w-full overflow-hidden bg-[#F1EDE5]'
+                          ? 'relative h-56 overflow-hidden bg-[#EFECE9] sm:col-span-6 sm:h-full'
+                          : 'relative h-44 w-full overflow-hidden bg-[#EFECE9]'
                       }
                     >
                       <img
                         src={getServiceImage(svc.name, svc.category)}
                         alt={`${svc.name} — ${svc.category}`}
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
+                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170816]/75 via-[#170816]/10 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-90" />
+                      <div className="img-caption-reveal pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-xs font-semibold text-white">
+                        <span className="rounded-md bg-[#2A1228]/90 px-2 py-0.5 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-sm">
+                          {isSpotlight ? 'Spotlight Service' : svc.category}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-md bg-[#2244FF] px-2 py-0.5 font-mono-num text-[11px] font-bold text-white">
+                          ${svc.basePrice} · {svc.durationMinutes}m
+                        </span>
+                      </div>
                     </div>
 
                     <div
@@ -492,17 +523,17 @@ export default function MenderLandingPage() {
                       }
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2 text-xs text-[#665F56]">
-                          <span className="rounded-md border border-[#B8CCC1] bg-[#E9F0EC] px-2 py-0.5 text-[11px] font-semibold text-[#173328]">
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#625A62]">
+                          <span className="rounded-md border border-[#CDB8CB] bg-[#F4EDF3] px-2 py-0.5 text-[11px] font-semibold text-[#2A1228]">
                             {svc.category}
                           </span>
                           <div className="flex items-center gap-2">
                             {svc.avgRating != null && (
-                              <span className="inline-flex items-center gap-1 font-semibold text-[#1C1A17] tabular-nums">
-                                <Star className="h-3.5 w-3.5 fill-[#B5780C] text-[#B5780C]" />
+                              <span className="inline-flex items-center gap-1 font-semibold text-[#171317] tabular-nums">
+                                <Star className="h-3.5 w-3.5 fill-[#A86207] text-[#A86207]" />
                                 {svc.avgRating}
                                 {svc.reviewCount ? (
-                                  <span className="font-normal text-[#665F56]">
+                                  <span className="font-normal text-[#625A62]">
                                     ({svc.reviewCount})
                                   </span>
                                 ) : null}
@@ -515,23 +546,23 @@ export default function MenderLandingPage() {
                           </div>
                         </div>
 
-                        <h3 className="mt-3 text-base font-bold text-[#1C1A17] transition group-hover:text-[#173328]">
+                        <h3 className="mt-3 text-base font-bold text-[#171317] transition group-hover:text-[#2A1228]">
                           {svc.name}
                         </h3>
-                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#4A453E]">
+                        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#473F47]">
                           {svc.description}
                         </p>
                       </div>
 
-                      <div className="mt-5 flex items-center justify-between border-t border-[#DDD6CA] pt-3.5">
+                      <div className="mt-5 flex items-center justify-between border-t border-[#DBD6D0] pt-3.5">
                         <div>
-                          <p className="text-[11px] text-[#665F56]">Starting at</p>
-                          <p className="font-mono-num text-lg font-bold text-[#1C1A17]">
+                          <p className="text-[11px] text-[#625A62]">Starting at</p>
+                          <p className="font-mono-num text-lg font-bold text-[#171317]">
                             ${svc.basePrice}
                           </p>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#C23B1D] transition group-hover:translate-x-0.5 group-hover:text-[#A82F15]">
-                          {cardActionMeta.label} <ArrowRight className="h-3.5 w-3.5" />
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2244FF] transition group-hover:text-[#1834D9]">
+                          {cardActionMeta.label} <ArrowRight className="arrow-slide h-3.5 w-3.5" />
                         </span>
                       </div>
                     </div>
@@ -543,12 +574,12 @@ export default function MenderLandingPage() {
         </section>
 
         {/* 3-Step Workflow Ledger */}
-        <section className="space-y-5 border-t border-[#DDD6CA] pt-10">
+        <section className="space-y-5 border-t border-[#DBD6D0] pt-10">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1E4D3B]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1834D9]">
               How It Works
             </p>
-            <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#1C1A17] sm:text-3xl">
+            <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#171317] sm:text-3xl">
               Three steps from request to resolution
             </h2>
           </div>
@@ -559,15 +590,15 @@ export default function MenderLandingPage() {
               return (
                 <div key={item.step} className="editorial-card rounded-2xl p-6">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono-num text-xs font-bold text-[#C23B1D]">
+                    <span className="font-mono-num text-xs font-bold text-[#2244FF]">
                       STEP {item.step}
                     </span>
-                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD6CA] bg-[#F1EDE5] text-[#173328]">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DBD6D0] bg-[#EFECE9] text-[#2A1228]">
                       <Icon className="h-4 w-4" />
                     </span>
                   </div>
-                  <h3 className="mt-4 text-base font-bold text-[#1C1A17]">{item.title}</h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#4A453E]">
+                  <h3 className="mt-4 text-base font-bold text-[#171317]">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[#473F47]">
                     {item.description}
                   </p>
                 </div>

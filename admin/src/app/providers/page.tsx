@@ -149,7 +149,7 @@ function AdminProvidersContent() {
         <button
           onClick={loadProviders}
           disabled={loading}
-          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#173328] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F4] disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+          className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -157,15 +157,15 @@ function AdminProvidersContent() {
       }
     >
       {toast && (
-        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#173328]/25 bg-[#E9F0EC] px-4 py-2.5 text-xs font-semibold text-[#173328]">
+        <div className="animate-fade-up mb-5 flex items-center justify-between rounded-xl border border-[#2A1228]/25 bg-[#F4EDF3] px-4 py-2.5 text-xs font-semibold text-[#2A1228]">
           <span className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1E4D3B]" />
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1834D9]" />
             {toast}
           </span>
           <button
             onClick={() => setToast('')}
             aria-label="Dismiss notification"
-            className="text-[#1E4D3B] hover:text-[#173328]"
+            className="text-[#1834D9] hover:text-[#2A1228]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -173,7 +173,7 @@ function AdminProvidersContent() {
       )}
 
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-4 py-2.5 text-xs font-medium text-[#A61C2B]">
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-[#F5C2CD] bg-[#FFF0F3] px-4 py-2.5 text-xs font-medium text-[#C2183A]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
@@ -181,20 +181,20 @@ function AdminProvidersContent() {
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative max-w-sm flex-1">
-          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#665F56]" />
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search providers by name, email, specialty..."
-            className="w-full rounded-xl border border-[#857D71] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#1C1A17] placeholder:text-[#665F56] outline-hidden transition focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/20"
+            className="w-full rounded-xl border border-[#797279] bg-[#FFFFFF] py-2 pl-9 pr-8 text-xs text-[#171317] placeholder:text-[#625A62] outline-hidden transition focus:border-[#2A1228] focus:ring-2 focus:ring-[#2A1228]/20"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-2.5 top-2 rounded p-0.5 text-[#665F56] hover:bg-[#F1EDE5] hover:text-[#1C1A17]"
+              className="absolute right-2.5 top-2 rounded p-0.5 text-[#625A62] hover:bg-[#EFECE9] hover:text-[#171317]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -202,12 +202,12 @@ function AdminProvidersContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <ArrowUpDown className="h-3.5 w-3.5 text-[#665F56]" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#625A62]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
             aria-label="Sort providers"
-            className="rounded-xl border border-[#857D71] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#1C1A17] outline-hidden transition focus:border-[#173328] focus:ring-2 focus:ring-[#173328]/20"
+            className="rounded-xl border border-[#797279] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#171317] outline-hidden transition focus:border-[#2A1228] focus:ring-2 focus:ring-[#2A1228]/20"
           >
             <option value="top_rated">Sort: Top Rated</option>
             <option value="completed_jobs">Completed Jobs</option>
@@ -222,10 +222,10 @@ function AdminProvidersContent() {
           <button
             key={status}
             onClick={() => setFilter(status)}
-            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] ${
+            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
               filter === status
-                ? 'bg-[#173328] text-[#FFFFFF] hover:bg-[#10241C]'
-                : 'border border-[#DDD6CA] bg-[#FFFFFF] text-[#4A453E] hover:bg-[#E9F0EC] hover:text-[#173328]'
+                ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
+                : 'border border-[#DBD6D0] bg-[#FFFFFF] text-[#473F47] hover:bg-[#F4EDF3] hover:text-[#2A1228]'
             }`}
           >
             {status === 'ALL'
@@ -242,21 +242,21 @@ function AdminProvidersContent() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="skeleton-shimmer h-20 rounded-2xl border border-[#DDD6CA]" />
+            <div key={i} className="skeleton-shimmer h-20 rounded-2xl border border-[#DBD6D0]" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DDD6CA] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
-          <p className="text-sm font-semibold text-[#1C1A17]">No providers in this view</p>
-          <p className="mt-1 text-xs text-[#665F56]">
+        <div className="rounded-2xl border border-dashed border-[#DBD6D0] bg-[#FFFFFF] p-12 text-center shadow-[0_1px_2px_rgba(30,27,24,0.04)]">
+          <p className="text-sm font-semibold text-[#171317]">No providers in this view</p>
+          <p className="mt-1 text-xs text-[#625A62]">
             Switch filters or clear search to view other provider accounts.
           </p>
         </div>
       ) : (
-        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DDD6CA] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
+        <div className="animate-fade-up overflow-hidden rounded-2xl border border-[#DBD6D0] bg-[#FFFFFF] shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)]">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#DDD6CA] bg-[#F1EDE5] text-[11px] font-semibold uppercase tracking-wider text-[#4A453E]">
+              <thead className="border-b border-[#DBD6D0] bg-[#EFECE9] text-[11px] font-semibold uppercase tracking-wider text-[#473F47]">
                 <tr>
                   <th className="px-5 py-3">Provider</th>
                   <th className="px-5 py-3">Specialty</th>
@@ -266,7 +266,7 @@ function AdminProvidersContent() {
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#DDD6CA]">
+              <tbody className="divide-y divide-[#DBD6D0]">
                 {filtered.map((p) => {
                   const isRowBusy = busyId === p.id;
                   const isApproving = isRowBusy && busyStatus === 'APPROVED';
@@ -275,39 +275,39 @@ function AdminProvidersContent() {
                     <tr
                       key={p.id}
                       onClick={() => setInspecting(p)}
-                      className="cursor-pointer transition-colors hover:bg-[#E6E0D5]"
+                      className="cursor-pointer transition-colors hover:bg-[#E3DFDA]"
                     >
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#173328]/20 bg-[#E9F0EC] text-xs font-semibold text-[#173328]">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#2A1228]/20 bg-[#F4EDF3] text-xs font-semibold text-[#2A1228]">
                             {initialsOf(p.name)}
                           </div>
                           <div>
-                            <p className="font-semibold text-[#1C1A17]">{p.name}</p>
-                            <p className="text-[11px] text-[#665F56]">
+                            <p className="font-semibold text-[#171317]">{p.name}</p>
+                            <p className="text-[11px] text-[#625A62]">
                               {p.email}
                               {p.phone ? ` · ${p.phone}` : ''}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-[#4A453E]">
-                        {p.specialty ?? <span className="text-[#665F56]">General</span>}
+                      <td className="px-5 py-3.5 text-[#473F47]">
+                        {p.specialty ?? <span className="text-[#625A62]">General</span>}
                       </td>
                       <td className="px-5 py-3.5">
                         <ProviderStatusBadge status={p.providerStatus} />
                       </td>
-                      <td className="px-5 py-3.5 text-[#4A453E] tabular-nums">
+                      <td className="px-5 py-3.5 text-[#473F47] tabular-nums">
                         {p.completedJobs} completed · {p.totalJobs} total
                       </td>
                       <td className="px-5 py-3.5">
                         {p.avgRating !== null ? (
-                          <span className="inline-flex items-center gap-1 font-semibold text-[#8C5A08] tabular-nums">
-                            <Star className="h-3.5 w-3.5 fill-[#8C5A08] text-[#8C5A08]" />
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#854D0E] tabular-nums">
+                            <Star className="h-3.5 w-3.5 fill-[#854D0E] text-[#854D0E]" />
                             {p.avgRating}
                           </span>
                         ) : (
-                          <span className="text-[11px] text-[#665F56]">No reviews</span>
+                          <span className="text-[11px] text-[#625A62]">No reviews</span>
                         )}
                       </td>
                       <td
@@ -317,7 +317,7 @@ function AdminProvidersContent() {
                         <div className="inline-flex gap-1.5">
                           <button
                             onClick={() => setInspecting(p)}
-                            className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#173328] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328]"
+                            className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#2A1228] bg-[#FFFFFF] px-2.5 py-1.5 text-[11px] font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228]"
                           >
                             <Eye className="h-3 w-3" />
                             Inspect
@@ -326,7 +326,7 @@ function AdminProvidersContent() {
                             <button
                               disabled={isRowBusy}
                               onClick={() => updateStatus(p, 'APPROVED')}
-                              className="btn-press inline-flex items-center gap-1 rounded-lg bg-[#C23B1D] px-3 py-1.5 text-[11px] font-semibold text-[#FFFFFF] hover:bg-[#A82F15] active:bg-[#8E2610] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+                              className="btn-press inline-flex items-center gap-1 rounded-lg bg-[#2244FF] px-3 py-1.5 text-[11px] font-semibold text-[#FFFFFF] hover:bg-[#1834D9] active:bg-[#1228B3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
                             >
                               {isApproving ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -340,7 +340,7 @@ function AdminProvidersContent() {
                             <button
                               disabled={isRowBusy}
                               onClick={() => updateStatus(p, 'SUSPENDED')}
-                              className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#F3C2C9] bg-[#FDECEF] px-3 py-1.5 text-[11px] font-semibold text-[#A61C2B] hover:bg-[#FAD6DC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+                              className="btn-press inline-flex items-center gap-1 rounded-lg border border-[#F5C2CD] bg-[#FFF0F3] px-3 py-1.5 text-[11px] font-semibold text-[#C2183A] hover:bg-[#FAD6DC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
                             >
                               {isSuspending ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -363,18 +363,18 @@ function AdminProvidersContent() {
 
       {/* Slide-over Provider Inspector Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#173328]/35 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#2A1228]/35 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#DDD6CA] bg-[#FFFFFF] p-6 shadow-2xl">
+          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#DBD6D0] bg-[#FFFFFF] p-6 shadow-2xl">
             <div className="space-y-5 overflow-y-auto">
-              <div className="flex items-start justify-between border-b border-[#DDD6CA] pb-4">
+              <div className="flex items-start justify-between border-b border-[#DBD6D0] pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#173328]/20 bg-[#E9F0EC] text-sm font-semibold text-[#173328]">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#2A1228]/20 bg-[#F4EDF3] text-sm font-semibold text-[#2A1228]">
                     {initialsOf(inspecting.name)}
                   </div>
                   <div>
-                    <h2 className="text-base font-bold text-[#1C1A17]">{inspecting.name}</h2>
-                    <p className="text-xs text-[#4A453E]">{inspecting.email}</p>
+                    <h2 className="text-base font-bold text-[#171317]">{inspecting.name}</h2>
+                    <p className="text-xs text-[#473F47]">{inspecting.email}</p>
                     <span className="mt-1 inline-flex items-center rounded-md bg-[#E0F2FE] px-2 py-0.5 text-[10px] font-semibold text-[#075985]">
                       {inspecting.specialty ?? 'General Home Services'}
                     </span>
@@ -383,69 +383,69 @@ function AdminProvidersContent() {
                 <button
                   onClick={() => setInspecting(null)}
                   aria-label="Close provider inspector"
-                  className="rounded-lg p-1 text-[#665F56] hover:bg-[#F1EDE5] hover:text-[#1C1A17]"
+                  className="rounded-lg p-1 text-[#625A62] hover:bg-[#EFECE9] hover:text-[#171317]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl border border-[#DDD6CA] bg-[#F1EDE5] p-3.5">
-                <span className="text-xs font-medium text-[#4A453E]">Verification Status</span>
+              <div className="flex items-center justify-between rounded-xl border border-[#DBD6D0] bg-[#EFECE9] p-3.5">
+                <span className="text-xs font-medium text-[#473F47]">Verification Status</span>
                 <ProviderStatusBadge status={inspecting.providerStatus} />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-[#DDD6CA] p-3">
-                  <p className="text-[11px] text-[#665F56]">Total Jobs</p>
-                  <p className="mt-1 text-lg font-bold text-[#1C1A17] tabular-nums">
+                <div className="rounded-xl border border-[#DBD6D0] p-3">
+                  <p className="text-[11px] text-[#625A62]">Total Jobs</p>
+                  <p className="mt-1 text-lg font-bold text-[#171317] tabular-nums">
                     {inspecting.totalJobs}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#DDD6CA] p-3">
-                  <p className="text-[11px] text-[#665F56]">Completed</p>
-                  <p className="mt-1 text-lg font-bold text-[#1C1A17] tabular-nums">
+                <div className="rounded-xl border border-[#DBD6D0] p-3">
+                  <p className="text-[11px] text-[#625A62]">Completed</p>
+                  <p className="mt-1 text-lg font-bold text-[#171317] tabular-nums">
                     {inspecting.completedJobs}
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#DDD6CA] p-3">
-                  <p className="text-[11px] text-[#665F56]">Avg Rating</p>
-                  <p className="mt-1 inline-flex items-center gap-1 text-lg font-bold text-[#8C5A08] tabular-nums">
+                <div className="rounded-xl border border-[#DBD6D0] p-3">
+                  <p className="text-[11px] text-[#625A62]">Avg Rating</p>
+                  <p className="mt-1 inline-flex items-center gap-1 text-lg font-bold text-[#854D0E] tabular-nums">
                     {inspecting.avgRating !== null && (
-                      <Star className="h-4 w-4 fill-[#8C5A08] text-[#8C5A08]" />
+                      <Star className="h-4 w-4 fill-[#854D0E] text-[#854D0E]" />
                     )}
                     {inspecting.avgRating ?? '—'}
                   </p>
                 </div>
               </div>
 
-              <div className="space-y-2.5 rounded-xl border border-[#DDD6CA] p-4 text-xs">
+              <div className="space-y-2.5 rounded-xl border border-[#DBD6D0] p-4 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#665F56]">Specialty</span>
-                  <span className="font-semibold text-[#1C1A17]">
+                  <span className="text-[#625A62]">Specialty</span>
+                  <span className="font-semibold text-[#171317]">
                     {inspecting.specialty ?? 'General Home Services'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#665F56]">Phone</span>
-                  <span className="font-semibold text-[#1C1A17]">
+                  <span className="text-[#625A62]">Phone</span>
+                  <span className="font-semibold text-[#171317]">
                     {inspecting.phone ?? 'Not listed'}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#665F56]">Joined</span>
-                  <span className="font-semibold text-[#1C1A17] tabular-nums">
+                  <span className="text-[#625A62]">Joined</span>
+                  <span className="font-semibold text-[#171317] tabular-nums">
                     {new Date(inspecting.createdAt).toLocaleDateString()}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex gap-2 border-t border-[#DDD6CA] pt-4">
+            <div className="flex gap-2 border-t border-[#DBD6D0] pt-4">
               {inspecting.providerStatus !== 'APPROVED' && (
                 <button
                   disabled={busyId === inspecting.id}
                   onClick={() => updateStatus(inspecting, 'APPROVED')}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#C23B1D] px-3 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#A82F15] active:bg-[#8E2610] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2244FF] px-3 py-2.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#1834D9] active:bg-[#1228B3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
                 >
                   {busyId === inspecting.id && busyStatus === 'APPROVED' ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -461,7 +461,7 @@ function AdminProvidersContent() {
                 <button
                   disabled={busyId === inspecting.id}
                   onClick={() => updateStatus(inspecting, 'PENDING')}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#173328] bg-[#FFFFFF] px-3 py-2.5 text-xs font-semibold text-[#173328] hover:bg-[#E9F0EC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3 py-2.5 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
                 >
                   {busyId === inspecting.id && busyStatus === 'PENDING' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -477,7 +477,7 @@ function AdminProvidersContent() {
                 <button
                   disabled={busyId === inspecting.id}
                   onClick={() => updateStatus(inspecting, 'SUSPENDED')}
-                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#F3C2C9] bg-[#FDECEF] px-3 py-2.5 text-xs font-semibold text-[#A61C2B] hover:bg-[#FAD6DC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#173328] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DDD6CA] disabled:bg-[#F1EDE5] disabled:text-[#665F56]"
+                  className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#F5C2CD] bg-[#FFF0F3] px-3 py-2.5 text-xs font-semibold text-[#C2183A] hover:bg-[#FAD6DC] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
                 >
                   {busyId === inspecting.id && busyStatus === 'SUSPENDED' ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -501,8 +501,8 @@ export default function AdminProvidersPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen items-center justify-center bg-[#FAF8F4]">
-          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#173328] border-t-transparent" />
+        <div className="flex min-h-screen items-center justify-center bg-[#F9F8F6]">
+          <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#2A1228] border-t-transparent" />
         </div>
       }
     >
