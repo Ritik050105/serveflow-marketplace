@@ -239,10 +239,10 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
         const found = store.bookings.find((b) => b.id === where.id);
         return found ? hydrateBooking(found, include) : null;
       }),
-      findMany: vi.fn(async ({ where = {}, include }: any = {}) => {
+      findMany: vi.fn(async ({ where = {}, include, select }: any = {}) => {
         return store.bookings
           .filter((b) => matchBookingWhere(b, where))
-          .map((b) => hydrateBooking(b, include));
+          .map((b) => hydrateBooking(b, include ?? select));
       }),
       create: vi.fn(async ({ data, include }: any) => {
         const booking: StoreBooking = {
@@ -286,6 +286,7 @@ const { store, mockPrisma, resetCounter } = vi.hoisted(() => {
       }),
     },
     review: {
+      findMany: vi.fn(async () => []),
       create: vi.fn(async ({ data }: any) => {
         const review: StoreReview = {
           id: nextUuid(),

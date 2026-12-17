@@ -31,6 +31,8 @@ router.get('/metrics', async (_req, res, next) => {
       activeServices,
       statusGroups,
       completedAggregate,
+      allBookingsForCategories,
+      recentReviews,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { role: Role.CUSTOMER } }),
@@ -48,6 +50,30 @@ router.get('/metrics', async (_req, res, next) => {
         where: { status: BookingStatus.COMPLETED },
         _sum: { totalPrice: true },
       }),
+      prisma.booking.findMany({
+        select: {
+          status: true,
+          totalPrice: true,
+          service: { select: { category: true } },
+        },
+      }),
+      prisma.review.findMany({
+        take: 5,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          rating: true,
+          comment: true,
+          createdAt: true,
+          customer: { select: { name: true } },
+          booking: {
+            select: {
+              service: { select: { name: true, category: true } },
+              provider: { select: { name: true } },
+            },
+          },
+        },
+      }),
     ]);
 
     const bookingsByStatus: Record<BookingStatus, number> = {
@@ -64,6 +90,19 @@ router.get('/metrics', async (_req, res, next) => {
       totalBookings += row._count._all;
     }
 
+    const categoryMap = new Map<string, { category: string; bookings: number; revenue: number }>();
+    for (const b of allBookingsForCategories) {
+      const cat = b.service?.category ?? 'Other';
+      const current = categoryMap.get(cat) ?? { category: cat, bookings: 0, revenue: 0 };
+      current.bookings += 1;
+      if (b.status === BookingStatus.COMPLETED) {
+        current.revenue += b.totalPrice;
+      }
+      categoryMap.set(cat, current);
+    }
+
+    const categoryStats = Array.from(categoryMap.values()).sort((a, b) => b.bookings - a.bookings);
+
     res.json({
       metrics: {
         totalUsers,
@@ -77,6 +116,8 @@ router.get('/metrics', async (_req, res, next) => {
         totalBookings,
         bookingsByStatus,
         completedRevenue: completedAggregate._sum.totalPrice ?? 0,
+        categoryStats,
+        recentReviews,
       },
     });
   } catch (err) {
@@ -145,6 +186,49 @@ router.get('/providers', async (_req, res, next) => {
     });
 
     res.json({ providers: formatted });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/customers', async (_req, res, next) => {
+  try {
+    const customers = await prisma.user.findMany({
+      where: { role: Role.CUSTOMER },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        createdAt: true,
+        customerBookings: {
+          select: {
+            id: true,
+            status: true,
+            totalPrice: true,
+            scheduledDate: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const formatted = customers.map((c) => ({
+      id: c.id,
+      name: c.name,
+      email: c.email,
+      phone: c.phone,
+      createdAt: c.createdAt,
+      totalBookings: c.customerBookings.length,
+      completedBookings: c.customerBookings.filter((b) => b.status === BookingStatus.COMPLETED).length,
+      totalSpent: c.customerBookings
+        .filter((b) => b.status === BookingStatus.COMPLETED)
+        .reduce((sum, b) => sum + b.totalPrice, 0),
+      lastBookedDate: c.customerBookings[0]?.scheduledDate ?? null,
+    }));
+
+    res.json({ customers: formatted });
   } catch (err) {
     next(err);
   }
