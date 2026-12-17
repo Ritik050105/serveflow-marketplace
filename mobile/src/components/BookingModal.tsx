@@ -14,6 +14,11 @@ import { apiFetch, ApiError } from '../lib/api';
 import type { ServiceItem } from '../lib/types';
 import { COLORS, formatDuration } from '../theme/tokens';
 
+const ADDRESS_PRESETS = [
+  { label: 'Home', value: '402 Maple Residency, Indiranagar' },
+  { label: 'Office', value: '18 Oakwood Tech Park, Koramangala' },
+];
+
 const TIME_SLOTS = [
   { value: '09:00-11:00', label: '9:00 – 11:00 AM' },
   { value: '11:00-13:00', label: '11:00 AM – 1:00 PM' },
@@ -159,6 +164,32 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
             </View>
 
             <Text style={styles.label}>Service address</Text>
+            <View style={styles.presetRow}>
+              {ADDRESS_PRESETS.map((preset) => (
+                <TouchableOpacity
+                  key={preset.label}
+                  style={[
+                    styles.presetChip,
+                    address === preset.value && styles.presetChipActive,
+                  ]}
+                  onPress={() => setAddress(preset.value)}
+                >
+                  <Ionicons
+                    name={preset.label === 'Home' ? 'home-outline' : 'business-outline'}
+                    size={13}
+                    color={address === preset.value ? COLORS.primary : COLORS.textSecondary}
+                  />
+                  <Text
+                    style={[
+                      styles.presetText,
+                      address === preset.value && styles.presetTextActive,
+                    ]}
+                  >
+                    {preset.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
             <TextInput
               style={styles.input}
               value={address}
@@ -328,6 +359,34 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   slotTextActive: {
+    color: COLORS.primary,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 8,
+  },
+  presetChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surfaceMuted,
+  },
+  presetChipActive: {
+    borderColor: COLORS.primary,
+    backgroundColor: COLORS.primarySoft,
+  },
+  presetText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  presetTextActive: {
     color: COLORS.primary,
   },
   input: {

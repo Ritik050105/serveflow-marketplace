@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Animated,
   Modal,
   StyleSheet,
   Text,
@@ -12,6 +13,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { apiFetch, ApiError } from '../lib/api';
 import type { BookingItem } from '../lib/types';
 import { COLORS } from '../theme/tokens';
+
+const QUICK_PRAISE = ['Punctual', 'Clean work', 'Polite pro', 'Fair price'];
 
 interface ReviewModalProps {
   booking: BookingItem | null;
@@ -25,8 +28,32 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const scaleAnims = useRef([1, 2, 3, 4, 5].map(() => new Animated.Value(1))).current;
 
   if (!booking) return null;
+
+  function selectStar(star: number) {
+    setRating(star);
+    Animated.sequence([
+      Animated.spring(scaleAnims[star - 1], {
+        toValue: 1.28,
+        useNativeDriver: true,
+        speed: 40,
+      }),
+      Animated.spring(scaleAnims[star - 1], {
+        toValue: 1,
+        useNativeDriver: true,
+        speed: 30,
+      }),
+    ]).start();
+  }
+
+  function appendTag(tag: string) {
+    setComment((prev) => {
+      if (prev.toLowerCase().includes(tag.toLowerCase())) return prev;
+      return prev.trim() ? `${prev.trim()}, ${tag}` : tag;
+    });
+  }
 
   async function handleSubmit() {
     setError('');
@@ -71,12 +98,30 @@ export function ReviewModal({ booking, token, onClose, onSubmitted }: ReviewModa
 
           <View style={styles.starsRow}>
             {[1, 2, 3, 4, 5].map((star) => (
-              <TouchableOpacity key={star} onPress={() => setRating(star)} style={styles.starBtn}>
-                <Ionicons
-                  name={star <= rating ? 'star' : 'star-outline'}
-                  size={30}
-                  color={star <= rating ? '#D97706' : '#D4D4D8'}
-                />
+              <TouchableOpacity
+                key={star}
+                onPress={() => selectStar(star)}
+                style={styles.starBtn}
+              >
+                <Animated.View style={{ transform: [{ scale: scaleAnims[star - 1] }] }}>
+                  <Ionicons
+                    name={star <= rating ? 'star' : 'star-outline'}
+                    size={32}
+                    color={star <= rating ? '#D97706' : '#D4D4D8'}
+                  />
+                </Animated.View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <View style={styles.tagsRow}>
+            {QUICK_PRAISE.map((tag) => (
+              <TouchableOpacity
+                key={tag}
+                onPress={() => appendTag(tag)}
+                style={styles.tagChip}
+              >
+                <Text style={styles.tagText}>+ {tag}</Text>
               </TouchableOpacity>
             ))}
           </View>
@@ -149,10 +194,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 10,
-    marginVertical: 18,
+    marginTop: 16,
+    marginBottom: 12,
   },
   starBtn: {
     padding: 4,
+  },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    gap: 6,
+    marginBottom: 14,
+  },
+  tagChip: {
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surfaceMuted,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  tagText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
   },
   input: {
     backgroundColor: COLORS.surfaceMuted,
