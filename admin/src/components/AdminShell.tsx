@@ -19,7 +19,7 @@ import { clearAuthSession, getStoredToken, getStoredUser } from '@/lib/api';
 import type { User } from '@/lib/types';
 
 const NAV_ITEMS = [
-  { href: '/', label: 'Overview', icon: LayoutGrid },
+  { href: '/admin', label: 'Overview', icon: LayoutGrid },
   { href: '/bookings', label: 'Bookings', icon: CalendarClock },
   { href: '/providers', label: 'Providers', icon: Users },
   { href: '/customers', label: 'Customers', icon: Contact },
@@ -46,7 +46,20 @@ export function AdminShell({
   useEffect(() => {
     const token = getStoredToken();
     const storedUser = getStoredUser<User>();
-    if (!token || !storedUser || storedUser.role !== 'ADMIN') {
+    if (!token || !storedUser) {
+      clearAuthSession();
+      router.replace('/login');
+      return;
+    }
+    if (storedUser.role === 'CUSTOMER') {
+      router.replace('/explore');
+      return;
+    }
+    if (storedUser.role === 'PROVIDER') {
+      router.replace('/provider');
+      return;
+    }
+    if (storedUser.role !== 'ADMIN') {
       clearAuthSession();
       router.replace('/login');
       return;
@@ -79,7 +92,9 @@ export function AdminShell({
     <div className="flex h-full flex-col justify-between border-r border-slate-200 bg-white px-3.5 py-5">
       <div>
         <div className="flex items-center justify-between px-2 pb-5">
-          <BrandLogo size="sm" showSubtitle subtitle="Operations" />
+          <Link href="/admin">
+            <BrandLogo size="sm" showSubtitle subtitle="Operations" />
+          </Link>
           <span className="inline-flex items-center gap-1 rounded-full border border-teal-200 bg-teal-50 px-2 py-0.5 text-[10px] font-semibold text-teal-700">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-teal-500" />
             Live
@@ -158,7 +173,7 @@ export function AdminShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+            className="animate-fade-in fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative z-10 w-64 max-w-[80vw]">
@@ -176,7 +191,7 @@ export function AdminShell({
 
       <div className="flex-1 lg:pl-60">
         <header className="glass-panel sticky top-0 z-30 border-b border-slate-200/80">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setMobileOpen(true)}
@@ -185,18 +200,26 @@ export function AdminShell({
               >
                 <Menu className="h-4 w-4" />
               </button>
-              <div>
+              <div className="lg:hidden">
+                <Link href="/admin">
+                  <BrandLogo size="sm" />
+                </Link>
+              </div>
+              <div className="hidden lg:block">
                 <h1 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
                   {title}
                 </h1>
                 {subtitle && <p className="text-xs text-slate-500">{subtitle}</p>}
+              </div>
+              <div className="border-l border-slate-200 pl-3 lg:hidden">
+                <h1 className="text-sm font-semibold tracking-tight text-slate-900">{title}</h1>
               </div>
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

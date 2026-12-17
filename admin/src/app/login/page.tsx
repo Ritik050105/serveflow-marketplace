@@ -1,19 +1,52 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertCircle, ArrowRight, CheckCircle2, Compass, Lock, Mail } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+} from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
-import { apiRequest, ApiError, setAuthSession } from '@/lib/api';
+import {
+  apiRequest,
+  ApiError,
+  getStoredToken,
+  getStoredUser,
+  setAuthSession,
+} from '@/lib/api';
 import type { User } from '@/lib/types';
+
+function routeForRole(role: User['role']) {
+  if (role === 'ADMIN') return '/admin';
+  if (role === 'PROVIDER') return '/provider';
+  return '/explore';
+}
 
 export default function UnifiedLoginPage() {
   const router = useRouter();
+  const [checkingSession, setCheckingSession] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const token = getStoredToken();
+    const user = getStoredUser<User>();
+    if (token && user) {
+      router.replace(routeForRole(user.role));
+      return;
+    }
+    setCheckingSession(false);
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,14 +59,7 @@ export default function UnifiedLoginPage() {
       });
 
       setAuthSession(data.token, data.user);
-
-      if (data.user.role === 'ADMIN') {
-        router.replace('/');
-      } else if (data.user.role === 'PROVIDER') {
-        router.replace('/provider');
-      } else {
-        router.replace('/explore');
-      }
+      router.replace(routeForRole(data.user.role));
     } catch (err) {
       setError(
         err instanceof ApiError
@@ -57,32 +83,42 @@ export default function UnifiedLoginPage() {
     setPassword('Password123!');
   }
 
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-12">
       {/* 20% Secondary Navy Editorial Anchor Panel */}
       <div className="hidden flex-col justify-between bg-slate-900 p-12 text-white lg:col-span-5 lg:flex">
-        <BrandLogo size="lg" inverted showSubtitle subtitle="On-Demand Home Services" />
+        <Link href="/">
+          <BrandLogo size="lg" inverted showSubtitle subtitle="On-Demand Home Services" />
+        </Link>
 
         <div className="max-w-sm space-y-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-teal-400/30 bg-teal-500/10 px-3 py-1 text-xs font-medium text-teal-300">
             <span className="h-1.5 w-1.5 rounded-full bg-teal-400" />
             End-to-End Platform
           </span>
-          <h2 className="text-3xl font-bold tracking-tight leading-tight">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight">
             One platform for customers, vetted pros, and operations.
           </h2>
           <ul className="space-y-3 text-sm text-slate-300">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-teal-400 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
               Book home services with real-time slot conflict guards
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-teal-400 shrink-0" />
-              Accept, track, complete jobs & submit 1–5 star feedback
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+              Accept, track, complete jobs &amp; submit 1–5 star feedback
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-teal-400 shrink-0" />
-              Manage catalog, provider approvals & dispatch from Admin
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-400" />
+              Manage catalog, provider approvals &amp; dispatch from Admin
             </li>
           </ul>
         </div>
@@ -96,11 +132,13 @@ export default function UnifiedLoginPage() {
         </Link>
       </div>
 
-      {/* 70% Porcelain Glassmorphic Form Area */}
-      <div className="flex min-h-screen items-center justify-center px-4 py-12 lg:col-span-7">
+      {/* 70% Porcelain Glassmorphic Form Area with subtle dot-grid depth */}
+      <div className="bg-dot-grid flex min-h-screen items-center justify-center px-4 py-12 lg:col-span-7">
         <div className="material-card animate-fade-up w-full max-w-md rounded-2xl p-8">
           <div className="mb-6 lg:hidden">
-            <BrandLogo size="md" showSubtitle subtitle="Home Services Platform" />
+            <Link href="/">
+              <BrandLogo size="md" showSubtitle subtitle="Home Services Platform" />
+            </Link>
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Sign in</h1>
@@ -140,13 +178,21 @@ export default function UnifiedLoginPage() {
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-3 text-sm text-slate-900 outline-hidden transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pl-9 pr-10 text-sm text-slate-900 outline-hidden transition focus:border-teal-600 focus:bg-white focus:ring-2 focus:ring-teal-500/15"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
               </div>
             </div>
 

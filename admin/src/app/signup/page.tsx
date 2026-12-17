@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   AlertCircle,
   ArrowRight,
   Briefcase,
+  Eye,
+  EyeOff,
   Lock,
   Mail,
   Phone,
@@ -14,19 +16,43 @@ import {
   Wrench,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
-import { apiRequest, ApiError, setAuthSession } from '@/lib/api';
+import {
+  apiRequest,
+  ApiError,
+  getStoredToken,
+  getStoredUser,
+  setAuthSession,
+} from '@/lib/api';
 import type { User } from '@/lib/types';
+
+function routeForRole(role: User['role']) {
+  if (role === 'ADMIN') return '/admin';
+  if (role === 'PROVIDER') return '/provider';
+  return '/explore';
+}
 
 export default function SignupPage() {
   const router = useRouter();
+  const [checkingSession, setCheckingSession] = useState(true);
   const [role, setRole] = useState<'CUSTOMER' | 'PROVIDER'>('CUSTOMER');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const token = getStoredToken();
+    const user = getStoredUser<User>();
+    if (token && user) {
+      router.replace(routeForRole(user.role));
+      return;
+    }
+    setCheckingSession(false);
+  }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -46,7 +72,7 @@ export default function SignupPage() {
       });
 
       setAuthSession(data.token, data.user);
-      router.replace(data.user.role === 'PROVIDER' ? '/provider' : '/explore');
+      router.replace(routeForRole(data.user.role));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to create account.');
     } finally {
@@ -54,11 +80,19 @@ export default function SignupPage() {
     }
   }
 
+  if (checkingSession) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-slate-900 border-t-transparent" />
+      </div>
+    );
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-10">
+    <div className="bg-dot-grid flex min-h-screen items-center justify-center px-4 py-10">
       <div className="material-card animate-fade-up w-full max-w-md rounded-2xl p-8">
         <div className="mb-6">
-          <Link href="/explore">
+          <Link href="/">
             <BrandLogo size="md" showSubtitle subtitle="Create your account" />
           </Link>
         </div>
@@ -144,14 +178,22 @@ export default function SignupPage() {
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <input
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-3 text-sm outline-hidden focus:border-teal-600 focus:bg-white"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2 pl-9 pr-10 text-sm outline-hidden focus:border-teal-600 focus:bg-white"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-2.5 top-1.5 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 

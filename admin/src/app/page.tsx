@@ -3,424 +3,313 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
-  ArrowUpRight,
-  CalendarClock,
-  DollarSign,
-  Layers,
-  Plus,
-  RefreshCw,
+  ArrowRight,
+  Briefcase,
+  CalendarCheck,
+  CheckCircle2,
+  Clock,
+  Compass,
+  ShieldCheck,
+  Sparkles,
   Star,
-  UserCheck,
-  Users,
+  Wrench,
 } from 'lucide-react';
-import { AdminShell } from '@/components/AdminShell';
-import { BookingStatusBadge } from '@/components/StatusBadge';
-import { apiRequest, ApiError } from '@/lib/api';
-import type { AdminMetrics, BookingItem, BookingStatus } from '@/lib/types';
+import { BrandLogo } from '@/components/BrandLogo';
+import { PortalShell } from '@/components/PortalShell';
+import { apiRequest } from '@/lib/api';
+import type { ServiceItem } from '@/lib/types';
 
-const STATUS_META: Array<{ key: BookingStatus; label: string; color: string }> = [
-  { key: 'PENDING', label: 'Pending', color: 'bg-amber-500' },
-  { key: 'ACCEPTED', label: 'Accepted', color: 'bg-sky-500' },
-  { key: 'IN_PROGRESS', label: 'In Progress', color: 'bg-teal-600' },
-  { key: 'COMPLETED', label: 'Completed', color: 'bg-emerald-600' },
-  { key: 'CANCELLED', label: 'Cancelled', color: 'bg-zinc-400' },
+const HOW_IT_WORKS = [
+  {
+    step: '01',
+    title: 'Choose a Verified Service',
+    description:
+      'Browse transparent upfront rates, estimated job duration, and real customer ratings before you book.',
+    icon: Compass,
+  },
+  {
+    step: '02',
+    title: 'Lock Your Arrival Slot',
+    description:
+      'Pick a convenient date and 2-hour arrival window protected by real-time slot conflict guards.',
+    icon: CalendarCheck,
+  },
+  {
+    step: '03',
+    title: 'Track & Rate Completion',
+    description:
+      'Follow your vetted pro from acceptance through completion, then leave a 1–5 star verified review.',
+    icon: ShieldCheck,
+  },
 ];
 
-function initialsOf(name: string) {
-  return name
-    .split(' ')
-    .map((p) => p[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
-export default function AdminOverviewPage() {
-  const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
-  const [recentBookings, setRecentBookings] = useState<BookingItem[]>([]);
+export default function ServeFlowLandingPage() {
+  const [featured, setFeatured] = useState<ServiceItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  async function loadDashboard() {
-    setLoading(true);
-    setError('');
-    try {
-      const [metricsRes, bookingsRes] = await Promise.all([
-        apiRequest<{ metrics: AdminMetrics }>('/admin/metrics'),
-        apiRequest<{ bookings: BookingItem[] }>('/admin/bookings'),
-      ]);
-      setMetrics(metricsRes.metrics);
-      setRecentBookings(bookingsRes.bookings.slice(0, 6));
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to load dashboard metrics.');
-    } finally {
-      setLoading(false);
-    }
-  }
 
   useEffect(() => {
-    loadDashboard();
+    let active = true;
+    async function loadFeatured() {
+      try {
+        const res = await apiRequest<{ services: ServiceItem[] }>('/services?sort=featured');
+        if (active) {
+          setFeatured(res.services.slice(0, 6));
+        }
+      } catch {
+        if (active) {
+          setFeatured([]);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+    loadFeatured();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const maxCategoryBookings = Math.max(
-    1,
-    ...(metrics?.categoryStats?.map((c) => c.bookings) ?? [1]),
-  );
-
   return (
-    <AdminShell
-      title="Overview"
-      subtitle="Marketplace demand, provider capacity, and live fulfillment metrics"
-      actions={
-        <>
-          <Link
-            href="/services?new=1"
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            New Service
-          </Link>
-          <button
-            onClick={loadDashboard}
-            disabled={loading}
-            className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-stone-50 disabled:opacity-60"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-        </>
-      }
-    >
-      {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+    <PortalShell>
+      <div className="space-y-12 pb-6">
+        {/* Hero Section with dot-grid + ambient teal/navy glow */}
+        <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white/90 p-6 shadow-md sm:p-10 lg:p-12">
+          <div className="bg-dot-grid pointer-events-none absolute inset-0 opacity-75" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-teal-500/12 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full bg-slate-900/8 blur-3xl" />
 
-      {loading && !metrics ? (
-        <div className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="skeleton-shimmer h-28 rounded-xl border border-stone-200" />
-            ))}
-          </div>
-          <div className="grid gap-5 lg:grid-cols-3">
-            <div className="skeleton-shimmer h-64 rounded-xl border border-stone-200 lg:col-span-2" />
-            <div className="skeleton-shimmer h-64 rounded-xl border border-stone-200" />
-          </div>
-        </div>
-      ) : metrics ? (
-        <div className="space-y-6">
-          {/* KPI Cards */}
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Link
-              href="/customers"
-              style={{ animationDelay: '0ms' }}
-              className="animate-fade-up group rounded-xl border border-stone-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-xs"
-            >
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-                <span>Registered Users</span>
-                <Users className="h-4 w-4 text-zinc-400 transition group-hover:text-zinc-700" />
+          <div className="relative grid items-center gap-10 lg:grid-cols-12">
+            <div className="space-y-6 lg:col-span-7">
+              <div className="flex flex-wrap items-center gap-3">
+                <BrandLogo size="md" showSubtitle subtitle="On-Demand Home Services" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+                  <Sparkles className="h-3.5 w-3.5 text-teal-600" />
+                  Conflict-Guarded Scheduling
+                </span>
               </div>
-              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
-                {metrics.totalUsers}
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                {metrics.totalCustomers} customers · {metrics.totalProviders} providers
-              </p>
-            </Link>
 
-            <Link
-              href="/providers"
-              style={{ animationDelay: '50ms' }}
-              className="animate-fade-up group rounded-xl border border-stone-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-xs"
-            >
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-                <span>Verified Providers</span>
-                <UserCheck className="h-4 w-4 text-teal-600" />
-              </div>
-              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
-                {metrics.activeProviders}
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                {metrics.pendingProviders} awaiting review · {metrics.suspendedProviders} suspended
-              </p>
-            </Link>
+              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl lg:leading-[1.12]">
+                Verified home services,{' '}
+                <span className="text-teal-600">scheduled on your time.</span>
+              </h1>
 
-            <Link
-              href="/bookings"
-              style={{ animationDelay: '100ms' }}
-              className="animate-fade-up group rounded-xl border border-stone-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-xs"
-            >
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-                <span>Total Bookings</span>
-                <CalendarClock className="h-4 w-4 text-zinc-400 transition group-hover:text-zinc-700" />
-              </div>
-              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
-                {metrics.totalBookings}
+              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
+                Book vetted home cleaning, plumbing, electrical, AC repair, and carpentry specialists
+                with transparent upfront pricing and real-time progress tracking.
               </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                {metrics.activeServices} of {metrics.totalServices} services active
-              </p>
-            </Link>
 
-            <div
-              style={{ animationDelay: '150ms' }}
-              className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5"
-            >
-              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
-                <span>Completed Volume</span>
-                <DollarSign className="h-4 w-4 text-emerald-600" />
-              </div>
-              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
-                ${metrics.completedRevenue.toFixed(0)}
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Across {metrics.bookingsByStatus.COMPLETED} completed jobs
-              </p>
-            </div>
-          </div>
-
-          {/* Pipeline & Operations Queue */}
-          <div className="grid gap-5 lg:grid-cols-3">
-            <div className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-zinc-900">Booking Pipeline</h2>
-                  <p className="text-xs text-zinc-500">Live breakdown across fulfillment stages</p>
-                </div>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
-                  href="/bookings"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800"
+                  href="/explore"
+                  className="btn-press inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-700"
                 >
-                  Open queue <ArrowUpRight className="h-3.5 w-3.5" />
+                  Explore Services
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/signup"
+                  className="btn-press inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800"
+                >
+                  <Briefcase className="h-4 w-4 text-teal-300" />
+                  Join as Provider
+                </Link>
+                <Link
+                  href="/login"
+                  className="btn-press inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Sign In
                 </Link>
               </div>
-
-              {metrics.totalBookings > 0 && (
-                <div className="mb-5 flex h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
-                  {STATUS_META.map(({ key, color }) => {
-                    const count = metrics.bookingsByStatus[key] ?? 0;
-                    const pct = (count / metrics.totalBookings) * 100;
-                    if (pct <= 0) return null;
-                    return (
-                      <div
-                        key={key}
-                        className={`${color} h-full transition-all duration-500`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    );
-                  })}
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                {STATUS_META.map(({ key, label, color }) => {
-                  const count = metrics.bookingsByStatus[key] ?? 0;
-                  return (
-                    <Link
-                      key={key}
-                      href={`/bookings?status=${key}`}
-                      className="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3 transition hover:border-stone-300 hover:bg-stone-50"
-                    >
-                      <div className="flex items-center gap-1.5 text-xs text-zinc-500">
-                        <span className={`h-2 w-2 rounded-full ${color}`} />
-                        {label}
-                      </div>
-                      <p className="mt-1.5 text-lg font-semibold text-zinc-900 tabular-nums">
-                        {count}
-                      </p>
-                    </Link>
-                  );
-                })}
-              </div>
-
-              {/* Category Demand */}
-              {metrics.categoryStats && metrics.categoryStats.length > 0 && (
-                <div className="mt-6 border-t border-stone-100 pt-5">
-                  <div className="mb-3 flex items-center justify-between">
-                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                      Demand by Category
-                    </h3>
-                    <Link
-                      href="/services"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-zinc-500 hover:text-zinc-900"
-                    >
-                      <Layers className="h-3 w-3" /> Manage catalog
-                    </Link>
-                  </div>
-                  <div className="space-y-2.5">
-                    {metrics.categoryStats.map((cat) => {
-                      const widthPct = Math.max(8, Math.round((cat.bookings / maxCategoryBookings) * 100));
-                      return (
-                        <div key={cat.category} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="font-medium text-zinc-800">{cat.category}</span>
-                            <span className="text-zinc-500 tabular-nums">
-                              {cat.bookings} bookings · ${cat.revenue.toFixed(0)} completed
-                            </span>
-                          </div>
-                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
-                            <div
-                              className="h-full rounded-full bg-teal-600 transition-all duration-500"
-                              style={{ width: `${widthPct}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
 
-            <div className="space-y-5">
-              {/* Operations Queue */}
-              <div className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5">
-                <h2 className="text-sm font-semibold text-zinc-900">Action Required</h2>
-                <p className="text-xs text-zinc-500">Items awaiting operator review</p>
-
-                <div className="mt-3 divide-y divide-stone-100">
-                  <Link
-                    href="/providers"
-                    className="flex items-center justify-between py-3 transition hover:bg-stone-50/70"
-                  >
-                    <div>
-                      <p className="text-xs font-semibold text-zinc-900">Provider applications</p>
-                      <p className="text-[11px] text-zinc-500">Verify & activate accounts</p>
-                    </div>
-                    <span className="rounded-md border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 tabular-nums">
-                      {metrics.pendingProviders}
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/bookings"
-                    className="flex items-center justify-between py-3 transition hover:bg-stone-50/70"
-                  >
-                    <div>
-                      <p className="text-xs font-semibold text-zinc-900">Unassigned requests</p>
-                      <p className="text-[11px] text-zinc-500">Pending pro dispatch</p>
-                    </div>
-                    <span className="rounded-md border border-stone-200 bg-stone-100 px-2 py-0.5 text-xs font-semibold text-zinc-800 tabular-nums">
-                      {metrics.bookingsByStatus.PENDING}
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/services"
-                    className="flex items-center justify-between py-3 transition hover:bg-stone-50/70"
-                  >
-                    <div>
-                      <p className="text-xs font-semibold text-zinc-900">Published services</p>
-                      <p className="text-[11px] text-zinc-500">Pricing & availability</p>
-                    </div>
-                    <span className="rounded-md border border-teal-200/80 bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 tabular-nums">
-                      {metrics.activeServices}
-                    </span>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Recent Reviews */}
-              <div className="animate-fade-up rounded-xl border border-stone-200 bg-white p-5">
-                <h2 className="text-sm font-semibold text-zinc-900">Recent Reviews</h2>
-                <p className="text-xs text-zinc-500">Post-completion customer ratings</p>
-                {!metrics.recentReviews || metrics.recentReviews.length === 0 ? (
-                  <p className="mt-4 text-xs text-zinc-400">No reviews submitted yet.</p>
-                ) : (
-                  <div className="mt-3 space-y-3">
-                    {metrics.recentReviews.map((rev) => (
-                      <div
-                        key={rev.id}
-                        className="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3"
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-zinc-900">
-                            {rev.customer.name}
-                          </span>
-                          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-amber-700 tabular-nums">
-                            <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                            {rev.rating}/5
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-zinc-600 line-clamp-2">"{rev.comment}"</p>
-                        <p className="mt-1.5 text-[11px] text-zinc-400">
-                          {rev.booking.service.name}
-                          {rev.booking.provider ? ` · Pro: ${rev.booking.provider.name}` : ''}
-                        </p>
-                      </div>
-                    ))}
+            {/* Right Editorial Navy Highlight Card (20% Slate Navy Anchor) */}
+            <div className="lg:col-span-5">
+              <div className="rounded-2xl bg-slate-900 p-6 text-white shadow-xl ring-1 ring-slate-800">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
+                      Platform Standard
+                    </p>
+                    <p className="mt-0.5 text-base font-bold">Built for Reliability</p>
                   </div>
-                )}
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300">
+                    <Wrench className="h-4 w-4" />
+                  </span>
+                </div>
+
+                <ul className="mt-5 space-y-3.5 text-xs text-slate-300 sm:text-sm">
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <span>Upfront base rates with zero surprise dispatch markups</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <span>Admin-vetted providers with verified ratings &amp; job history</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
+                    <span>2-hour arrival windows with automatic overlap prevention</span>
+                  </li>
+                </ul>
+
+                <div className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-slate-800/80 p-3 text-center">
+                  <div>
+                    <p className="text-lg font-bold text-white tabular-nums">5</p>
+                    <p className="text-[11px] text-slate-400">Daily Slots</p>
+                  </div>
+                  <div className="border-x border-slate-700">
+                    <p className="text-lg font-bold text-teal-300 tabular-nums">100%</p>
+                    <p className="text-[11px] text-slate-400">Vetted Pros</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-bold text-amber-300 tabular-nums">5.0★</p>
+                    <p className="text-[11px] text-slate-400">Review System</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Recent Bookings Table */}
-          <div className="animate-fade-up overflow-hidden rounded-xl border border-stone-200 bg-white">
-            <div className="flex items-center justify-between border-b border-stone-200 px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-zinc-900">Recent Activity</h2>
+        {/* Live Featured Services Preview */}
+        <section className="space-y-5">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+                Live Marketplace Catalog
+              </p>
+              <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+                Featured Home Services
+              </h2>
+            </div>
+            <Link
+              href="/explore"
+              className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:border-teal-300 hover:text-teal-700 sm:self-auto"
+            >
+              Browse full catalog
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          {loading ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="skeleton-shimmer h-44 rounded-2xl border border-slate-200" />
+              ))}
+            </div>
+          ) : featured.length === 0 ? (
+            <div className="material-card rounded-2xl p-8 text-center">
+              <p className="text-sm font-semibold text-slate-800">
+                Explore our full catalog of home services
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Cleaning, plumbing, electrical, AC maintenance, and carpentry ready to book.
+              </p>
               <Link
-                href="/bookings"
-                className="text-xs font-medium text-teal-700 hover:text-teal-800"
+                href="/explore"
+                className="btn-press mt-4 inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700"
               >
-                View all bookings →
+                Open Service Catalog
+                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            {recentBookings.length === 0 ? (
-              <p className="p-8 text-center text-xs text-zinc-500">No bookings recorded yet.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-stone-200 bg-[#fafaf9] text-[11px] font-medium uppercase tracking-wider text-zinc-500">
-                    <tr>
-                      <th className="px-5 py-2.5">Service</th>
-                      <th className="px-5 py-2.5">Customer</th>
-                      <th className="px-5 py-2.5">Schedule</th>
-                      <th className="px-5 py-2.5">Provider</th>
-                      <th className="px-5 py-2.5">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-stone-100">
-                    {recentBookings.map((b) => (
-                      <tr key={b.id} className="transition-colors hover:bg-stone-50/70">
-                        <td className="px-5 py-3">
-                          <p className="font-medium text-zinc-900">{b.service.name}</p>
-                          <p className="text-[11px] text-zinc-500">{b.service.category}</p>
-                        </td>
-                        <td className="px-5 py-3">
-                          <div className="flex items-center gap-2">
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-100 text-[10px] font-semibold text-zinc-700">
-                              {initialsOf(b.customer.name)}
-                            </span>
-                            <span className="text-zinc-700">{b.customer.name}</span>
-                          </div>
-                        </td>
-                        <td className="px-5 py-3 text-zinc-600 tabular-nums">
-                          {b.scheduledDate} · {b.timeSlot}
-                        </td>
-                        <td className="px-5 py-3 text-zinc-600">
-                          {b.provider ? (
-                            b.provider.name
-                          ) : (
-                            <span className="text-zinc-400">Unassigned</span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3">
-                          <BookingStatusBadge status={b.status} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((svc, idx) => (
+                <Link
+                  key={svc.id}
+                  href="/explore"
+                  style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
+                  className="material-card material-card-hover animate-fade-up group flex flex-col justify-between rounded-2xl p-5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-lg bg-teal-50 px-2.5 py-1 text-[11px] font-semibold text-teal-700">
+                        {svc.category}
+                      </span>
+                      <div className="flex items-center gap-2 text-xs text-slate-500">
+                        {svc.avgRating != null && (
+                          <span className="inline-flex items-center gap-1 font-semibold text-slate-800 tabular-nums">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            {svc.avgRating}
+                            {svc.reviewCount ? (
+                              <span className="font-normal text-slate-400">
+                                ({svc.reviewCount})
+                              </span>
+                            ) : null}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 tabular-nums">
+                          <Clock className="h-3.5 w-3.5" />
+                          {svc.durationMinutes} min
+                        </span>
+                      </div>
+                    </div>
+                    <h3 className="mt-3 text-base font-bold text-slate-900 transition group-hover:text-teal-700">
+                      {svc.name}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                      {svc.description}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                    <div>
+                      <p className="text-[11px] text-slate-400">Starting at</p>
+                      <p className="text-lg font-bold text-slate-900 tabular-nums">
+                        ${svc.basePrice}
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition group-hover:translate-x-0.5">
+                      Book now <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* 3-Step How ServeFlow Works */}
+        <section className="space-y-5">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-teal-700">
+              Simple Workflow
+            </p>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+              How ServeFlow Works
+            </h2>
           </div>
-        </div>
-      ) : null}
-    </AdminShell>
+
+          <div className="grid gap-4 md:grid-cols-3">
+            {HOW_IT_WORKS.map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.step}
+                  style={{ animationDelay: `${idx * 60}ms` }}
+                  className="material-card animate-fade-up rounded-2xl p-6"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-teal-300">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="text-xs font-bold tracking-widest text-slate-300 tabular-nums">
+                      STEP {item.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    {item.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </PortalShell>
   );
 }

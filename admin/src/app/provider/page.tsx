@@ -1,29 +1,55 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
+  ArrowUpDown,
   Ban,
   Calendar,
   CheckCircle2,
   Hourglass,
   MapPin,
+  Phone,
   Play,
   RefreshCw,
+  Search,
   Star,
   User as UserIcon,
   X,
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { BookingStatusBadge } from '@/components/StatusBadge';
-import { apiRequest, ApiError, setAuthSession, getStoredToken } from '@/lib/api';
+import { apiRequest, ApiError, getStoredToken, setAuthSession } from '@/lib/api';
 import type { BookingItem, ProviderStatus, User } from '@/lib/types';
+
+type ScheduleFilter = 'ALL' | 'ACTIVE' | 'COMPLETED';
+type SortOption = 'soonest' | 'payout_desc';
+
+function parseSlotRange(slot: string): { start: number; end: number } | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/.exec(slot.trim());
+  if (!match) return null;
+  const start = Number(match[1]) * 60 + Number(match[2]);
+  const end = Number(match[3]) * 60 + Number(match[4]);
+  return end > start ? { start, end } : null;
+}
+
+function slotsOverlap(slotA: string, slotB: string): boolean {
+  const a = parseSlotRange(slotA);
+  const b = parseSlotRange(slotB);
+  if (!a || !b) return slotA.trim() === slotB.trim();
+  return a.start < b.end && b.start < a.end;
+}
 
 export default function ProviderWorkbenchPage() {
   const [tab, setTab] = useState<'incoming' | 'assigned'>('incoming');
   const [providerStatus, setProviderStatus] = useState<ProviderStatus>('APPROVED');
   const [incoming, setIncoming] = useState<BookingItem[]>([]);
   const [assigned, setAssigned] = useState<BookingItem[]>([]);
+  const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [scheduleFilter, setScheduleFilter] = useState<ScheduleFilter>('ALL');
+  const [sortBy, setSortBy] = useState<SortOption>('soonest');
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [error, setError] = useState('');
@@ -77,9 +103,64 @@ export default function ProviderWorkbenchPage() {
     }
   }
 
-  const activeJobs = assigned.filter((j) => ['ACCEPTED', 'IN_PROGRESS'].includes(j.status)).length;
+  const activeScheduleBookings = useMemo(
+    () => assigned.filter((j) => ['ACCEPTED', 'IN_PROGRESS'].includes(j.status)),
+    [assigned],
+  );
+
+  const hasOverlapWithSchedule = useCallback(
+    (job: BookingItem) =>
+      activeScheduleBookings.some(
+        (b) => b.scheduledDate === job.scheduledDate && slotsOverlap(b.timeSlot, job.timeSlot),
+      ),
+    [activeScheduleBookings],
+  );
+
+  const categories = useMemo(() => {
+    const source = tab === 'incoming' ? incoming : assigned;
+    const set = new Set(source.map((j) => j.service.category));
+    return ['ALL', ...Array.from(set).sort()];
+  }, [tab, incoming, assigned]);
+
+  const filteredList = useMemo(() => {
+    const source = tab === 'incoming' ? incoming : assigned;
+    const q = search.trim().toLowerCase();
+
+    const filtered = source.filter((job) => {
+      if (categoryFilter !== 'ALL' && job.service.category !== categoryFilter) return false;
+      if (tab === 'assigned') {
+        if (
+          scheduleFilter === 'ACTIVE' &&
+          !['ACCEPTED', 'IN_PROGRESS'].includes(job.status)
+        ) {
+          return false;
+        }
+        if (scheduleFilter === 'COMPLETED' && job.status !== 'COMPLETED') return false;
+      }
+      if (q) {
+        return (
+          job.service.name.toLowerCase().includes(q) ||
+          job.service.category.toLowerCase().includes(q) ||
+          job.customer.name.toLowerCase().includes(q) ||
+          job.address.toLowerCase().includes(q) ||
+          (job.notes ?? '').toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+
+    return [...filtered].sort((a, b) => {
+      if (sortBy === 'payout_desc') {
+        return b.totalPrice - a.totalPrice;
+      }
+      return (
+        a.scheduledDate.localeCompare(b.scheduledDate) || a.timeSlot.localeCompare(b.timeSlot)
+      );
+    });
+  }, [tab, incoming, assigned, categoryFilter, scheduleFilter, search, sortBy]);
+
+  const activeJobs = activeScheduleBookings.length;
   const completedJobs = assigned.filter((j) => j.status === 'COMPLETED').length;
-  const list = tab === 'incoming' ? incoming : assigned;
 
   return (
     <PortalShell requireAuth allowedRoles={['PROVIDER']}>
@@ -164,23 +245,111 @@ export default function ProviderWorkbenchPage() {
             </div>
           </div>
 
-          <div className="mb-6 inline-flex rounded-xl border border-slate-200 bg-white p-1">
-            <button
-              onClick={() => setTab('incoming')}
-              className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
-                tab === 'incoming' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Incoming Requests ({incoming.length})
-            </button>
-            <button
-              onClick={() => setTab('assigned')}
-              className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
-                tab === 'assigned' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              My Schedule ({assigned.length})
-            </button>
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="inline-flex self-start rounded-xl border border-slate-200 bg-white p-1">
+              <button
+                onClick={() => {
+                  setTab('incoming');
+                  setCategoryFilter('ALL');
+                }}
+                className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
+                  tab === 'incoming'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Incoming Requests ({incoming.length})
+              </button>
+              <button
+                onClick={() => {
+                  setTab('assigned');
+                  setCategoryFilter('ALL');
+                }}
+                className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
+                  tab === 'assigned'
+                    ? 'bg-slate-900 text-white'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                My Schedule ({assigned.length})
+              </button>
+            </div>
+
+            {tab === 'assigned' && (
+              <div className="inline-flex self-start rounded-xl border border-slate-200 bg-white p-1">
+                {(
+                  [
+                    { key: 'ALL', label: 'All' },
+                    { key: 'ACTIVE', label: 'Active' },
+                    { key: 'COMPLETED', label: 'Completed' },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.key}
+                    onClick={() => setScheduleFilter(item.key)}
+                    className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      scheduleFilter === item.key
+                        ? 'bg-teal-600 text-white'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Search, Category & Sort Controls */}
+          <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-1 flex-wrap items-center gap-2.5">
+              <div className="relative min-w-[220px] max-w-sm flex-1">
+                <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search service, customer, address..."
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs text-slate-900 outline-hidden transition focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 top-2 rounded p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                aria-label="Filter by category"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-hidden focus:border-teal-600"
+              >
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat === 'ALL' ? 'All Categories' : cat}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as SortOption)}
+                aria-label="Sort jobs"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 outline-hidden focus:border-teal-600"
+              >
+                <option value="soonest">Sort: Soonest Slot</option>
+                <option value="payout_desc">Highest Payout</option>
+              </select>
+            </div>
           </div>
 
           {loading ? (
@@ -189,103 +358,124 @@ export default function ProviderWorkbenchPage() {
                 <div key={i} className="skeleton-shimmer h-48 rounded-2xl border border-slate-200" />
               ))}
             </div>
-          ) : list.length === 0 ? (
+          ) : filteredList.length === 0 ? (
             <div className="material-card rounded-2xl p-12 text-center">
               <p className="text-sm font-semibold text-slate-800">
-                {tab === 'incoming' ? 'No open requests right now' : 'No assigned jobs yet'}
+                {tab === 'incoming' ? 'No matching open requests' : 'No matching scheduled jobs'}
               </p>
               <p className="mt-1 text-xs text-slate-500">
-                {tab === 'incoming'
-                  ? 'New customer bookings will appear here automatically.'
-                  : 'Accept an incoming request to add it to your schedule.'}
+                {search || categoryFilter !== 'ALL'
+                  ? 'Try clearing your search or category filter.'
+                  : tab === 'incoming'
+                    ? 'New customer bookings will appear here automatically.'
+                    : 'Accept an incoming request to add it to your schedule.'}
               </p>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2">
-              {list.map((job, idx) => (
-                <div
-                  key={job.id}
-                  style={{ animationDelay: `${Math.min(idx * 40, 200)}ms` }}
-                  className="material-card animate-fade-up flex flex-col justify-between rounded-2xl p-5"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="text-[11px] font-semibold text-teal-700">
-                          {job.service.category}
-                        </span>
-                        <h3 className="text-base font-bold text-slate-900">{job.service.name}</h3>
+              {filteredList.map((job, idx) => {
+                const overlapWarning = tab === 'incoming' && hasOverlapWithSchedule(job);
+                return (
+                  <div
+                    key={job.id}
+                    style={{ animationDelay: `${Math.min(idx * 40, 200)}ms` }}
+                    className="material-card animate-fade-up flex flex-col justify-between rounded-2xl p-5"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-[11px] font-semibold text-teal-700">
+                            {job.service.category}
+                          </span>
+                          <h3 className="text-base font-bold text-slate-900">{job.service.name}</h3>
+                        </div>
+                        <div className="flex flex-col items-end gap-1">
+                          <BookingStatusBadge status={job.status} />
+                          {overlapWarning && (
+                            <span className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                              <AlertTriangle className="h-3 w-3 text-amber-600" />
+                              Overlaps your schedule
+                            </span>
+                          )}
+                        </div>
                       </div>
-                      <BookingStatusBadge status={job.status} />
+
+                      <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                        <p className="flex items-center gap-2 tabular-nums">
+                          <Calendar className="h-3.5 w-3.5 text-slate-400" />
+                          {job.scheduledDate} · {job.timeSlot}
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <UserIcon className="h-3.5 w-3.5 text-slate-400" />
+                          Customer: {job.customer.name}
+                        </p>
+                        {tab === 'assigned' && job.customer.phone && (
+                          <p className="flex items-center gap-2 font-semibold text-slate-800 tabular-nums">
+                            <Phone className="h-3.5 w-3.5 text-teal-600" />
+                            {job.customer.phone}
+                          </p>
+                        )}
+                        <p className="flex items-center gap-2">
+                          <MapPin className="h-3.5 w-3.5 text-slate-400" />
+                          {job.address}
+                        </p>
+                      </div>
+
+                      {job.notes && (
+                        <p className="mt-2.5 text-xs italic text-slate-500">
+                          Note: &ldquo;{job.notes}&rdquo;
+                        </p>
+                      )}
+
+                      {job.review && (
+                        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs">
+                          <span className="inline-flex items-center gap-1 font-bold text-amber-900">
+                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                            {job.review.rating}/5
+                          </span>{' '}
+                          <span className="text-amber-900/90">&ldquo;{job.review.comment}&rdquo;</span>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="mt-3 space-y-1.5 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
-                      <p className="flex items-center gap-2 tabular-nums">
-                        <Calendar className="h-3.5 w-3.5 text-slate-400" />
-                        {job.scheduledDate} · {job.timeSlot}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <UserIcon className="h-3.5 w-3.5 text-slate-400" />
-                        Customer: {job.customer.name}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <MapPin className="h-3.5 w-3.5 text-slate-400" />
-                        {job.address}
-                      </p>
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
+                      <span className="text-base font-bold text-slate-900 tabular-nums">
+                        ${job.totalPrice}
+                      </span>
+
+                      {job.status === 'PENDING' && (
+                        <button
+                          disabled={busyId === job.id}
+                          onClick={() => runAction(job.id, 'accept')}
+                          className="btn-press rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
+                        >
+                          {busyId === job.id ? 'Accepting...' : 'Accept Request'}
+                        </button>
+                      )}
+                      {job.status === 'ACCEPTED' && (
+                        <button
+                          disabled={busyId === job.id}
+                          onClick={() => runAction(job.id, 'start')}
+                          className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                        >
+                          <Play className="h-3.5 w-3.5 text-teal-400" />
+                          {busyId === job.id ? 'Starting...' : 'Start Service'}
+                        </button>
+                      )}
+                      {job.status === 'IN_PROGRESS' && (
+                        <button
+                          disabled={busyId === job.id}
+                          onClick={() => runAction(job.id, 'complete')}
+                          className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        >
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          {busyId === job.id ? 'Completing...' : 'Mark Completed'}
+                        </button>
+                      )}
                     </div>
-
-                    {job.notes && (
-                      <p className="mt-2.5 text-xs italic text-slate-500">Note: "{job.notes}"</p>
-                    )}
-
-                    {job.review && (
-                      <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 text-xs">
-                        <span className="inline-flex items-center gap-1 font-bold text-amber-900">
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                          {job.review.rating}/5
-                        </span>{' '}
-                        <span className="text-amber-900/90">"{job.review.comment}"</span>
-                      </div>
-                    )}
                   </div>
-
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3.5">
-                    <span className="text-base font-bold text-slate-900 tabular-nums">
-                      ${job.totalPrice}
-                    </span>
-
-                    {job.status === 'PENDING' && (
-                      <button
-                        disabled={busyId === job.id}
-                        onClick={() => runAction(job.id, 'accept')}
-                        className="btn-press rounded-xl bg-teal-600 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-700 disabled:opacity-50"
-                      >
-                        {busyId === job.id ? 'Accepting...' : 'Accept Request'}
-                      </button>
-                    )}
-                    {job.status === 'ACCEPTED' && (
-                      <button
-                        disabled={busyId === job.id}
-                        onClick={() => runAction(job.id, 'start')}
-                        className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                      >
-                        <Play className="h-3.5 w-3.5 text-teal-400" />
-                        {busyId === job.id ? 'Starting...' : 'Start Service'}
-                      </button>
-                    )}
-                    {job.status === 'IN_PROGRESS' && (
-                      <button
-                        disabled={busyId === job.id}
-                        onClick={() => runAction(job.id, 'complete')}
-                        className="btn-press inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        {busyId === job.id ? 'Completing...' : 'Mark Completed'}
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </>

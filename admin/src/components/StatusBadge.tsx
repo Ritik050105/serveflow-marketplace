@@ -28,8 +28,8 @@ const BOOKING_META: Record<
   },
   CANCELLED: {
     label: 'Cancelled',
-    badge: 'bg-zinc-100 text-zinc-600 border-zinc-200',
-    dot: 'bg-zinc-400',
+    badge: 'bg-slate-100 text-slate-600 border-slate-200',
+    dot: 'bg-slate-400',
   },
 };
 
