@@ -4,8 +4,8 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
-  CalendarCheck,
+  ArrowUpRight,
+  CalendarClock,
   DollarSign,
   RefreshCw,
   UserCheck,
@@ -16,21 +16,22 @@ import { BookingStatusBadge } from '@/components/StatusBadge';
 import { apiRequest, ApiError } from '@/lib/api';
 import type { AdminMetrics, BookingItem, BookingStatus } from '@/lib/types';
 
-const STATUS_ORDER: BookingStatus[] = [
-  'PENDING',
-  'ACCEPTED',
-  'IN_PROGRESS',
-  'COMPLETED',
-  'CANCELLED',
+const STATUS_META: Array<{ key: BookingStatus; label: string; color: string }> = [
+  { key: 'PENDING', label: 'Pending', color: 'bg-amber-500' },
+  { key: 'ACCEPTED', label: 'Accepted', color: 'bg-sky-500' },
+  { key: 'IN_PROGRESS', label: 'In Progress', color: 'bg-teal-600' },
+  { key: 'COMPLETED', label: 'Completed', color: 'bg-emerald-600' },
+  { key: 'CANCELLED', label: 'Cancelled', color: 'bg-zinc-400' },
 ];
 
-const BAR_COLORS: Record<BookingStatus, string> = {
-  PENDING: 'bg-amber-500',
-  ACCEPTED: 'bg-indigo-500',
-  IN_PROGRESS: 'bg-sky-500',
-  COMPLETED: 'bg-emerald-500',
-  CANCELLED: 'bg-rose-400',
-};
+function initialsOf(name: string) {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
 
 export default function AdminOverviewPage() {
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
@@ -61,21 +62,21 @@ export default function AdminOverviewPage() {
 
   return (
     <AdminShell
-      title="Platform Overview"
-      subtitle="Live marketplace metrics, provider readiness, and booking pipeline"
+      title="Overview"
+      subtitle="Real-time marketplace volume, provider capacity, and fulfillment pipeline"
       actions={
         <button
           onClick={loadDashboard}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:opacity-60"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-stone-50 disabled:opacity-60"
         >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       }
     >
       {error && (
-        <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div className="mb-5 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -84,150 +85,161 @@ export default function AdminOverviewPage() {
       {loading && !metrics ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white p-5" />
+            <div key={i} className="h-28 animate-pulse rounded-xl border border-stone-200 bg-white" />
           ))}
         </div>
       ) : metrics ? (
         <div className="space-y-6">
-          {/* KPI Cards */}
+          {/* KPI strip */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">Total Users</p>
-                <div className="rounded-xl bg-indigo-50 p-2 text-indigo-600">
-                  <Users className="h-5 w-5" />
-                </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Registered Users</span>
+                <Users className="h-4 w-4 text-zinc-400" />
               </div>
-              <p className="mt-3 text-3xl font-bold text-slate-900">{metrics.totalUsers}</p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+                {metrics.totalUsers}
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
                 {metrics.totalCustomers} customers · {metrics.totalProviders} providers
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">Active Providers</p>
-                <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600">
-                  <UserCheck className="h-5 w-5" />
-                </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Verified Providers</span>
+                <UserCheck className="h-4 w-4 text-teal-600" />
               </div>
-              <p className="mt-3 text-3xl font-bold text-slate-900">{metrics.activeProviders}</p>
-              <p className="mt-1 text-xs text-slate-500">
-                {metrics.pendingProviders} pending approval · {metrics.suspendedProviders} suspended
+              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+                {metrics.activeProviders}
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                {metrics.pendingProviders} awaiting review · {metrics.suspendedProviders} suspended
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">Total Bookings</p>
-                <div className="rounded-xl bg-sky-50 p-2 text-sky-600">
-                  <CalendarCheck className="h-5 w-5" />
-                </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Total Bookings</span>
+                <CalendarClock className="h-4 w-4 text-zinc-400" />
               </div>
-              <p className="mt-3 text-3xl font-bold text-slate-900">{metrics.totalBookings}</p>
-              <p className="mt-1 text-xs text-slate-500">
-                {metrics.activeServices} active of {metrics.totalServices} services
+              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+                {metrics.totalBookings}
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                {metrics.activeServices} of {metrics.totalServices} services active
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-slate-500">Completed Revenue</p>
-                <div className="rounded-xl bg-amber-50 p-2 text-amber-600">
-                  <DollarSign className="h-5 w-5" />
-                </div>
+            <div className="rounded-xl border border-stone-200 bg-white p-5">
+              <div className="flex items-center justify-between text-xs font-medium text-zinc-500">
+                <span>Completed Volume</span>
+                <DollarSign className="h-4 w-4 text-emerald-600" />
               </div>
-              <p className="mt-3 text-3xl font-bold text-slate-900">
+              <p className="mt-2.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
                 ${metrics.completedRevenue.toFixed(0)}
               </p>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-zinc-500">
                 Across {metrics.bookingsByStatus.COMPLETED} completed jobs
               </p>
             </div>
           </div>
 
-          {/* Bookings by Status + Quick Actions */}
-          <div className="grid gap-6 lg:grid-cols-3">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
+          {/* Pipeline & Operations */}
+          <div className="grid gap-5 lg:grid-cols-3">
+            <div className="rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-base font-bold text-slate-900">Bookings by Status</h2>
+                <div>
+                  <h2 className="text-sm font-semibold text-zinc-900">Booking Pipeline</h2>
+                  <p className="text-xs text-zinc-500">Distribution across lifecycle stages</p>
+                </div>
                 <Link
                   href="/bookings"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-teal-700 hover:text-teal-800"
                 >
-                  Manage all <ArrowRight className="h-3.5 w-3.5" />
+                  Open queue <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <div className="space-y-3.5">
-                {STATUS_ORDER.map((status) => {
-                  const count = metrics.bookingsByStatus[status] ?? 0;
-                  const pct =
-                    metrics.totalBookings > 0
-                      ? Math.round((count / metrics.totalBookings) * 100)
-                      : 0;
+
+              {/* Segmented proportional bar */}
+              {metrics.totalBookings > 0 && (
+                <div className="mb-5 flex h-2.5 w-full overflow-hidden rounded-full bg-stone-100">
+                  {STATUS_META.map(({ key, color }) => {
+                    const count = metrics.bookingsByStatus[key] ?? 0;
+                    const pct = (count / metrics.totalBookings) * 100;
+                    if (pct <= 0) return null;
+                    return (
+                      <div
+                        key={key}
+                        className={`${color} h-full transition-all`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    );
+                  })}
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {STATUS_META.map(({ key, label, color }) => {
+                  const count = metrics.bookingsByStatus[key] ?? 0;
                   return (
-                    <div key={status} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-700">
-                          {status.replace('_', ' ')}
-                        </span>
-                        <span className="text-slate-500">
-                          <strong className="text-slate-900">{count}</strong> ({pct}%)
-                        </span>
+                    <div
+                      key={key}
+                      className="rounded-lg border border-stone-200/80 bg-[#fafaf9] p-3"
+                    >
+                      <div className="flex items-center gap-1.5 text-xs text-zinc-500">
+                        <span className={`h-2 w-2 rounded-full ${color}`} />
+                        {label}
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div
-                          className={`h-full rounded-full transition-all ${BAR_COLORS[status]}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                      <p className="mt-1.5 text-lg font-semibold text-zinc-900 tabular-nums">
+                        {count}
+                      </p>
                     </div>
                   );
                 })}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-              <h2 className="text-base font-bold text-slate-900">Operations Queue</h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Items that typically need admin attention
-              </p>
-              <div className="mt-4 space-y-3">
+            <div className="rounded-xl border border-stone-200 bg-white p-5">
+              <h2 className="text-sm font-semibold text-zinc-900">Action Required</h2>
+              <p className="text-xs text-zinc-500">Items awaiting operator review</p>
+
+              <div className="mt-4 divide-y divide-stone-100">
                 <Link
                   href="/providers"
-                  className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50/70 p-4 transition hover:bg-amber-50"
+                  className="flex items-center justify-between py-3 transition hover:bg-stone-50/60"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-amber-900">Pending Providers</p>
-                    <p className="text-xs text-amber-700">Review & approve applications</p>
+                    <p className="text-xs font-semibold text-zinc-900">Provider applications</p>
+                    <p className="text-[11px] text-zinc-500">Verify credentials & activate</p>
                   </div>
-                  <span className="rounded-full bg-amber-200 px-2.5 py-0.5 text-sm font-bold text-amber-900">
+                  <span className="rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200/80 tabular-nums">
                     {metrics.pendingProviders}
                   </span>
                 </Link>
 
                 <Link
                   href="/bookings"
-                  className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50/70 p-4 transition hover:bg-indigo-50"
+                  className="flex items-center justify-between py-3 transition hover:bg-stone-50/60"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-indigo-900">Pending Bookings</p>
-                    <p className="text-xs text-indigo-700">Assign providers or monitor SLA</p>
+                    <p className="text-xs font-semibold text-zinc-900">Unassigned requests</p>
+                    <p className="text-[11px] text-zinc-500">Pending provider acceptance</p>
                   </div>
-                  <span className="rounded-full bg-indigo-200 px-2.5 py-0.5 text-sm font-bold text-indigo-900">
+                  <span className="rounded-md bg-stone-100 px-2 py-0.5 text-xs font-semibold text-zinc-800 border border-stone-200 tabular-nums">
                     {metrics.bookingsByStatus.PENDING}
                   </span>
                 </Link>
 
                 <Link
                   href="/services"
-                  className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:bg-slate-100"
+                  className="flex items-center justify-between py-3 transition hover:bg-stone-50/60"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-slate-900">Service Catalog</p>
-                    <p className="text-xs text-slate-600">Pricing & active availability</p>
+                    <p className="text-xs font-semibold text-zinc-900">Published services</p>
+                    <p className="text-[11px] text-zinc-500">Manage catalog & pricing</p>
                   </div>
-                  <span className="rounded-full bg-slate-200 px-2.5 py-0.5 text-sm font-bold text-slate-800">
+                  <span className="rounded-md bg-teal-50 px-2 py-0.5 text-xs font-semibold text-teal-800 border border-teal-200/80 tabular-nums">
                     {metrics.activeServices}
                   </span>
                 </Link>
@@ -235,46 +247,57 @@ export default function AdminOverviewPage() {
             </div>
           </div>
 
-          {/* Recent Bookings */}
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-              <h2 className="text-base font-bold text-slate-900">Recent Bookings</h2>
+          {/* Recent Bookings Table */}
+          <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
+            <div className="flex items-center justify-between border-b border-stone-200 px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-zinc-900">Recent Activity</h2>
               <Link
                 href="/bookings"
-                className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                className="text-xs font-medium text-teal-700 hover:text-teal-800"
               >
                 View all bookings →
               </Link>
             </div>
             {recentBookings.length === 0 ? (
-              <p className="p-6 text-center text-sm text-slate-500">No bookings recorded yet.</p>
+              <p className="p-8 text-center text-xs text-zinc-500">No bookings recorded yet.</p>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-stone-200 bg-[#fafaf9] text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                     <tr>
-                      <th className="px-6 py-3 font-semibold">Service</th>
-                      <th className="px-6 py-3 font-semibold">Customer</th>
-                      <th className="px-6 py-3 font-semibold">Schedule</th>
-                      <th className="px-6 py-3 font-semibold">Provider</th>
-                      <th className="px-6 py-3 font-semibold">Status</th>
+                      <th className="px-5 py-2.5">Service</th>
+                      <th className="px-5 py-2.5">Customer</th>
+                      <th className="px-5 py-2.5">Schedule</th>
+                      <th className="px-5 py-2.5">Provider</th>
+                      <th className="px-5 py-2.5">Status</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
+                  <tbody className="divide-y divide-stone-100">
                     {recentBookings.map((b) => (
-                      <tr key={b.id} className="hover:bg-slate-50/60">
-                        <td className="px-6 py-3.5">
-                          <p className="font-semibold text-slate-900">{b.service.name}</p>
-                          <p className="text-xs text-slate-500">{b.service.category}</p>
+                      <tr key={b.id} className="hover:bg-stone-50/70">
+                        <td className="px-5 py-3">
+                          <p className="font-medium text-zinc-900">{b.service.name}</p>
+                          <p className="text-[11px] text-zinc-500">{b.service.category}</p>
                         </td>
-                        <td className="px-6 py-3.5 text-slate-700">{b.customer.name}</td>
-                        <td className="px-6 py-3.5 text-slate-600">
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-2">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-stone-100 text-[10px] font-semibold text-zinc-700">
+                              {initialsOf(b.customer.name)}
+                            </span>
+                            <span className="text-zinc-700">{b.customer.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3 text-zinc-600 tabular-nums">
                           {b.scheduledDate} · {b.timeSlot}
                         </td>
-                        <td className="px-6 py-3.5 text-slate-600">
-                          {b.provider ? b.provider.name : <span className="text-slate-400">Unassigned</span>}
+                        <td className="px-5 py-3 text-zinc-600">
+                          {b.provider ? (
+                            b.provider.name
+                          ) : (
+                            <span className="text-zinc-400">Unassigned</span>
+                          )}
                         </td>
-                        <td className="px-6 py-3.5">
+                        <td className="px-5 py-3">
                           <BookingStatusBadge status={b.status} />
                         </td>
                       </tr>

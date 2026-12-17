@@ -178,20 +178,20 @@ export default function AdminServicesPage() {
 
   return (
     <AdminShell
-      title="Services & Categories"
-      subtitle="Create, price, and activate or deactivate marketplace offerings"
+      title="Service Catalog"
+      subtitle="Configure categories, base rates, duration estimates, and availability"
       actions={
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white transition hover:bg-zinc-800"
         >
-          <Plus className="h-4 w-4" />
-          Add Service
+          <Plus className="h-3.5 w-3.5" />
+          New Service
         </button>
       }
     >
       {toast && (
-        <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="mb-5 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {toast}
@@ -203,36 +203,35 @@ export default function AdminServicesPage() {
       )}
 
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="mb-5 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
 
-      {/* Search & Category Filter */}
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-zinc-400" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search services or categories..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-hidden transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+            placeholder="Filter services..."
+            className="w-full rounded-lg border border-stone-300 bg-white py-2 pl-9 pr-3 text-xs text-zinc-900 outline-hidden transition focus:border-zinc-900"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                 categoryFilter === cat
-                  ? 'bg-indigo-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                  ? 'bg-zinc-900 text-white'
+                  : 'border border-stone-200 bg-white text-zinc-600 hover:bg-stone-100'
               }`}
             >
-              {cat}
+              {cat === 'ALL' ? 'All Categories' : cat}
             </button>
           ))}
         </div>
@@ -241,14 +240,14 @@ export default function AdminServicesPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            <div key={i} className="h-44 animate-pulse rounded-xl border border-stone-200 bg-white" />
           ))}
         </div>
       ) : filteredServices.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-slate-700">No matching services found</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Try clearing your filters or create a new service.
+        <div className="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center">
+          <p className="text-sm font-semibold text-zinc-700">No matching services found</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Clear your filters or create a new service offering.
           </p>
         </div>
       ) : (
@@ -256,56 +255,63 @@ export default function AdminServicesPage() {
           {filteredServices.map((svc) => (
             <div
               key={svc.id}
-              className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-xs transition ${
-                svc.isActive ? 'border-slate-200' : 'border-slate-200 bg-slate-50/70 opacity-80'
+              className={`flex flex-col justify-between rounded-xl border bg-white p-5 transition ${
+                svc.isActive ? 'border-stone-200' : 'border-stone-200 bg-stone-50/70 opacity-75'
               }`}
             >
               <div>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-zinc-700">
                     {svc.category}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                      svc.isActive
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-slate-200 text-slate-600'
+                    className={`inline-flex items-center gap-1 text-[11px] font-medium ${
+                      svc.isActive ? 'text-emerald-700' : 'text-zinc-500'
                     }`}
                   >
-                    {svc.isActive ? 'Active' : 'Inactive'}
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        svc.isActive ? 'bg-emerald-600' : 'bg-zinc-400'
+                      }`}
+                    />
+                    {svc.isActive ? 'Active' : 'Archived'}
                   </span>
                 </div>
 
-                <h3 className="mt-3 text-base font-bold text-slate-900">{svc.name}</h3>
-                <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">{svc.description}</p>
+                <h3 className="mt-3 text-sm font-semibold text-zinc-900">{svc.name}</h3>
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-zinc-500">
+                  {svc.description}
+                </p>
               </div>
 
-              <div className="mt-5 border-t border-slate-100 pt-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-lg font-bold text-slate-900">${svc.basePrice}</span>
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-500">
-                    <Clock className="h-3.5 w-3.5" />
-                    {svc.durationMinutes} mins · {svc._count?.bookings ?? 0} bookings
+              <div className="mt-5 border-t border-stone-100 pt-3.5">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-lg font-semibold text-zinc-900 tabular-nums">
+                    ${svc.basePrice}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 tabular-nums">
+                    <Clock className="h-3 w-3" />
+                    {svc.durationMinutes} min · {svc._count?.bookings ?? 0} jobs
                   </span>
                 </div>
 
                 <div className="mt-3 flex gap-2">
                   <button
                     onClick={() => openEditModal(svc)}
-                    className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                    className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-stone-50"
                   >
-                    <Edit3 className="h-3.5 w-3.5" />
+                    <Edit3 className="h-3 w-3" />
                     Edit
                   </button>
                   <button
                     onClick={() => toggleActive(svc)}
-                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                       svc.isActive
-                        ? 'border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                        : 'border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        ? 'border-rose-200 bg-rose-50/70 text-rose-700 hover:bg-rose-100/70'
+                        : 'border-emerald-200 bg-emerald-50/70 text-emerald-700 hover:bg-emerald-100/70'
                     }`}
                   >
-                    <Power className="h-3.5 w-3.5" />
+                    <Power className="h-3 w-3" />
                     {svc.isActive ? 'Deactivate' : 'Activate'}
                   </button>
                 </div>
@@ -315,43 +321,42 @@ export default function AdminServicesPage() {
         </div>
       )}
 
-      {/* Create / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/40 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-md rounded-xl border border-stone-200 bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-slate-900">
-                {editing ? 'Edit Service' : 'Create New Service'}
+              <h2 className="text-base font-semibold text-zinc-900">
+                {editing ? 'Edit Service' : 'New Service'}
               </h2>
               <button
                 onClick={() => setModalOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="rounded-md p-1 text-zinc-400 hover:bg-stone-100 hover:text-zinc-700"
               >
-                <X className="h-5 w-5" />
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {formError && (
-              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+              <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-700">
                 {formError}
               </div>
             )}
 
-            <form onSubmit={handleSave} className="space-y-4">
+            <form onSubmit={handleSave} className="space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Service Name</label>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Service Name</label>
                 <input
                   type="text"
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g., Split AC Foam-Jet Service"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-hidden focus:border-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs outline-hidden focus:border-zinc-900"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Category</label>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Category</label>
                 <input
                   type="text"
                   required
@@ -359,7 +364,7 @@ export default function AdminServicesPage() {
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   placeholder="e.g., AC Repair"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-hidden focus:border-indigo-500"
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs outline-hidden focus:border-zinc-900"
                 />
                 <datalist id="service-categories">
                   {SUGGESTED_CATEGORIES.map((c) => (
@@ -369,20 +374,20 @@ export default function AdminServicesPage() {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">Description</label>
+                <label className="mb-1 block text-xs font-medium text-zinc-700">Description</label>
                 <textarea
                   required
                   rows={3}
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="What is included in this service?"
-                  className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-hidden focus:border-indigo-500"
+                  placeholder="Scope of work and inclusions..."
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs outline-hidden focus:border-zinc-900"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-medium text-zinc-700">
                     Base Price ($)
                   </label>
                   <input
@@ -393,12 +398,12 @@ export default function AdminServicesPage() {
                     value={form.basePrice}
                     onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
                     placeholder="49"
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-hidden focus:border-indigo-500"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs outline-hidden focus:border-zinc-900"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
-                    Est. Duration (mins)
+                  <label className="mb-1 block text-xs font-medium text-zinc-700">
+                    Duration (mins)
                   </label>
                   <input
                     type="number"
@@ -407,33 +412,33 @@ export default function AdminServicesPage() {
                     required
                     value={form.durationMinutes}
                     onChange={(e) => setForm({ ...form, durationMinutes: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm outline-hidden focus:border-indigo-500"
+                    className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs outline-hidden focus:border-zinc-900"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-sm text-slate-700">
+              <label className="flex items-center gap-2 pt-1 text-xs text-zinc-700">
                 <input
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  className="h-3.5 w-3.5 rounded border-stone-300 text-zinc-900"
                 />
-                Active and visible to customers
+                Published in customer catalog
               </label>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-3 border-t border-stone-100">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-lg border border-stone-200 px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-stone-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                  className="rounded-lg bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : editing ? 'Save Changes' : 'Create Service'}
                 </button>

@@ -14,6 +14,15 @@ import { ProviderStatusBadge } from '@/components/StatusBadge';
 import { apiRequest, ApiError } from '@/lib/api';
 import type { ProviderStatus, ProviderSummary } from '@/lib/types';
 
+function initialsOf(name: string) {
+  return name
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function AdminProvidersPage() {
   const [providers, setProviders] = useState<ProviderSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -52,7 +61,7 @@ export default function AdminProvidersPage() {
         method: 'PATCH',
         body: JSON.stringify({ status }),
       });
-      setToast(`${provider.name} is now ${status}.`);
+      setToast(`${provider.name} updated to ${status.toLowerCase()}.`);
       await loadProviders();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to update provider status.');
@@ -63,11 +72,11 @@ export default function AdminProvidersPage() {
 
   return (
     <AdminShell
-      title="Service Providers"
-      subtitle="Approve new provider applications or suspend inactive accounts"
+      title="Providers"
+      subtitle="Verify incoming provider applications, monitor job ratings, and manage access"
     >
       {toast && (
-        <div className="mb-5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="mb-5 flex items-center justify-between rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             {toast}
@@ -79,24 +88,30 @@ export default function AdminProvidersPage() {
       )}
 
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div className="mb-5 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700">
           <AlertCircle className="h-4 w-4 shrink-0" />
           {error}
         </div>
       )}
 
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-5 flex flex-wrap gap-1.5">
         {(['ALL', 'PENDING', 'APPROVED', 'SUSPENDED'] as const).map((status) => (
           <button
             key={status}
             onClick={() => setFilter(status)}
-            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+            className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
               filter === status
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100'
+                ? 'bg-zinc-900 text-white'
+                : 'border border-stone-200 bg-white text-zinc-600 hover:bg-stone-100'
             }`}
           >
-            {status}
+            {status === 'ALL'
+              ? 'All Providers'
+              : status === 'PENDING'
+                ? 'Pending Review'
+                : status === 'APPROVED'
+                  ? 'Verified'
+                  : 'Suspended'}
           </button>
         ))}
       </div>
@@ -104,68 +119,75 @@ export default function AdminProvidersPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            <div key={i} className="h-20 animate-pulse rounded-xl border border-stone-200 bg-white" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-slate-700">No providers in this filter</p>
-          <p className="mt-1 text-sm text-slate-500">
-            Switch status tabs to view other registered providers.
+        <div className="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center">
+          <p className="text-sm font-semibold text-zinc-700">No providers in this view</p>
+          <p className="mt-1 text-xs text-zinc-500">
+            Switch filters above to view other provider accounts.
           </p>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-xl border border-stone-200 bg-white">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-stone-200 bg-[#fafaf9] text-[11px] font-medium uppercase tracking-wider text-zinc-500">
                 <tr>
-                  <th className="px-6 py-3.5 font-semibold">Provider</th>
-                  <th className="px-6 py-3.5 font-semibold">Specialty</th>
-                  <th className="px-6 py-3.5 font-semibold">Status</th>
-                  <th className="px-6 py-3.5 font-semibold">Jobs</th>
-                  <th className="px-6 py-3.5 font-semibold">Rating</th>
-                  <th className="px-6 py-3.5 text-right font-semibold">Actions</th>
+                  <th className="px-5 py-3">Provider</th>
+                  <th className="px-5 py-3">Specialty</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3">Fulfillment</th>
+                  <th className="px-5 py-3">Rating</th>
+                  <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-stone-100">
                 {filtered.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/70">
-                    <td className="px-6 py-4">
-                      <p className="font-semibold text-slate-900">{p.name}</p>
-                      <p className="text-xs text-slate-500">
-                        {p.email}
-                        {p.phone ? ` · ${p.phone}` : ''}
-                      </p>
+                  <tr key={p.id} className="hover:bg-stone-50/70">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-xs font-semibold text-zinc-700">
+                          {initialsOf(p.name)}
+                        </div>
+                        <div>
+                          <p className="font-semibold text-zinc-900">{p.name}</p>
+                          <p className="text-[11px] text-zinc-500">
+                            {p.email}
+                            {p.phone ? ` · ${p.phone}` : ''}
+                          </p>
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-6 py-4 text-slate-600">
-                      {p.specialty ?? <span className="text-slate-400">General</span>}
+                    <td className="px-5 py-3.5 text-zinc-600">
+                      {p.specialty ?? <span className="text-zinc-400">General</span>}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-3.5">
                       <ProviderStatusBadge status={p.providerStatus} />
                     </td>
-                    <td className="px-6 py-4 text-slate-700">
-                      {p.completedJobs} completed / {p.totalJobs} total
+                    <td className="px-5 py-3.5 text-zinc-700 tabular-nums">
+                      {p.completedJobs} completed · {p.totalJobs} total
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-3.5">
                       {p.avgRating !== null ? (
-                        <span className="inline-flex items-center gap-1 font-semibold text-amber-600">
-                          <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                        <span className="inline-flex items-center gap-1 font-semibold text-zinc-900 tabular-nums">
+                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                           {p.avgRating}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400">No ratings yet</span>
+                        <span className="text-[11px] text-zinc-400">No reviews</span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-5 py-3.5 text-right">
                       <div className="inline-flex gap-2">
                         {p.providerStatus !== 'APPROVED' && (
                           <button
                             disabled={busyId === p.id}
                             onClick={() => updateStatus(p, 'APPROVED')}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg bg-zinc-900 px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-zinc-800 disabled:opacity-50"
                           >
-                            <ShieldCheck className="h-3.5 w-3.5" />
+                            <ShieldCheck className="h-3.5 w-3.5 text-teal-300" />
                             Approve
                           </button>
                         )}
@@ -173,7 +195,7 @@ export default function AdminProvidersPage() {
                           <button
                             disabled={busyId === p.id}
                             onClick={() => updateStatus(p, 'SUSPENDED')}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-1.5 text-[11px] font-medium text-rose-700 transition hover:bg-rose-100/70 disabled:opacity-50"
                           >
                             <Ban className="h-3.5 w-3.5" />
                             Suspend

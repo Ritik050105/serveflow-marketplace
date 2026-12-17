@@ -2,36 +2,78 @@
 
 import type { BookingStatus, ProviderStatus } from '@/lib/types';
 
-const BOOKING_STYLES: Record<BookingStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-700 ring-amber-200',
-  ACCEPTED: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
-  IN_PROGRESS: 'bg-sky-50 text-sky-700 ring-sky-200',
-  COMPLETED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  CANCELLED: 'bg-rose-50 text-rose-700 ring-rose-200',
+const BOOKING_META: Record<
+  BookingStatus,
+  { label: string; badge: string; dot: string }
+> = {
+  PENDING: {
+    label: 'Pending',
+    badge: 'bg-amber-50/80 text-amber-800 border-amber-200/80',
+    dot: 'bg-amber-500',
+  },
+  ACCEPTED: {
+    label: 'Accepted',
+    badge: 'bg-sky-50/80 text-sky-800 border-sky-200/80',
+    dot: 'bg-sky-500',
+  },
+  IN_PROGRESS: {
+    label: 'In Progress',
+    badge: 'bg-teal-50/80 text-teal-800 border-teal-200/80',
+    dot: 'bg-teal-600',
+  },
+  COMPLETED: {
+    label: 'Completed',
+    badge: 'bg-emerald-50/80 text-emerald-800 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+  },
+  CANCELLED: {
+    label: 'Cancelled',
+    badge: 'bg-zinc-100 text-zinc-600 border-zinc-200',
+    dot: 'bg-zinc-400',
+  },
 };
 
-const PROVIDER_STYLES: Record<ProviderStatus, string> = {
-  PENDING: 'bg-amber-50 text-amber-700 ring-amber-200',
-  APPROVED: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  SUSPENDED: 'bg-rose-50 text-rose-700 ring-rose-200',
+const PROVIDER_META: Record<
+  ProviderStatus,
+  { label: string; badge: string; dot: string }
+> = {
+  PENDING: {
+    label: 'Pending Review',
+    badge: 'bg-amber-50/80 text-amber-800 border-amber-200/80',
+    dot: 'bg-amber-500',
+  },
+  APPROVED: {
+    label: 'Verified',
+    badge: 'bg-emerald-50/80 text-emerald-800 border-emerald-200/80',
+    dot: 'bg-emerald-600',
+  },
+  SUSPENDED: {
+    label: 'Suspended',
+    badge: 'bg-rose-50/80 text-rose-700 border-rose-200/80',
+    dot: 'bg-rose-500',
+  },
 };
 
 export function BookingStatusBadge({ status }: { status: BookingStatus }) {
+  const meta = BOOKING_META[status];
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${BOOKING_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${meta.badge}`}
     >
-      {status.replace('_', ' ')}
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      {meta.label}
     </span>
   );
 }
 
 export function ProviderStatusBadge({ status }: { status: ProviderStatus }) {
+  const meta = PROVIDER_META[status];
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${PROVIDER_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${meta.badge}`}
     >
-      {status}
+      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      {meta.label}
     </span>
   );
 }

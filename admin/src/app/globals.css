@@ -1,9 +1,24 @@
 @import "tailwindcss";
 
 @layer base {
-  body {
-    background-color: #f8fafc;
-    color: #0f172a;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  :root {
+    --bg-canvas: #f7f7f5;
+    --bg-surface: #ffffff;
+    --border-hairline: #e7e5e4;
+    --ink-primary: #18181b;
+    --ink-secondary: #52525b;
+    --ink-muted: #a1a1aa;
+    --accent-teal: #0f766e;
   }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
