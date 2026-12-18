@@ -1071,4 +1071,67 @@ describe('Service Marketplace API', () => {
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.body.code).toBe('RATE_LIMITED');
   });
+
+  it('validates PATCH /api/auth/me profile updates, CSRF guard, and mass-assignment rejection', async () => {
+    const unauthRes = await request(app).patch('/api/auth/me').send({ name: 'Anon' });
+    expect(unauthRes.status).toBe(401);
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'customer@demo.com',
+      password: 'Password123!',
+    });
+    const rawCookies: string[] = loginRes.headers['set-cookie'] ?? [];
+    const sessionPair = (rawCookies.find((c) => c.startsWith('mender_session=')) ?? '').split(';')[0];
+    const csrfPair = (rawCookies.find((c) => c.startsWith('mender_csrf=')) ?? '').split(';')[0];
+    const csrfVal = decodeURIComponent(csrfPair.split('=')[1]);
+
+    const missingCsrf = await request(app)
+      .patch('/api/auth/me')
+      .set('Cookie', [sessionPair, csrfPair])
+      .send({ name: 'Aarav Updated' });
+    expect(missingCsrf.status).toBe(403);
+    expect(missingCsrf.body.code).toBe('CSRF_INVALID');
+
+    const okCust = await request(app)
+      .patch('/api/auth/me')
+      .set('Cookie', [sessionPair, csrfPair])
+      .set('X-CSRF-Token', csrfVal)
+      .send({ name: 'Aarav Updated', phone: '+1-555-8899' });
+    expect(okCust.status).toBe(200);
+    expect(okCust.body.user.name).toBe('Aarav Updated');
+    expect(okCust.body.user.phone).toBe('+1-555-8899');
+    expect(okCust.body.user.passwordHash).toBeUndefined();
+
+    const custSpecialty = await request(app)
+      .patch('/api/auth/me')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ specialty: 'Plumbing' });
+    expect(custSpecialty.status).toBe(403);
+
+    const massAssign = await request(app)
+      .patch('/api/auth/me')
+      .set('Authorization', `Bearer ${customerToken}`)
+      .send({ name: 'Hacker', role: 'ADMIN' });
+    expect(massAssign.status).toBe(400);
+    expect(massAssign.body.code).toBe('VALIDATION_ERROR');
+
+    const provUpdate = await request(app)
+      .patch('/api/auth/me')
+      .set('Authorization', `Bearer ${provider1Token}`)
+      .send({ name: 'Pro Verified', specialty: 'HVAC & Electrical' });
+    expect(provUpdate.status).toBe(200);
+    expect(provUpdate.body.user.specialty).toBe('HVAC & Electrical');
+
+    // CSRF rotation endpoint requires auth and issues a fresh cookie token
+    const unauthRotate = await request(app).post('/api/auth/csrf/rotate');
+    expect(unauthRotate.status).toBe(401);
+
+    const rotateRes = await request(app)
+      .post('/api/auth/csrf/rotate')
+      .set('Cookie', [sessionPair, csrfPair])
+      .set('X-CSRF-Token', csrfVal);
+    expect(rotateRes.status).toBe(200);
+    expect(typeof rotateRes.body.csrfToken).toBe('string');
+    expect(rotateRes.body.csrfToken).not.toBe(csrfVal);
+  });
 });

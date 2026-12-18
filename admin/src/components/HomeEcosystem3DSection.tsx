@@ -3,7 +3,15 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArrowRight, Box, CheckCircle2, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  Box,
+  CheckCircle2,
+  Eye,
+  Orbit,
+  RotateCcw,
+  Sparkles,
+} from 'lucide-react';
 import { getUiPrefs, PREFS_CHANGED_EVENT } from '@/lib/consent';
 import {
   TRADE_SPECS_BY_KEY,
@@ -16,7 +24,7 @@ const HomeEcosystem3DCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex min-h-[380px] items-center justify-center bg-[#170816] sm:min-h-[460px]">
+      <div className="flex min-h-[400px] items-center justify-center bg-[#170816] sm:min-h-[480px]">
         <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#F5BE3B] border-t-transparent" />
       </div>
     ),
@@ -26,11 +34,19 @@ const HomeEcosystem3DCanvas = dynamic(
 export function HomeEcosystem3DSection() {
   const [activeTrade, setActiveTrade] = useState<TradeCategoryKey>('Home Cleaning');
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [quality, setQuality] = useState<'standard' | 'lightweight'>('standard');
+  const [renderMode, setRenderMode] = useState<'pbr' | 'wireframe'>('pbr');
+  const [autoOrbit, setAutoOrbit] = useState(true);
+  const [overviewTrigger, setOverviewTrigger] = useState(0);
 
   useEffect(() => {
     function syncPrefs() {
       const media = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-      setReducedMotion(media || getUiPrefs().reducedMotion);
+      const prefs = getUiPrefs();
+      const reduced = media || prefs.reducedMotion;
+      setReducedMotion(reduced);
+      setQuality(prefs.quality3d);
+      if (reduced) setAutoOrbit(false);
     }
     syncPrefs();
     window.addEventListener(PREFS_CHANGED_EVENT, syncPrefs);
@@ -47,52 +63,99 @@ export function HomeEcosystem3DSection() {
       <div className="bg-blueprint-grid pointer-events-none absolute inset-0 opacity-15" />
       <div
         className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(34,68,255,0.22) 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(34,68,255,0.24) 0%, transparent 70%)' }}
       />
       <div
         className="pointer-events-none absolute -bottom-24 right-1/3 h-64 w-64 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(245,190,59,0.12) 0%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(245,190,59,0.14) 0%, transparent 70%)' }}
       />
 
       <div className="relative grid lg:grid-cols-12">
-        {/* Left 7 Cols: Blender GLB 3D Interactive Canvas + Zone Hotkeys */}
+        {/* Left 7 Cols: Blender GLB 3D Interactive Canvas + Viewport Controls */}
         <div className="relative flex flex-col justify-between lg:col-span-7">
-          <div className="pointer-events-none absolute left-4 right-4 top-4 z-10 flex flex-wrap items-center justify-between gap-2">
+          <div className="absolute left-4 right-4 top-4 z-10 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#4B2748] bg-[#170816]/90 px-3 py-1 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-xs">
               <Box className="h-3.5 w-3.5 text-[#F5BE3B]" />
-              3D HOME ECOSYSTEM · BLENDER SCENE
+              3D RESIDENCE · {spec.roomZone}
             </span>
-            <span className="rounded-full border border-[#4B2748] bg-[#170816]/85 px-2.5 py-1 text-[11px] text-[#D8C7D6] backdrop-blur-xs">
-              Drag to orbit · Click any trade zone
-            </span>
+
+            {/* Interactive 3D Mode Toggles */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setRenderMode((m) => (m === 'pbr' ? 'wireframe' : 'pbr'))}
+                aria-pressed={renderMode === 'wireframe'}
+                className={`btn-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
+                  renderMode === 'wireframe'
+                    ? 'border-[#F5BE3B] bg-[#F5BE3B]/20 text-[#F5BE3B]'
+                    : 'border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:text-white'
+                }`}
+              >
+                <Eye className="h-3 w-3" />
+                {renderMode === 'wireframe' ? 'Wireframe' : 'PBR Studio'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setAutoOrbit((v) => !v)}
+                aria-pressed={autoOrbit}
+                className={`btn-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
+                  autoOrbit
+                    ? 'border-[#2244FF] bg-[#2244FF]/30 text-white'
+                    : 'border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:text-white'
+                }`}
+              >
+                <Orbit className="h-3 w-3" />
+                Auto-Orbit
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setOverviewTrigger((c) => c + 1)}
+                title="Reset camera overview"
+                className="btn-press inline-flex items-center gap-1 rounded-full border border-[#4B2748] bg-[#170816]/85 px-2.5 py-1 text-[11px] font-semibold text-[#D8C7D6] backdrop-blur-xs hover:text-white"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Overview
+              </button>
+            </div>
           </div>
 
           <HomeEcosystem3DCanvas
             activeTrade={activeTrade}
             onSelectTrade={setActiveTrade}
             reducedMotion={reducedMotion}
+            renderMode={renderMode}
+            autoOrbit={autoOrbit}
+            quality={quality}
+            overviewTrigger={overviewTrigger}
           />
 
-          <div className="relative z-10 flex flex-wrap items-center gap-1.5 border-t border-[#4B2748] bg-[#170816]/90 px-4 py-3 backdrop-blur-xs">
-            {TRADE_SPECS_ORDER.map((tradeKey) => {
-              const item = TRADE_SPECS_BY_KEY[tradeKey];
-              const isSelected = activeTrade === tradeKey;
-              return (
-                <button
-                  key={tradeKey}
-                  type="button"
-                  onClick={() => setActiveTrade(tradeKey)}
-                  className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
-                    isSelected
-                      ? 'bg-[#2244FF] text-white shadow-xs'
-                      : 'border border-[#4B2748] bg-[#2A1228] text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white'
-                  }`}
-                >
-                  <span className="font-mono-num text-[10px] opacity-80">{item.num}</span>
-                  {item.key}
-                </button>
-              );
-            })}
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#4B2748] bg-[#170816]/90 px-4 py-3 backdrop-blur-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {TRADE_SPECS_ORDER.map((tradeKey) => {
+                const item = TRADE_SPECS_BY_KEY[tradeKey];
+                const isSelected = activeTrade === tradeKey;
+                return (
+                  <button
+                    key={tradeKey}
+                    type="button"
+                    onClick={() => setActiveTrade(tradeKey)}
+                    className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                      isSelected
+                        ? 'bg-[#2244FF] text-white shadow-xs'
+                        : 'border border-[#4B2748] bg-[#2A1228] text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white'
+                    }`}
+                  >
+                    <span className="font-mono-num text-[10px] opacity-80">{item.num}</span>
+                    {item.key}
+                  </button>
+                );
+              })}
+            </div>
+            <span className="hidden text-[10px] text-[#D8C7D6] sm:inline">
+              Drag orbit · Scroll zoom · Click zone
+            </span>
           </div>
         </div>
 

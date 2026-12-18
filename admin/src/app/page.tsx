@@ -20,9 +20,11 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
+import { CountUpNumber } from '@/components/CountUpNumber';
 import { HomeEcosystem3DSection } from '@/components/HomeEcosystem3DSection';
 import { PortalShell } from '@/components/PortalShell';
 import { ServiceFlowMotion } from '@/components/ServiceFlowMotion';
+import { ToggleSwitch } from '@/components/ToggleSwitch';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
 import { getServiceImage } from '@/lib/serviceImages';
 import { TRADE_SPECS_BY_KEY, TRADE_SPECS_ORDER } from '@/lib/tradeSpecs';
@@ -169,6 +171,7 @@ export default function MenderLandingPage() {
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [expandAllFaqs, setExpandAllFaqs] = useState(false);
 
   useEffect(() => {
     function syncUser() {
@@ -460,11 +463,15 @@ export default function MenderLandingPage() {
 
                   <div className="mt-3 grid grid-cols-3 text-center">
                     <div className="pr-2">
-                      <p className="font-mono-num text-lg font-bold text-[#2A1228]">5</p>
+                      <p className="font-mono-num text-lg font-bold text-[#2A1228]">
+                        <CountUpNumber value={5} />
+                      </p>
                       <p className="text-[11px] text-[#625A62]">Daily Windows</p>
                     </div>
                     <div className="border-x border-[#DBD6D0] px-2">
-                      <p className="font-mono-num text-lg font-bold text-[#2A1228]">100%</p>
+                      <p className="font-mono-num text-lg font-bold text-[#2A1228]">
+                        <CountUpNumber value={100} suffix="%" />
+                      </p>
                       <p className="text-[11px] text-[#625A62]">Vetted Pros</p>
                     </div>
                     <div className="pl-2">
@@ -918,6 +925,19 @@ export default function MenderLandingPage() {
               encrypted browser security.
             </p>
             <div className="editorial-card rounded-2xl p-4 text-xs">
+              <ToggleSwitch
+                id="toggle-expand-faqs"
+                checked={expandAllFaqs}
+                onChange={(next) => {
+                  setExpandAllFaqs(next);
+                  if (!next && openFaqIndex === null) setOpenFaqIndex(0);
+                }}
+                label="Expand All FAQ Answers"
+                description="View all six guarantees, slot checks, and privacy protections at once."
+              />
+            </div>
+
+            <div className="editorial-card rounded-2xl p-4 text-xs">
               <p className="font-bold text-[#2A1228]">Security &amp; Governance Docs</p>
               <p className="mt-1 text-[#625A62]">
                 Inspect our AES-256-GCM cookie inventory and trade warranty clauses anytime.
@@ -935,13 +955,20 @@ export default function MenderLandingPage() {
 
           <div className="space-y-2.5 lg:col-span-8">
             {FAQ_ITEMS.map((faq, idx) => {
-              const isOpen = openFaqIndex === idx;
+              const isOpen = expandAllFaqs || openFaqIndex === idx;
               return (
                 <div key={faq.q} className="editorial-card overflow-hidden rounded-2xl">
                   <button
                     type="button"
                     aria-expanded={isOpen}
-                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    onClick={() => {
+                      if (expandAllFaqs) {
+                        setExpandAllFaqs(false);
+                        setOpenFaqIndex(idx);
+                      } else {
+                        setOpenFaqIndex(isOpen ? null : idx);
+                      }
+                    }}
                     className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#F9F8F6]"
                   >
                     <span className="text-sm font-bold text-[#171317]">{faq.q}</span>

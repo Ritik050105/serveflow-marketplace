@@ -25,10 +25,39 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const updateMeSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80).optional(),
+    phone: z
+      .string()
+      .trim()
+      .max(25, 'Phone number cannot exceed 25 characters')
+      .nullable()
+      .optional()
+      .transform((v) => (v === '' ? null : v)),
+    specialty: z
+      .string()
+      .trim()
+      .max(100, 'Specialty cannot exceed 100 characters')
+      .nullable()
+      .optional()
+      .transform((v) => (v === '' ? null : v)),
+  })
+  .strict()
+  .refine(
+    (d) => d.name !== undefined || d.phone !== undefined || d.specialty !== undefined,
+    { message: 'At least one profile field must be provided' },
+  );
+
 router.get('/csrf', (req, res) => {
   const existing = parseCookies(req.headers.cookie)[CSRF_COOKIE_NAME];
   const csrfToken = setCsrfCookie(res, existing || undefined);
   res.json({ csrfToken });
+});
+
+router.post('/csrf/rotate', authenticate, (_req, res) => {
+  const csrfToken = setCsrfCookie(res);
+  res.json({ csrfToken, rotatedAt: new Date().toISOString() });
 });
 
 router.post('/register', registerRateLimiter, async (req, res, next) => {
@@ -132,6 +161,47 @@ router.get('/me', authenticate, (req, res) => {
       csrfProtected: req.authSource === 'cookie',
     },
   });
+});
+
+router.patch('/me', authenticate, async (req, res, next) => {
+  try {
+    const body = updateMeSchema.parse(req.body);
+
+    if (body.specialty !== undefined && req.user!.role !== Role.PROVIDER) {
+      throw new AppError(403, 'Only providers can update trade specialty', 'FORBIDDEN');
+    }
+
+    const updateData: {
+      name?: string;
+      phone?: string | null;
+      specialty?: string | null;
+    } = {};
+
+    if (body.name !== undefined) updateData.name = body.name;
+    if (body.phone !== undefined) updateData.phone = body.phone;
+    if (body.specialty !== undefined && req.user!.role === Role.PROVIDER) {
+      updateData.specialty = body.specialty;
+    }
+
+    const updated = await prisma.user.update({
+      where: { id: req.user!.id },
+      data: updateData,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        providerStatus: true,
+        specialty: true,
+        createdAt: true,
+      },
+    });
+
+    res.json({ user: sanitizeUser(updated) });
+  } catch (err) {
+    next(err);
+  }
 });
 
 export default router;

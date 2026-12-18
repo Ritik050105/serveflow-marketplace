@@ -373,6 +373,19 @@
   animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+.stagger-1 {
+  animation-delay: 45ms;
+}
+.stagger-2 {
+  animation-delay: 90ms;
+}
+.stagger-3 {
+  animation-delay: 135ms;
+}
+.stagger-4 {
+  animation-delay: 180ms;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(90deg, #efece9 25%, #e3dfda 50%, #efece9 75%);
   background-size: 800px 100%;
