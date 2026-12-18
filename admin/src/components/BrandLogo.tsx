@@ -31,8 +31,8 @@ export function BrandLogo({
   const s = SIZE_MAP[size];
   const isDark = tone === 'dark' || inverted;
 
-  const primaryStroke = isDark ? '#F9F8F6' : '#2A1228';
-  const keystoneFill = isDark ? '#F5BE3B' : '#2244FF';
+  const primaryStroke = isDark ? '#F9F8F6' : 'var(--logo-primary, #2A1228)';
+  const keystoneFill = isDark ? '#F5BE3B' : 'var(--logo-keystone, #2244FF)';
 
   return (
     <div className={`inline-flex items-center ${s.gap} select-none`}>

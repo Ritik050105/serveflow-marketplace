@@ -113,21 +113,21 @@ export default function AdminCustomersPage() {
         label: 'First-Time (0–1)',
         value: oneTime.length,
         sublabel: `$${oneTime.reduce((s, c) => s + c.totalSpent, 0)}`,
-        color: '#21568A',
+        color: 'var(--chart-3)',
       },
       {
         key: 'repeat',
         label: 'Repeat (2–3)',
         value: repeat.length,
         sublabel: `$${repeat.reduce((s, c) => s + c.totalSpent, 0)}`,
-        color: '#2A1228',
+        color: 'var(--chart-1)',
       },
       {
         key: 'vip',
         label: 'Loyal VIP (4+)',
         value: vip.length,
         sublabel: `$${vip.reduce((s, c) => s + c.totalSpent, 0)}`,
-        color: '#2244FF',
+        color: 'var(--chart-2)',
       },
     ];
   }, [customers]);

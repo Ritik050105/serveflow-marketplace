@@ -121,7 +121,14 @@ export default function AdminOverviewPage() {
 
   const categoryDonutSegments = useMemo(() => {
     if (!metrics?.categoryStats) return [];
-    const palette = ['#2A1228', '#2244FF', '#0E7C6B', '#D9531E', '#9E6300', '#7A3E8C'];
+    const palette = [
+      'var(--chart-1)',
+      'var(--chart-2)',
+      'var(--chart-3)',
+      'var(--chart-4)',
+      'var(--chart-5)',
+      'var(--chart-6)',
+    ];
     return metrics.categoryStats.map((c, idx) => ({
       key: c.category,
       label: c.category,
@@ -220,7 +227,7 @@ export default function AdminOverviewPage() {
                       metrics.totalUsers - 1,
                       metrics.totalUsers,
                     ]}
-                    color="#2A1228"
+                    color="var(--chart-1)"
                     label="User growth"
                   />
                 </div>
@@ -255,7 +262,7 @@ export default function AdminOverviewPage() {
                       metrics.activeProviders,
                       metrics.activeProviders + metrics.pendingProviders,
                     ]}
-                    color="#2244FF"
+                    color="var(--chart-2)"
                     label="Provider capacity"
                   />
                 </div>
@@ -290,7 +297,7 @@ export default function AdminOverviewPage() {
                         ? velocitySeries.map((v) => v.bookings)
                         : [1, Math.max(1, metrics.totalBookings)]
                     }
-                    color="#1834D9"
+                    color="var(--chart-2)"
                     label="Booking velocity"
                   />
                 </div>
@@ -325,7 +332,7 @@ export default function AdminOverviewPage() {
                         ? velocitySeries.map((v) => v.revenue)
                         : [20, Math.max(20, metrics.completedRevenue)]
                     }
-                    color="#2244FF"
+                    color="var(--chart-5)"
                     label="Completed revenue"
                   />
                 </div>

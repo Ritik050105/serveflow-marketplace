@@ -94,8 +94,8 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
         >
           <defs>
             <linearGradient id="hcVelocityArea" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#2244FF" stopOpacity="0.18" />
-              <stop offset="100%" stopColor="#2244FF" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="var(--chart-2)" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="var(--chart-2)" stopOpacity="0.01" />
             </linearGradient>
           </defs>
 
@@ -108,7 +108,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
                 x2={width - padX}
                 y1={y}
                 y2={y}
-                stroke="#DBD6D0"
+                stroke="var(--border-subtle)"
                 strokeDasharray="3 4"
                 strokeWidth={1}
               />
@@ -130,8 +130,8 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
                   width={barW}
                   height={Math.max(4, c.barH)}
                   rx={4}
-                  fill="#2A1228"
-                  fillOpacity={isHovered ? 0.92 : 0.26}
+                  fill="var(--chart-1)"
+                  fillOpacity={isHovered ? 0.92 : 0.34}
                 />
                 <text
                   x={c.x}
@@ -139,7 +139,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
                   textAnchor="middle"
                   fontSize="10"
                   fontWeight={isHovered ? '700' : '600'}
-                  fill={isHovered ? '#2A1228' : '#625A62'}
+                  fill={isHovered ? 'var(--ink-primary)' : 'var(--ink-muted)'}
                 >
                   {c.label}
                 </text>
@@ -152,7 +152,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
             <path
               d={linePath}
               fill="none"
-              stroke="#2244FF"
+              stroke="var(--chart-2)"
               strokeWidth={2.5}
               strokeLinecap="round"
             />
@@ -164,8 +164,8 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
               cx={c.x}
               cy={c.revY}
               r={hoveredIdx === idx ? 5.5 : 3.8}
-              fill={hoveredIdx === idx ? '#2A1228' : '#2244FF'}
-              stroke="#FFFFFF"
+              fill={hoveredIdx === idx ? 'var(--chart-1)' : 'var(--chart-2)'}
+              stroke="var(--bg-surface)"
               strokeWidth={2}
               onMouseEnter={() => setHoveredIdx(idx)}
               onMouseLeave={() => setHoveredIdx(null)}

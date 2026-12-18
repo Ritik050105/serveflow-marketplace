@@ -49,7 +49,7 @@ export function DonutRingChart({
             cy="80"
             r={radius}
             fill="none"
-            stroke="#EFECE9"
+            stroke="var(--bg-muted)"
             strokeWidth="20"
           />
           {segments.map((seg) => {

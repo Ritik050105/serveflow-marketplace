@@ -177,13 +177,13 @@ export function ProviderAnalyticsCards({
         <div className="my-4 flex items-center gap-5">
           <div className="relative h-24 w-24 shrink-0">
             <svg viewBox="0 0 96 96" className="h-full w-full -rotate-90" role="img" aria-label="Completion rate ring">
-              <circle cx="48" cy="48" r={radius} fill="none" stroke="#EFECE9" strokeWidth="10" />
+              <circle cx="48" cy="48" r={radius} fill="none" stroke="var(--bg-muted)" strokeWidth="10" />
               <circle
                 cx="48"
                 cy="48"
                 r={radius}
                 fill="none"
-                stroke="#2244FF"
+                stroke="var(--chart-2)"
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={`${strokeDash} ${circumference}`}

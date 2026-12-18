@@ -81,21 +81,21 @@ export function ServiceFlowMotion({ className = '' }: { className?: string }) {
             y1="68"
             x2="824"
             y2="68"
-            stroke="#DBD6D0"
+            stroke="var(--border-subtle)"
             strokeWidth="1"
             strokeDasharray="3 6"
           />
 
           <path
             d="M110 68 C185 68, 255 68, 330 68 C405 68, 475 68, 550 68 C625 68, 695 68, 770 68"
-            stroke="#DBD6D0"
+            stroke="var(--border-subtle)"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
 
           <path
             d="M110 68 C185 68, 255 68, 330 68 C405 68, 475 68, 550 68 C625 68, 695 68, 770 68"
-            stroke="#2244FF"
+            stroke="var(--chart-2)"
             strokeOpacity="0.22"
             strokeWidth="7"
             strokeLinecap="round"
@@ -116,31 +116,31 @@ export function ServiceFlowMotion({ className = '' }: { className?: string }) {
                 <circle
                   r="24"
                   fill="none"
-                  stroke="#2244FF"
+                  stroke="var(--chart-2)"
                   strokeWidth="1.5"
                   className={`flow-node-beacon flow-delay-${idx}`}
                 />
                 <circle
                   r="18"
-                  fill={isHovered ? '#2244FF' : '#FFFFFF'}
-                  stroke={isHovered ? '#1834D9' : '#2A1228'}
+                  fill={isHovered ? 'var(--chart-2)' : 'var(--bg-surface)'}
+                  stroke={isHovered ? 'var(--cta-hover)' : 'var(--chart-1)'}
                   strokeWidth="2"
                 />
                 <text
                   x="0"
                   y="4"
                   textAnchor="middle"
-                  fill={isHovered ? '#FFFFFF' : '#2A1228'}
+                  fill={isHovered ? '#FFFFFF' : 'var(--ink-primary)'}
                   fontSize="11"
                   fontWeight="700"
                   fontFamily="var(--font-mono), monospace"
                 >
                   {stage.step}
                 </text>
-                <text x="0" y="42" textAnchor="middle" fill="#171317" fontSize="13" fontWeight="700">
+                <text x="0" y="42" textAnchor="middle" fill="var(--ink-primary)" fontSize="13" fontWeight="700">
                   {stage.label}
                 </text>
-                <text x="0" y="60" textAnchor="middle" fill="#625A62" fontSize="10.5" fontWeight="500">
+                <text x="0" y="60" textAnchor="middle" fill="var(--ink-muted)" fontSize="10.5" fontWeight="500">
                   {stage.detail}
                 </text>
               </g>
