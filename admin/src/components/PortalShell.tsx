@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { BrandLogo } from '@/components/BrandLogo';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import {
   clearAuthSession,
   getStoredToken,
@@ -228,8 +229,9 @@ export function PortalShell({
             </nav>
           </div>
 
-          {/* Zone 3: Unified Account Cluster */}
+          {/* Zone 3: Theme Switcher & Unified Account Cluster */}
           <div className="flex items-center gap-2">
+            <ThemeSwitcher compact />
             {user ? (
               <div className="hidden items-center gap-1.5 rounded-xl border border-[#DBD6D0] bg-white p-1 md:flex">
                 <Link

@@ -29,9 +29,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased font-sans selection:bg-[#CDB8CB] selection:text-[#2A1228]">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('mender_theme_mode');if(t==='midnight'||t==='blueprint'||t==='alabaster'){document.documentElement.dataset.theme=t;}}catch(e){}})();`,
+          }}
+        />
         {children}
         <CookieConsentBanner />
       </body>

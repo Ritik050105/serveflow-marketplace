@@ -14,49 +14,53 @@ interface CameraPreset {
 }
 
 const OVERVIEW_PRESET: CameraPreset = {
-  position: [7.1, 5.2, 7.6],
+  position: [7.4, 5.4, 7.8],
   target: [0.1, 0.85, 0.0],
-  zoneCenter: [0.0, 0.12, 0.0],
+  zoneCenter: [0.0, 0.13, 0.0],
 };
 
 // Coordinates mapped to Blender Z-up -> glTF Y-up space: (BlenderX, BlenderZ, -BlenderY)
 const CAMERA_PRESETS: Record<TradeCategoryKey, CameraPreset> = {
   'Home Cleaning': {
-    position: [-3.9, 3.6, 5.2],
-    target: [-0.85, 0.5, 1.0],
-    zoneCenter: [-0.55, 0.12, 1.05],
+    position: [-3.9, 3.6, 5.3],
+    target: [-0.55, 0.5, 1.05],
+    zoneCenter: [-0.15, 0.13, 1.1],
   },
   Plumbing: {
-    position: [-4.6, 4.1, 2.8],
-    target: [-2.0, 1.05, -1.25],
-    zoneCenter: [-2.18, 0.12, -1.45],
+    position: [-4.6, 4.1, 2.9],
+    target: [-2.15, 1.05, -1.35],
+    zoneCenter: [-2.35, 0.13, -1.4],
   },
   Electrician: {
-    position: [0.2, 3.9, 4.4],
+    position: [0.2, 3.9, 4.5],
     target: [-0.35, 1.55, -1.3],
-    zoneCenter: [-0.55, 0.12, -1.75],
+    zoneCenter: [-0.65, 0.13, -1.85],
   },
   'AC Repair': {
     position: [6.4, 3.8, 3.9],
-    target: [2.6, 1.15, -1.2],
-    zoneCenter: [2.85, 0.12, -1.25],
+    target: [2.75, 1.15, -1.25],
+    zoneCenter: [3.2, 0.13, -0.92],
   },
   Carpentry: {
-    position: [4.8, 3.3, 5.2],
-    target: [1.65, 0.75, 1.1],
-    zoneCenter: [1.65, 0.12, 1.1],
+    position: [4.9, 3.3, 5.3],
+    target: [1.85, 0.75, 1.1],
+    zoneCenter: [1.85, 0.13, 1.1],
   },
 };
 
 function resolveTradeFromMesh(obj: THREE.Object3D): TradeCategoryKey | undefined {
-  const custom = obj.userData?.mender_trade as TradeCategoryKey | undefined;
-  if (custom) return custom;
-  const n = obj.name;
-  if (n.startsWith('Zone_Cleaning') || n.startsWith('Cleaning_')) return 'Home Cleaning';
-  if (n.startsWith('Zone_Plumbing') || n.startsWith('Plumbing_')) return 'Plumbing';
-  if (n.startsWith('Zone_Electrical') || n.startsWith('Electrical_')) return 'Electrician';
-  if (n.startsWith('Zone_AC') || n.startsWith('AC_')) return 'AC Repair';
-  if (n.startsWith('Zone_Carpentry') || n.startsWith('Carpentry_')) return 'Carpentry';
+  let cursor: THREE.Object3D | null = obj;
+  while (cursor) {
+    const custom = cursor.userData?.mender_trade as TradeCategoryKey | undefined;
+    if (custom) return custom;
+    const n = cursor.name;
+    if (n.startsWith('Zone_Cleaning') || n.startsWith('Cleaning_')) return 'Home Cleaning';
+    if (n.startsWith('Zone_Plumbing') || n.startsWith('Plumbing_')) return 'Plumbing';
+    if (n.startsWith('Zone_Electrical') || n.startsWith('Electrical_')) return 'Electrician';
+    if (n.startsWith('Zone_AC') || n.startsWith('AC_')) return 'AC Repair';
+    if (n.startsWith('Zone_Carpentry') || n.startsWith('Carpentry_')) return 'Carpentry';
+    cursor = cursor.parent;
+  }
   return undefined;
 }
 
@@ -65,17 +69,21 @@ export function HomeEcosystem3DCanvas({
   onSelectTrade,
   reducedMotion = false,
   renderMode = 'pbr',
+  lightingMode = 'daylight',
   autoOrbit = true,
   quality = 'standard',
   overviewTrigger = 0,
+  zoomDeltaTrigger = { seq: 0, delta: 0 },
 }: {
   activeTrade: TradeCategoryKey;
   onSelectTrade: (trade: TradeCategoryKey) => void;
   reducedMotion?: boolean;
   renderMode?: 'pbr' | 'wireframe';
+  lightingMode?: 'daylight' | 'evening';
   autoOrbit?: boolean;
   quality?: 'standard' | 'lightweight';
   overviewTrigger?: number;
+  zoomDeltaTrigger?: { seq: number; delta: number };
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const targetGoalRef = useRef<THREE.Vector3>(new THREE.Vector3(...OVERVIEW_PRESET.target));
@@ -84,8 +92,16 @@ export function HomeEcosystem3DCanvas({
   const lerpPendingRef = useRef(false);
 
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
+  const hemiLightRef = useRef<THREE.HemisphereLight | null>(null);
+  const interiorLightRef = useRef<THREE.PointLight | null>(null);
+
   const rootGroupRef = useRef<THREE.Object3D | null>(null);
+  const ceilingRotorRef = useRef<THREE.Object3D | null>(null);
+  const acRotorRef = useRef<THREE.Object3D | null>(null);
   const originalMatsRef = useRef<Map<THREE.Mesh, THREE.Material | THREE.Material[]>>(new Map());
   const wireAmbientRef = useRef<THREE.MeshBasicMaterial | null>(null);
   const wireActiveRef = useRef<THREE.MeshBasicMaterial | null>(null);
@@ -103,7 +119,6 @@ export function HomeEcosystem3DCanvas({
   const [webglFallback, setWebglFallback] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
 
-  // Sync camera & beacon reticle when activeTrade changes
   useEffect(() => {
     const preset = CAMERA_PRESETS[activeTrade];
     posGoalRef.current.set(...preset.position);
@@ -112,7 +127,6 @@ export function HomeEcosystem3DCanvas({
     lerpPendingRef.current = true;
   }, [activeTrade]);
 
-  // Reset camera to Overview when trigger increments
   useEffect(() => {
     if (overviewTrigger === 0) return;
     posGoalRef.current.set(...OVERVIEW_PRESET.position);
@@ -120,7 +134,38 @@ export function HomeEcosystem3DCanvas({
     lerpPendingRef.current = true;
   }, [overviewTrigger]);
 
-  // Sync DPR quality & OrbitControls autoRotate dynamically
+  // Explicit HUD Zoom In / Out without page scroll hijacking
+  useEffect(() => {
+    if (zoomDeltaTrigger.seq === 0 || !cameraRef.current || !controlsRef.current) return;
+    const cam = cameraRef.current;
+    const tgt = controlsRef.current.target;
+    const offset = cam.position.clone().sub(tgt);
+    const len = offset.length();
+    const nextLen = THREE.MathUtils.clamp(len + zoomDeltaTrigger.delta, 4.2, 13.5);
+    offset.setLength(nextLen);
+    posGoalRef.current.copy(tgt).add(offset);
+    targetGoalRef.current.copy(tgt);
+    lerpPendingRef.current = true;
+  }, [zoomDeltaTrigger]);
+
+  // Sync lighting mood (Daylight Studio vs Evening Warm Sconce)
+  useEffect(() => {
+    if (!sceneRef.current || !sunLightRef.current || !hemiLightRef.current || !interiorLightRef.current) return;
+    if (lightingMode === 'evening') {
+      sunLightRef.current.color.set('#b7c7ff');
+      sunLightRef.current.intensity = 1.05;
+      hemiLightRef.current.intensity = 0.48;
+      interiorLightRef.current.intensity = 4.2;
+      sceneRef.current.environmentIntensity = 0.45;
+    } else {
+      sunLightRef.current.color.set('#fff6ea');
+      sunLightRef.current.intensity = 2.4;
+      hemiLightRef.current.intensity = 0.9;
+      interiorLightRef.current.intensity = 1.6;
+      sceneRef.current.environmentIntensity = 0.88;
+    }
+  }, [lightingMode]);
+
   useEffect(() => {
     if (rendererRef.current) {
       const maxDpr = quality === 'lightweight' ? 1 : 1.75;
@@ -128,7 +173,7 @@ export function HomeEcosystem3DCanvas({
     }
     if (controlsRef.current) {
       controlsRef.current.autoRotate = autoOrbit && !reducedMotion;
-      controlsRef.current.autoRotateSpeed = 0.55;
+      controlsRef.current.autoRotateSpeed = 0.48;
     }
   }, [quality, autoOrbit, reducedMotion]);
 
@@ -180,72 +225,78 @@ export function HomeEcosystem3DCanvas({
     renderer.setSize(width, height);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.12;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     mount.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
+    sceneRef.current = scene;
 
-    // Physically plausible studio HDRI environment reflections via Three.js RoomEnvironment
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = envTexture;
-    scene.environmentIntensity = 0.82;
+    scene.environmentIntensity = 0.88;
 
-    const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 100);
+    // Tighter near/far planes prevent depth-buffer precision jitter / Z-fighting
+    const camera = new THREE.PerspectiveCamera(34, width / height, 0.25, 60);
     camera.position.set(...OVERVIEW_PRESET.position);
+    cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controlsRef.current = controls;
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
-    controls.enableZoom = true;
-    controls.minDistance = 4.2;
-    controls.maxDistance = 12.5;
+    controls.enableZoom = false; // Avoid hijacking page wheel scroll; zoom controlled cleanly via HUD +/-
     controls.minPolarAngle = Math.PI * 0.16;
-    controls.maxPolarAngle = Math.PI * 0.46;
+    controls.maxPolarAngle = Math.PI * 0.45;
     controls.autoRotate = autoOrbitRef.current && !reducedMotionRef.current;
-    controls.autoRotateSpeed = 0.55;
+    controls.autoRotateSpeed = 0.48;
     controls.target.set(...OVERVIEW_PRESET.target);
 
-    // Three-point architectural lighting + soft shadow casting sun
-    const hemiLight = new THREE.HemisphereLight('#fffdf8', '#2a1228', 0.85);
+    const hemiLight = new THREE.HemisphereLight('#fffdf8', '#2a1228', 0.9);
     scene.add(hemiLight);
+    hemiLightRef.current = hemiLight;
 
     const sunLight = new THREE.DirectionalLight('#fff6ea', 2.4);
     sunLight.position.set(6.5, 11.5, 6.8);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 28;
-    sunLight.shadow.camera.left = -5.5;
-    sunLight.shadow.camera.right = 5.5;
-    sunLight.shadow.camera.top = 5.5;
-    sunLight.shadow.camera.bottom = -5.5;
-    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.camera.far = 26;
+    sunLight.shadow.camera.left = -5.8;
+    sunLight.shadow.camera.right = 5.8;
+    sunLight.shadow.camera.top = 5.8;
+    sunLight.shadow.camera.bottom = -5.8;
+    sunLight.shadow.bias = -0.0012;
+    sunLight.shadow.normalBias = 0.035;
     scene.add(sunLight);
+    sunLightRef.current = sunLight;
 
-    const rimLight = new THREE.DirectionalLight('#5f7cff', 0.95);
+    const rimLight = new THREE.DirectionalLight('#5f7cff', 0.9);
     rimLight.position.set(-7.0, 5.0, -6.0);
     scene.add(rimLight);
 
-    // Subtle ground contact shadow plane
+    const interiorLight = new THREE.PointLight('#ffe4ae', 1.6, 8, 1.5);
+    interiorLight.position.set(0.35, 2.25, 0.35);
+    scene.add(interiorLight);
+    interiorLightRef.current = interiorLight;
+
+    // Ground planes positioned strictly below plinth bottom (-0.38)
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 16),
       new THREE.ShadowMaterial({ opacity: 0.35 }),
     );
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = -0.41;
+    shadowPlane.position.y = -0.43;
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
-    const grid = new THREE.GridHelper(12, 18, 0x4b2748, 0x351a33);
-    grid.position.y = -0.4;
+    const grid = new THREE.GridHelper(13, 20, 0x4b2748, 0x351a33);
+    grid.position.y = -0.46;
     scene.add(grid);
 
-    // Wireframe toggle materials
     const wireAmbient = new THREE.MeshBasicMaterial({
       color: 0x6b7fff,
       wireframe: true,
@@ -261,17 +312,18 @@ export function HomeEcosystem3DCanvas({
     wireAmbientRef.current = wireAmbient;
     wireActiveRef.current = wireActive;
 
-    // Glowing Zone Target Reticle Ring
-    const reticleGeom = new THREE.RingGeometry(0.44, 0.56, 36);
+    const reticleGeom = new THREE.RingGeometry(0.45, 0.56, 36);
     const reticleMat = new THREE.MeshBasicMaterial({
       color: 0xf5be3b,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.85,
+      depthWrite: false,
     });
     const reticle = new THREE.Mesh(reticleGeom, reticleMat);
     reticle.rotation.x = -Math.PI / 2;
     reticle.position.set(...CAMERA_PRESETS[activeTradeRef.current].zoneCenter);
+    reticle.renderOrder = 1;
     scene.add(reticle);
     reticleRef.current = reticle;
 
@@ -281,10 +333,28 @@ export function HomeEcosystem3DCanvas({
       (gltf) => {
         const rootGroup = gltf.scene;
         rootGroup.traverse((obj) => {
+          if (obj.name === 'Ceiling_Fan_Rotor') {
+            ceilingRotorRef.current = obj;
+          } else if (obj.name === 'AC_Fan_Rotor') {
+            acRotorRef.current = obj;
+          }
+
           if ((obj as THREE.Mesh).isMesh) {
             const mesh = obj as THREE.Mesh;
             mesh.castShadow = true;
             mesh.receiveShadow = true;
+
+            // Prevent glass sorting glitches across transparent curtain/shower panes
+            const matList = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+            for (const m of matList) {
+              if (m && (m.transparent || mesh.name.includes('Glass'))) {
+                m.transparent = true;
+                m.depthWrite = false;
+                m.side = THREE.DoubleSide;
+                mesh.castShadow = false;
+                mesh.renderOrder = 2;
+              }
+            }
             originalMatsRef.current.set(mesh, mesh.material);
           }
         });
@@ -349,13 +419,24 @@ export function HomeEcosystem3DCanvas({
           lerpPendingRef.current = false;
         }
       }
+
+      if (!reducedMotionRef.current) {
+        if (ceilingRotorRef.current) {
+          ceilingRotorRef.current.rotation.y += 0.025;
+        }
+        if (acRotorRef.current) {
+          acRotorRef.current.rotation.x += 0.09;
+        }
+      }
+
       if (reticleRef.current) {
         reticleRef.current.position.lerp(reticleGoalRef.current, 0.14);
         if (!reducedMotionRef.current) {
-          const pulse = 1 + Math.sin(performance.now() * 0.004) * 0.09;
+          const pulse = 1 + Math.sin(performance.now() * 0.004) * 0.08;
           reticleRef.current.scale.set(pulse, pulse, 1);
         }
       }
+
       controls.update();
       renderer?.render(scene, camera);
     };
@@ -393,8 +474,10 @@ export function HomeEcosystem3DCanvas({
       rendererRef.current = null;
       controlsRef.current = null;
       rootGroupRef.current = null;
+      ceilingRotorRef.current = null;
+      acRotorRef.current = null;
     };
-    // Intentionally mounted once cleanly; props update dynamically via refs & side-effect hooks
+    // Mounted once cleanly; dynamic props sync via refs and dedicated effects
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -454,7 +537,7 @@ export function HomeEcosystem3DCanvas({
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#1F0C1E]/75">
           <div className="flex items-center gap-2 rounded-full border border-[#4B2748] bg-[#170816] px-4 py-2 text-xs font-semibold text-[#F9F8F6]">
             <span className="h-3 w-3 animate-spin rounded-full border-2 border-[#F5BE3B] border-t-transparent" />
-            Rendering Blender PBR Home Scene...
+            Rendering Realistic PBR Home Scene...
           </div>
         </div>
       )}

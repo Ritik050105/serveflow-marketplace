@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
-import { getUiPrefs, PREFS_CHANGED_EVENT } from '@/lib/consent';
+import { useEffect, useState } from 'react';
+import { applyDocumentPreferences, getUiPrefs, PREFS_CHANGED_EVENT, type MenderTheme } from '@/lib/consent';
 
 export interface AmbientBackgroundProps {
   variant?: 'portal' | 'admin' | 'hero';
@@ -14,14 +14,17 @@ export function AmbientBackground({
   showScrollProgress = true,
   className = '',
 }: AmbientBackgroundProps) {
+  const [theme, setTheme] = useState<MenderTheme>('alabaster');
+
   useEffect(() => {
-    function syncReducedMotion() {
+    function syncPrefs() {
       const prefs = getUiPrefs();
-      document.documentElement.dataset.reducedMotion = prefs.reducedMotion ? 'true' : 'false';
+      setTheme(prefs.theme);
+      applyDocumentPreferences(prefs);
     }
-    syncReducedMotion();
-    window.addEventListener(PREFS_CHANGED_EVENT, syncReducedMotion);
-    return () => window.removeEventListener(PREFS_CHANGED_EVENT, syncReducedMotion);
+    syncPrefs();
+    window.addEventListener(PREFS_CHANGED_EVENT, syncPrefs);
+    return () => window.removeEventListener(PREFS_CHANGED_EVENT, syncPrefs);
   }, []);
 
   useEffect(() => {
@@ -51,12 +54,25 @@ export function AmbientBackground({
     };
   }, [showScrollProgress]);
 
+  const strokePrimary =
+    theme === 'midnight'
+      ? 'rgba(216, 199, 214, 0.16)'
+      : theme === 'blueprint'
+        ? 'rgba(22, 36, 71, 0.13)'
+        : 'rgba(42, 18, 40, 0.11)';
+
+  const strokeCobalt =
+    theme === 'midnight' ? 'rgba(130, 155, 255, 0.34)' : 'rgba(34, 68, 255, 0.24)';
+
+  const strokeGold =
+    theme === 'midnight' ? 'rgba(245, 190, 59, 0.28)' : 'rgba(168, 98, 7, 0.18)';
+
   return (
     <>
       {showScrollProgress && (
         <div
           aria-hidden="true"
-          className="scroll-progress-bar pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left"
+          className="scroll-progress-bar pointer-events-none fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left"
         />
       )}
 
@@ -66,80 +82,123 @@ export function AmbientBackground({
           variant === 'admin' ? 'bg-blueprint-grid-subtle' : 'bg-dot-grid'
         } ${className}`}
       >
-        {/* L1: Breathing Chalk / Aubergine / Ultramarine Washes */}
-        <div className="ambient-wash-aubergine absolute -left-32 -top-40 h-[560px] w-[560px] rounded-full" />
-        <div className="ambient-wash-cobalt absolute right-[-120px] -top-24 h-[520px] w-[520px] rounded-full" />
-        {variant !== 'admin' && (
-          <div className="ambient-wash-chalk absolute bottom-[-180px] left-1/3 h-[460px] w-[720px] rounded-full" />
-        )}
+        {/* L1: Visible Luminous Aura Motion Orbs */}
+        <div className="ambient-wash-aubergine absolute -left-32 -top-36 h-[540px] w-[540px] rounded-full" />
+        <div className="ambient-wash-cobalt absolute right-[-110px] top-12 h-[500px] w-[500px] rounded-full" />
+        <div className="ambient-wash-chalk absolute bottom-[-160px] left-1/4 h-[460px] w-[680px] rounded-full" />
 
-        {/* L2: Slow Drifting Drafting Lines */}
+        {/* L2: Animated Architectural Telemetry Conduit & Traveling Pulses */}
         <svg
-          className="ambient-drift-x absolute inset-0 h-full w-full opacity-80"
+          className="ambient-drift-x absolute inset-0 h-full w-full"
           xmlns="http://www.w3.org/2000/svg"
           preserveAspectRatio="none"
+          viewBox="0 0 1440 900"
         >
-          <line
-            x1="0"
-            y1="148"
-            x2="100%"
-            y2="148"
-            stroke="rgba(42, 18, 40, 0.055)"
+          <path
+            d="M0 165 H420 L480 225 H1440"
+            fill="none"
+            stroke={strokePrimary}
             strokeWidth="1"
             strokeDasharray="6 10"
           />
-          <line
-            x1="12%"
-            y1="0"
-            x2="12%"
-            y2="100%"
-            stroke="rgba(42, 18, 40, 0.045)"
-            strokeWidth="1"
+          <path
+            d="M0 165 H420 L480 225 H1440"
+            fill="none"
+            stroke={strokeCobalt}
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            className="ambient-signal-trace"
           />
-          <line
-            x1="88%"
-            y1="0"
-            x2="88%"
-            y2="100%"
-            stroke="rgba(34, 68, 255, 0.05)"
+
+          <path
+            d="M1440 690 H980 L920 630 H0"
+            fill="none"
+            stroke={strokePrimary}
             strokeWidth="1"
-            strokeDasharray="2 12"
+            strokeDasharray="4 10"
+          />
+          <path
+            d="M1440 690 H980 L920 630 H0"
+            fill="none"
+            stroke={strokeGold}
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            className="ambient-signal-trace"
+            style={{ animationDelay: '-3.5s' }}
+          />
+
+          <line x1="160" y1="0" x2="160" y2="900" stroke={strokePrimary} strokeWidth="1" />
+          <line
+            x1="1280"
+            y1="0"
+            x2="1280"
+            y2="900"
+            stroke={strokeCobalt}
+            strokeWidth="1"
+            strokeDasharray="3 12"
           />
         </svg>
 
-        {/* L3: Orbital & Gable Watermark Vector (Portal & Hero only) */}
+        {/* L3: Rotating Architectural Compass & Floating Wireframe Gable Prism */}
         {variant !== 'admin' && (
-          <svg
-            viewBox="0 0 420 420"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            className="absolute -right-24 top-20 h-[420px] w-[420px] opacity-90 lg:right-8"
-          >
-            <g className="ambient-orbit-slow origin-center" style={{ transformOrigin: '210px 210px' }}>
-              <circle
-                cx="210"
-                cy="210"
-                r="176"
-                stroke="rgba(42, 18, 40, 0.06)"
-                strokeWidth="1"
-                strokeDasharray="4 8"
+          <>
+            <svg
+              viewBox="0 0 460 460"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="absolute -right-20 top-14 h-[460px] w-[460px] lg:right-4"
+            >
+              <g className="ambient-orbit-slow" style={{ transformOrigin: '230px 230px' }}>
+                <circle
+                  cx="230"
+                  cy="230"
+                  r="192"
+                  stroke={strokePrimary}
+                  strokeWidth="1.25"
+                  strokeDasharray="6 10"
+                />
+                <circle cx="230" cy="38" r="4" fill={strokeCobalt} />
+                <circle cx="422" cy="230" r="3.5" fill={strokeGold} />
+              </g>
+              <g className="ambient-orbit-reverse" style={{ transformOrigin: '230px 230px' }}>
+                <circle
+                  cx="230"
+                  cy="230"
+                  r="142"
+                  stroke={strokeCobalt}
+                  strokeWidth="1.2"
+                  strokeDasharray="2 12"
+                />
+                <circle cx="88" cy="230" r="3" fill={strokeCobalt} />
+              </g>
+              <path
+                d="M150 208L230 140L310 208H275L230 172L185 208V302H150V208ZM275 234H310V302H275V234Z"
+                stroke={strokePrimary}
+                strokeWidth="1.4"
               />
-              <circle cx="210" cy="34" r="2.5" fill="rgba(34, 68, 255, 0.24)" />
-              <circle cx="386" cy="210" r="2" fill="rgba(42, 18, 40, 0.18)" />
-            </g>
-            <circle cx="210" cy="210" r="128" stroke="rgba(34, 68, 255, 0.065)" strokeWidth="1" />
-            {/* BrandLogo Gable Silhouette Watermark */}
-            <path
-              d="M138 192L210 132L282 192H251L210 160L169 192V278H138V192ZM251 216H282V278H251V216Z"
-              stroke="rgba(42, 18, 40, 0.06)"
-              strokeWidth="1.25"
-            />
-            <path
-              d="M193 236L210 222L227 236V278H193V236Z"
-              stroke="rgba(34, 68, 255, 0.095)"
-              strokeWidth="1.25"
-            />
-          </svg>
+              <path
+                d="M210 254L230 238L250 254V302H210V254Z"
+                stroke={strokeCobalt}
+                strokeWidth="1.5"
+              />
+            </svg>
+
+            {/* Floating Isometric Cube Motif (Bottom-Left Ambient Motion Graphic) */}
+            <svg
+              viewBox="0 0 180 180"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className="ambient-prism-float absolute bottom-20 left-6 hidden h-40 w-40 md:block"
+            >
+              <polygon
+                points="90,22 152,58 152,126 90,162 28,126 28,58"
+                stroke={strokeCobalt}
+                strokeWidth="1.25"
+              />
+              <path d="M90 22V92M90 92L152 58M90 92L28 58M90 92V162" stroke={strokePrimary} strokeWidth="1.2" />
+              <circle cx="90" cy="92" r="4" fill={strokeGold} />
+            </svg>
+          </>
         )}
 
         {/* L4: Hero Architectural Floorplan Contours */}
@@ -150,14 +209,14 @@ export function AmbientBackground({
             xmlns="http://www.w3.org/2000/svg"
             className="hero-floorplan-mask absolute inset-x-0 top-16 mx-auto h-[520px] w-full max-w-7xl"
           >
-            <g className="floorplan-stroke" stroke="rgba(42, 18, 40, 0.065)" strokeWidth="1">
+            <g className="floorplan-stroke" stroke={strokePrimary} strokeWidth="1.25">
               <rect x="640" y="56" width="460" height="340" rx="2" />
               <path d="M640 210 H870 V56 M870 210 V396 M870 265 H1100" />
               <path d="M770 210 A46 46 0 0 1 816 164 V210" strokeDasharray="3 3" />
               <path d="M870 305 A42 42 0 0 0 912 347 H870" strokeDasharray="3 3" />
-              <circle cx="755" cy="132" r="14" stroke="rgba(34, 68, 255, 0.14)" />
-              <circle cx="985" cy="158" r="18" stroke="rgba(34, 68, 255, 0.12)" />
-              <path d="M640 36 H1100 M640 30 V42 M1100 30 V42" stroke="rgba(34, 68, 255, 0.12)" />
+              <circle cx="755" cy="132" r="14" stroke={strokeCobalt} />
+              <circle cx="985" cy="158" r="18" stroke={strokeCobalt} />
+              <path d="M640 36 H1100 M640 30 V42 M1100 30 V42" stroke={strokeCobalt} />
             </g>
           </svg>
         )}

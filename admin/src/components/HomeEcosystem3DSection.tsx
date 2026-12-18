@@ -8,9 +8,13 @@ import {
   Box,
   CheckCircle2,
   Eye,
+  Minus,
+  Moon,
   Orbit,
+  Plus,
   RotateCcw,
   Sparkles,
+  Sun,
 } from 'lucide-react';
 import { getUiPrefs, PREFS_CHANGED_EVENT } from '@/lib/consent';
 import {
@@ -36,8 +40,13 @@ export function HomeEcosystem3DSection() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [quality, setQuality] = useState<'standard' | 'lightweight'>('standard');
   const [renderMode, setRenderMode] = useState<'pbr' | 'wireframe'>('pbr');
+  const [lightingMode, setLightingMode] = useState<'daylight' | 'evening'>('daylight');
   const [autoOrbit, setAutoOrbit] = useState(true);
   const [overviewTrigger, setOverviewTrigger] = useState(0);
+  const [zoomTrigger, setZoomTrigger] = useState<{ seq: number; delta: number }>({
+    seq: 0,
+    delta: 0,
+  });
 
   useEffect(() => {
     function syncPrefs() {
@@ -71,7 +80,7 @@ export function HomeEcosystem3DSection() {
       />
 
       <div className="relative grid lg:grid-cols-12">
-        {/* Left 7 Cols: Blender GLB 3D Interactive Canvas + Viewport Controls */}
+        {/* Left 7 Cols: Textured Blender GLB 3D Interactive Canvas + Viewport Controls */}
         <div className="relative flex flex-col justify-between lg:col-span-7">
           <div className="absolute left-4 right-4 top-4 z-10 flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#4B2748] bg-[#170816]/90 px-3 py-1 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-xs">
@@ -79,45 +88,80 @@ export function HomeEcosystem3DSection() {
               3D RESIDENCE · {spec.roomZone}
             </span>
 
-            {/* Interactive 3D Mode Toggles */}
+            {/* Interactive 3D Viewport Toggles & Zoom Controls */}
             <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLightingMode((l) => (l === 'daylight' ? 'evening' : 'daylight'))}
+                aria-pressed={lightingMode === 'evening'}
+                className={`btn-press inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
+                  lightingMode === 'evening'
+                    ? 'border-[#F5BE3B] bg-[#F5BE3B]/20 text-[#F5BE3B]'
+                    : 'border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:text-white'
+                }`}
+              >
+                {lightingMode === 'evening' ? (
+                  <Moon className="h-3 w-3" />
+                ) : (
+                  <Sun className="h-3 w-3" />
+                )}
+                {lightingMode === 'evening' ? 'Evening' : 'Daylight'}
+              </button>
+
               <button
                 type="button"
                 onClick={() => setRenderMode((m) => (m === 'pbr' ? 'wireframe' : 'pbr'))}
                 aria-pressed={renderMode === 'wireframe'}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
+                className={`btn-press inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
                   renderMode === 'wireframe'
                     ? 'border-[#F5BE3B] bg-[#F5BE3B]/20 text-[#F5BE3B]'
                     : 'border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:text-white'
                 }`}
               >
                 <Eye className="h-3 w-3" />
-                {renderMode === 'wireframe' ? 'Wireframe' : 'PBR Studio'}
+                {renderMode === 'wireframe' ? 'Wireframe' : 'PBR'}
               </button>
 
               <button
                 type="button"
                 onClick={() => setAutoOrbit((v) => !v)}
                 aria-pressed={autoOrbit}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
+                className={`btn-press inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur-xs transition ${
                   autoOrbit
                     ? 'border-[#2244FF] bg-[#2244FF]/30 text-white'
                     : 'border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:text-white'
                 }`}
               >
                 <Orbit className="h-3 w-3" />
-                Auto-Orbit
+                Orbit
               </button>
 
-              <button
-                type="button"
-                onClick={() => setOverviewTrigger((c) => c + 1)}
-                title="Reset camera overview"
-                className="btn-press inline-flex items-center gap-1 rounded-full border border-[#4B2748] bg-[#170816]/85 px-2.5 py-1 text-[11px] font-semibold text-[#D8C7D6] backdrop-blur-xs hover:text-white"
-              >
-                <RotateCcw className="h-3 w-3" />
-                Overview
-              </button>
+              <div className="inline-flex items-center overflow-hidden rounded-full border border-[#4B2748] bg-[#170816]/85 backdrop-blur-xs">
+                <button
+                  type="button"
+                  aria-label="Zoom in 3D view"
+                  onClick={() => setZoomTrigger((z) => ({ seq: z.seq + 1, delta: -1.1 }))}
+                  className="px-2 py-1 text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white"
+                >
+                  <Plus className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Zoom out 3D view"
+                  onClick={() => setZoomTrigger((z) => ({ seq: z.seq + 1, delta: 1.1 }))}
+                  className="border-x border-[#4B2748] px-2 py-1 text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white"
+                >
+                  <Minus className="h-3 w-3" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Reset camera overview"
+                  onClick={() => setOverviewTrigger((c) => c + 1)}
+                  className="px-2 py-1 text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -126,9 +170,11 @@ export function HomeEcosystem3DSection() {
             onSelectTrade={setActiveTrade}
             reducedMotion={reducedMotion}
             renderMode={renderMode}
+            lightingMode={lightingMode}
             autoOrbit={autoOrbit}
             quality={quality}
             overviewTrigger={overviewTrigger}
+            zoomDeltaTrigger={zoomTrigger}
           />
 
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[#4B2748] bg-[#170816]/90 px-4 py-3 backdrop-blur-xs">
@@ -154,7 +200,7 @@ export function HomeEcosystem3DSection() {
               })}
             </div>
             <span className="hidden text-[10px] text-[#D8C7D6] sm:inline">
-              Drag orbit · Scroll zoom · Click zone
+              Drag orbit · + / - zoom · Click item zone
             </span>
           </div>
         </div>

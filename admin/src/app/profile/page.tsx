@@ -19,6 +19,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  Palette,
   Phone,
   RefreshCw,
   ShieldCheck,
@@ -39,7 +40,9 @@ import {
   getUiPrefs,
   saveCookieConsent,
   saveUiPrefs,
+  THEME_OPTIONS,
   type CookieConsentState,
+  type MenderTheme,
   type UiPrefsState,
 } from '@/lib/consent';
 import type { AdminMetrics, BookingItem, User } from '@/lib/types';
@@ -84,6 +87,7 @@ export default function ProfilePage() {
   const [uiPrefs, setUiPrefs] = useState<UiPrefsState>({
     reducedMotion: false,
     quality3d: 'standard',
+    theme: 'alabaster',
   });
   const [consent, setConsent] = useState<CookieConsentState>({
     v: 1,
@@ -222,6 +226,14 @@ export default function ProfilePage() {
     const updated = saveCookieConsent({ functional: consent.functional, analytics: nextVal });
     setConsent(updated);
     setToast(`Diagnostic telemetry ${nextVal ? 'enabled' : 'disabled'}.`);
+  }
+
+  function updateTheme(nextTheme: MenderTheme) {
+    const next: UiPrefsState = { ...uiPrefs, theme: nextTheme };
+    setUiPrefs(next);
+    saveUiPrefs(next);
+    const label = THEME_OPTIONS.find((t) => t.id === nextTheme)?.label ?? nextTheme;
+    setToast(`Theme switched to ${label}.`);
   }
 
   async function handleRotateCsrf() {
@@ -683,28 +695,63 @@ export default function ProfilePage() {
               )}
             </div>
 
-            {/* Interactive UI Motion, 3D Quality & Cookie Toggles */}
+            {/* Interactive Appearance Themes, 3D Quality & Cookie Toggles */}
             <div className="bento-card animate-fade-up stagger-3 rounded-2xl p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DBD6D0] pb-4">
                 <div className="flex items-center gap-2.5">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#ECEFFF] text-[#2244FF]">
-                    <SlidersHorizontal className="h-4 w-4" />
+                    <Palette className="h-4 w-4" />
                   </span>
                   <div>
                     <h2 className="text-sm font-bold text-[#171317]">
-                      Preferences, 3D Viewport &amp; Cookie Toggles
+                      Themes, 3D Viewport &amp; Cookie Toggles
                     </h2>
                     <p className="text-[11px] text-[#625A62]">
-                      Real-time switches persisted in <code className="font-mono-num">mender_ui_prefs</code> &amp; <code className="font-mono-num">mender_cookie_consent</code>
+                      Switch visual theme or toggle persisted <code className="font-mono-num">mender_ui_prefs</code> &amp; <code className="font-mono-num">mender_cookie_consent</code> settings
                     </p>
                   </div>
                 </div>
                 <span className="rounded-md border border-[#DBD6D0] bg-[#EFECE9] px-2.5 py-0.5 font-mono-num text-[10px] font-semibold text-[#473F47]">
-                  4 Active Switches
+                  3 Themes · 4 Switches
                 </span>
               </div>
 
-              <div className="mt-3 divide-y divide-[#DBD6D0]">
+              {/* 3 Interactive Visual Theme Cards */}
+              <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                {THEME_OPTIONS.map((opt) => {
+                  const selected = uiPrefs.theme === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => updateTheme(opt.id)}
+                      aria-pressed={selected}
+                      className={`btn-press flex flex-col justify-between rounded-xl border p-3.5 text-left transition ${
+                        selected
+                          ? 'border-[#2244FF] bg-[#ECEFFF] ring-1 ring-[#2244FF]'
+                          : 'border-[#DBD6D0] bg-[#F9F8F6] hover:border-[#2A1228]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-[#171317]">{opt.label}</span>
+                        {selected && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2244FF]" />}
+                      </div>
+                      <p className="mt-1 text-[10px] leading-snug text-[#625A62]">{opt.tagline}</p>
+                      <div className="mt-3 flex items-center gap-1.5">
+                        {opt.swatches.map((hex) => (
+                          <span
+                            key={hex}
+                            className="h-4 flex-1 rounded-md border border-black/15"
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-4 divide-y divide-[#DBD6D0] border-t border-[#DBD6D0] pt-3">
                 <ToggleSwitch
                   id="toggle-pbr-3d"
                   checked={uiPrefs.quality3d === 'standard'}

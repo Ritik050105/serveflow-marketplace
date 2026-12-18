@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { BrandLogo } from '@/components/BrandLogo';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import {
   clearAuthSession,
   getStoredToken,
@@ -295,7 +296,10 @@ export function AdminShell({
                 )}
               </div>
             </div>
-            {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+            <div className="flex flex-wrap items-center gap-2">
+              <ThemeSwitcher />
+              {actions}
+            </div>
           </div>
         </header>
 

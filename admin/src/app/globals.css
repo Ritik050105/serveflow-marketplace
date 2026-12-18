@@ -396,42 +396,57 @@
 .bg-blueprint-grid-subtle {
   background-color: var(--bg-canvas);
   background-image:
-    linear-gradient(to right, rgba(42, 18, 40, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(42, 18, 40, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(42, 18, 40, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 18, 40, 0.065) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .ambient-wash-aubergine {
-  background: radial-gradient(circle, rgba(42, 18, 40, 0.055) 0%, transparent 70%);
-  animation: washBreathe 16s ease-in-out infinite alternate;
+  background: radial-gradient(circle, rgba(42, 18, 40, 0.14) 0%, rgba(42, 18, 40, 0.04) 45%, transparent 72%);
+  animation: washFloatA 16s ease-in-out infinite alternate;
   will-change: transform, opacity;
 }
 
 .ambient-wash-cobalt {
-  background: radial-gradient(circle, rgba(34, 68, 255, 0.05) 0%, transparent 68%);
-  animation: washBreathe 20s ease-in-out 2s infinite alternate;
+  background: radial-gradient(circle, rgba(34, 68, 255, 0.15) 0%, rgba(34, 68, 255, 0.04) 48%, transparent 72%);
+  animation: washFloatB 19s ease-in-out 1s infinite alternate;
   will-change: transform, opacity;
 }
 
 .ambient-wash-chalk {
-  background: radial-gradient(circle, rgba(244, 237, 243, 0.8) 0%, transparent 72%);
-  animation: washBreathe 24s ease-in-out 4s infinite alternate;
+  background: radial-gradient(circle, rgba(245, 190, 59, 0.14) 0%, rgba(244, 237, 243, 0.45) 45%, transparent 72%);
+  animation: washFloatA 22s ease-in-out 2s infinite alternate;
   will-change: transform, opacity;
 }
 
 .ambient-drift-x {
-  animation: draftDriftX 36s linear infinite alternate;
+  animation: draftDriftX 32s linear infinite alternate;
   will-change: transform;
 }
 
 .ambient-orbit-slow {
-  animation: orbitSlow 64s linear infinite;
+  animation: orbitSlow 48s linear infinite;
   will-change: transform;
 }
 
+.ambient-orbit-reverse {
+  animation: orbitReverse 38s linear infinite;
+  will-change: transform;
+}
+
+.ambient-prism-float {
+  animation: prismFloat 11s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ambient-signal-trace {
+  stroke-dasharray: 46 260;
+  animation: ambientSignalTravel 7.5s linear infinite;
+}
+
 .hero-floorplan-mask {
-  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 72% 45%, #000 35%, transparent 100%);
-  mask-image: radial-gradient(ellipse 75% 75% at 72% 45%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 72% 45%, #000 45%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 80% at 72% 45%, #000 45%, transparent 100%);
 }
 
 .floorplan-stroke {
@@ -441,7 +456,7 @@
 }
 
 .scroll-progress-bar {
-  background: linear-gradient(90deg, #2a1228 0%, #2244ff 70%, #1834d9 100%);
+  background: linear-gradient(90deg, #2a1228 0%, #2244ff 70%, #f5be3b 100%);
   transform: scaleX(var(--scroll-progress, 0));
 }
 
@@ -496,14 +511,25 @@
   overflow: hidden;
 }
 
-@keyframes washBreathe {
+@keyframes washFloatA {
   0% {
-    opacity: 0.72;
+    opacity: 0.78;
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
   100% {
     opacity: 1;
-    transform: translate3d(12px, -8px, 0) scale3d(1.06, 1.06, 1);
+    transform: translate3d(38px, 26px, 0) scale3d(1.12, 1.12, 1);
+  }
+}
+
+@keyframes washFloatB {
+  0% {
+    opacity: 0.76;
+    transform: translate3d(0, 0, 0) scale3d(1.04, 1.04, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(-42px, 32px, 0) scale3d(0.96, 0.96, 1);
   }
 }
 
@@ -512,7 +538,7 @@
     transform: translate3d(0, 0, 0);
   }
   100% {
-    transform: translate3d(28px, 10px, 0);
+    transform: translate3d(32px, 14px, 0);
   }
 }
 
@@ -522,6 +548,33 @@
   }
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes prismFloat {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+  }
+  100% {
+    transform: translate3d(14px, -22px, 0) rotate(5deg);
+  }
+}
+
+@keyframes ambientSignalTravel {
+  0% {
+    stroke-dashoffset: 306;
+  }
+  100% {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -582,6 +635,199 @@
   }
 }
 
+/* ============================================================================
+   MULTI-THEME ENGINE: Midnight Aubergine Noir & Blueprint Studio Slate
+   ============================================================================ */
+:root[data-theme="midnight"] {
+  --bg-canvas: #120813;
+  --bg-surface: #1e1020;
+  --bg-muted: #29172b;
+  --bg-disabled: #341e36;
+  --bg-hover: #361f39;
+  --border-subtle: #442747;
+  --border-input: #7c5880;
+  --ink-primary: #f9f8f6;
+  --ink-secondary: #dfd0de;
+  --ink-muted: #b8a3b6;
+  --trust-tint: #2a152c;
+  --trust-border: #4e2f51;
+}
+
+:root[data-theme="midnight"] body {
+  background-color: #120813;
+  color: #f9f8f6;
+}
+
+:root[data-theme="midnight"] .bg-dot-grid {
+  background-color: #120813;
+  background-image: radial-gradient(rgba(216, 199, 214, 0.14) 1px, transparent 1px);
+}
+
+:root[data-theme="midnight"] .bg-blueprint-grid-subtle {
+  background-color: #120813;
+  background-image:
+    linear-gradient(to right, rgba(216, 199, 214, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(216, 199, 214, 0.08) 1px, transparent 1px);
+}
+
+:root[data-theme="midnight"] .glass-panel {
+  background: rgba(24, 11, 26, 0.88);
+  border-color: #442747;
+}
+
+:root[data-theme="midnight"] .bento-card,
+:root[data-theme="midnight"] .material-card,
+:root[data-theme="midnight"] .editorial-card,
+:root[data-theme="midnight"] .bg-white {
+  background-color: #1e1020 !important;
+  border-color: #442747;
+  color: #f9f8f6;
+}
+
+:root[data-theme="midnight"] .bg-\[\#F9F8F6\] {
+  background-color: #170c19 !important;
+}
+
+:root[data-theme="midnight"] .bg-\[\#EFECE9\],
+:root[data-theme="midnight"] .bg-\[\#EFECE9\]\/80,
+:root[data-theme="midnight"] .bg-\[\#EFECE9\]\/70,
+:root[data-theme="midnight"] .bg-\[\#EFECE9\]\/60,
+:root[data-theme="midnight"] .tactile-well {
+  background-color: #29172b !important;
+  border-color: #442747;
+}
+
+:root[data-theme="midnight"] .spec-grid {
+  background-color: #170c19;
+  border-color: #442747;
+}
+
+:root[data-theme="midnight"] .spec-label {
+  color: #b8a3b6;
+}
+
+:root[data-theme="midnight"] .spec-value,
+:root[data-theme="midnight"] .text-\[\#171317\] {
+  color: #f9f8f6 !important;
+}
+
+:root[data-theme="midnight"] .text-\[\#473F47\] {
+  color: #dfd0de !important;
+}
+
+:root[data-theme="midnight"] .text-\[\#625A62\] {
+  color: #b8a3b6 !important;
+}
+
+:root[data-theme="midnight"] .border-\[\#DBD6D0\],
+:root[data-theme="midnight"] .divide-\[\#DBD6D0\] > :not(:last-child) {
+  border-color: #442747 !important;
+}
+
+:root[data-theme="midnight"] .text-\[\#1834D9\] {
+  color: #9bb0ff !important;
+}
+
+:root[data-theme="midnight"] .text-\[\#2A1228\] {
+  color: #f5be3b !important;
+}
+
+:root[data-theme="midnight"] .bg-\[\#F4EDF3\] {
+  background-color: #2d182f !important;
+  border-color: #533155 !important;
+  color: #f9f8f6 !important;
+}
+
+:root[data-theme="midnight"] .bg-\[\#ECEFFF\] {
+  background-color: #1c2448 !important;
+  border-color: #364785 !important;
+  color: #d6e0ff !important;
+}
+
+:root[data-theme="midnight"] .bg-\[\#E9F5F1\],
+:root[data-theme="midnight"] .bg-\[\#E9F5F1\]\/65 {
+  background-color: #112d25 !important;
+  border-color: #215949 !important;
+  color: #8ee5cb !important;
+}
+
+:root[data-theme="midnight"] .text-\[\#0F5C48\] {
+  color: #7ee3c4 !important;
+}
+
+:root[data-theme="midnight"] .bg-\[\#FEF6E6\],
+:root[data-theme="midnight"] .bg-\[\#FEF6E6\]\/75,
+:root[data-theme="midnight"] .bg-\[\#FEF6E6\]\/60 {
+  background-color: #2d2110 !important;
+  border-color: #614820 !important;
+  color: #f9d988 !important;
+}
+
+:root[data-theme="midnight"] .text-\[\#854D0E\] {
+  color: #f5be3b !important;
+}
+
+:root[data-theme="midnight"] input,
+:root[data-theme="midnight"] select,
+:root[data-theme="midnight"] textarea {
+  background-color: #170c19 !important;
+  border-color: #68446c !important;
+  color: #f9f8f6 !important;
+}
+
+:root[data-theme="midnight"] .ambient-wash-aubergine {
+  background: radial-gradient(circle, rgba(168, 70, 158, 0.22) 0%, transparent 72%);
+}
+
+:root[data-theme="midnight"] .ambient-wash-cobalt {
+  background: radial-gradient(circle, rgba(56, 98, 255, 0.24) 0%, transparent 72%);
+}
+
+:root[data-theme="midnight"] .ambient-wash-chalk {
+  background: radial-gradient(circle, rgba(245, 190, 59, 0.14) 0%, transparent 72%);
+}
+
+/* Theme 3: Blueprint Architectural Slate */
+:root[data-theme="blueprint"] {
+  --bg-canvas: #edf2fa;
+  --bg-surface: #ffffff;
+  --bg-muted: #e1e8f4;
+  --border-subtle: #c5d1e6;
+  --brand-aubergine: #162447;
+  --admin-rail: #0e1934;
+}
+
+:root[data-theme="blueprint"] body {
+  background-color: #edf2fa;
+}
+
+:root[data-theme="blueprint"] .bg-dot-grid {
+  background-color: #edf2fa;
+  background-image:
+    linear-gradient(to right, rgba(22, 36, 71, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(22, 36, 71, 0.065) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:root[data-theme="blueprint"] .bg-\[\#F9F8F6\] {
+  background-color: #edf2fa !important;
+}
+
+:root[data-theme="blueprint"] .bg-\[\#EFECE9\],
+:root[data-theme="blueprint"] .tactile-well {
+  background-color: #e1e8f4 !important;
+}
+
+:root[data-theme="blueprint"] .border-\[\#DBD6D0\] {
+  border-color: #c5d1e6 !important;
+}
+
+:root[data-theme="blueprint"] .glass-dark,
+:root[data-theme="blueprint"] .bg-\[\#2A1228\] {
+  background-color: #162447 !important;
+  border-color: #2c4178 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-in,
@@ -595,6 +841,9 @@
   .ambient-wash-chalk,
   .ambient-drift-x,
   .ambient-orbit-slow,
+  .ambient-orbit-reverse,
+  .ambient-prism-float,
+  .ambient-signal-trace,
   .floorplan-stroke,
   .flow-pulse-path,
   .flow-node-beacon,
@@ -634,6 +883,9 @@
 :root[data-reduced-motion="true"] .ambient-wash-chalk,
 :root[data-reduced-motion="true"] .ambient-drift-x,
 :root[data-reduced-motion="true"] .ambient-orbit-slow,
+:root[data-reduced-motion="true"] .ambient-orbit-reverse,
+:root[data-reduced-motion="true"] .ambient-prism-float,
+:root[data-reduced-motion="true"] .ambient-signal-trace,
 :root[data-reduced-motion="true"] .floorplan-stroke,
 :root[data-reduced-motion="true"] .flow-pulse-path,
 :root[data-reduced-motion="true"] .flow-node-beacon,
