@@ -401,6 +401,8 @@ vi.mock('../src/lib/prisma', () => ({
 import app from '../src/app';
 import { signToken } from '../src/middleware/auth';
 import { isValidScheduledDate } from '../src/lib/slots';
+import { resetAuthRateLimits } from '../src/middleware/rateLimit';
+import { sealField, sealSession, unsealField, unsealSession } from '../src/lib/crypto';
 
 function futureDate(daysAhead = 3): string {
   const d = new Date();
@@ -424,6 +426,7 @@ describe('Service Marketplace API', () => {
     store.bookings = [];
     store.reviews = [];
     resetCounter();
+    resetAuthRateLimits();
 
     const hash = await bcrypt.hash('Password123!', 4);
 
@@ -945,5 +948,127 @@ describe('Service Marketplace API', () => {
     expect(isValidScheduledDate(twoDaysAgoUtc)).toBe(false);
     expect(isValidScheduledDate('2025-02-30')).toBe(false);
     expect(isValidScheduledDate('not-a-date')).toBe(false);
+  });
+
+  it('enforces AES-256-GCM sealing, scrypt password upgrade, HttpOnly CSRF cookies, headers, PII masking, and rate limits', async () => {
+    // 1. AES-256-GCM domain separation & tamper rejection
+    const sealedSess = sealSession('secret.jwt.token');
+    expect(sealedSess.startsWith('v1.')).toBe(true);
+    expect(unsealSession(sealedSess)).toBe('secret.jwt.token');
+    expect(unsealField(sealedSess)).toBeNull();
+    const tampered = `${sealedSess.slice(0, -4)}XXXX`;
+    expect(unsealSession(tampered)).toBeNull();
+
+    const sealedPii = sealField('Flat 402');
+    expect(unsealField(sealedPii)).toBe('Flat 402');
+
+    // 2. Security headers & scrypt registration hashing
+    const regRes = await request(app).post('/api/auth/register').send({
+      name: 'Cookie Customer',
+      email: 'cookie-cust@demo.com',
+      password: 'Password123!',
+      role: 'CUSTOMER',
+    });
+    expect(regRes.status).toBe(201);
+    expect(regRes.headers['x-content-type-options']).toBe('nosniff');
+    expect(regRes.headers['x-frame-options']).toBe('DENY');
+    expect(regRes.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(regRes.headers['x-powered-by']).toBeUndefined();
+
+    const registeredRecord = store.users.find((u) => u.email === 'cookie-cust@demo.com');
+    expect(registeredRecord?.passwordHash.startsWith('scrypt$16384$8$1$')).toBe(true);
+
+    // 3. Login upgrades legacy bcrypt hash -> scrypt & sets HttpOnly mender_session + mender_csrf
+    const legacyCustomer = store.users.find((u) => u.email === 'customer@demo.com');
+    expect(legacyCustomer?.passwordHash.startsWith('$2')).toBe(true);
+
+    const loginRes = await request(app).post('/api/auth/login').send({
+      email: 'customer@demo.com',
+      password: 'Password123!',
+    });
+    expect(loginRes.status).toBe(200);
+    const upgradedCustomer = store.users.find((u) => u.email === 'customer@demo.com');
+    expect(upgradedCustomer?.passwordHash.startsWith('scrypt$16384$8$1$')).toBe(true);
+
+    const rawCookies: string[] = loginRes.headers['set-cookie'] ?? [];
+    const sessionCookie = rawCookies.find((c) => c.startsWith('mender_session=')) ?? '';
+    const csrfCookie = rawCookies.find((c) => c.startsWith('mender_csrf=')) ?? '';
+    expect(sessionCookie).toContain('HttpOnly');
+    expect(sessionCookie).toContain('SameSite=Lax');
+    expect(csrfCookie).not.toContain('HttpOnly');
+
+    const sessionPair = sessionCookie.split(';')[0];
+    const csrfPair = csrfCookie.split(';')[0];
+    const csrfValue = decodeURIComponent(csrfPair.split('=')[1]);
+
+    // 4. Dual cookie auth works for /api/auth/me without Bearer header
+    const meCookieRes = await request(app).get('/api/auth/me').set('Cookie', [sessionPair, csrfPair]);
+    expect(meCookieRes.status).toBe(200);
+    expect(meCookieRes.body.user.email).toBe('customer@demo.com');
+    expect(meCookieRes.body.sessionSecurity.csrfProtected).toBe(true);
+
+    // 5. CSRF blocks cookie-authenticated POST without matching X-CSRF-Token
+    const noCsrfRes = await request(app)
+      .post('/api/bookings')
+      .set('Cookie', [sessionPair, csrfPair])
+      .send({
+        serviceId: plumbingServiceId,
+        address: '101 Maple Ave',
+        scheduledDate: futureDate(3),
+        timeSlot: '09:00-11:00',
+      });
+    expect(noCsrfRes.status).toBe(403);
+    expect(noCsrfRes.body.code).toBe('CSRF_INVALID');
+
+    const validCsrfRes = await request(app)
+      .post('/api/bookings')
+      .set('Cookie', [sessionPair, csrfPair])
+      .set('X-CSRF-Token', csrfValue)
+      .send({
+        serviceId: plumbingServiceId,
+        address: '101 Maple Ave',
+        scheduledDate: futureDate(3),
+        timeSlot: '09:00-11:00',
+      });
+    expect(validCsrfRes.status).toBe(201);
+
+    // 6. Unassigned incoming bookings mask customer email & phone until accepted
+    const provFeed = await request(app)
+      .get('/api/bookings/my')
+      .set('Authorization', `Bearer ${provider1Token}`);
+    expect(provFeed.status).toBe(200);
+    expect(provFeed.body.incoming).toHaveLength(1);
+    expect(provFeed.body.incoming[0].customer.email).toBe('Hidden until accepted');
+    expect(provFeed.body.incoming[0].customer.phone).toBeNull();
+
+    // 7. Logout clears cookies cleanly when valid CSRF is provided
+    const logoutRes = await request(app)
+      .post('/api/auth/logout')
+      .set('Cookie', [sessionPair, csrfPair])
+      .set('X-CSRF-Token', csrfValue);
+    expect(logoutRes.status).toBe(200);
+    const cleared = (logoutRes.headers['set-cookie'] ?? []).join(';');
+    expect(cleared).toContain('mender_session=;');
+
+    // 8. Oversized JSON payload triggers clean 413 PAYLOAD_TOO_LARGE
+    const largeRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'a@b.com', password: 'x'.repeat(130 * 1024) });
+    expect(largeRes.status).toBe(413);
+    expect(largeRes.body.code).toBe('PAYLOAD_TOO_LARGE');
+
+    // 9. Auth rate limiter enforces 429 RATE_LIMITED after repeated failed attempts
+    for (let i = 0; i < 15; i++) {
+      await request(app).post('/api/auth/login').send({
+        email: 'bruteforce@demo.com',
+        password: 'wrong',
+      });
+    }
+    const blockedRes = await request(app).post('/api/auth/login').send({
+      email: 'bruteforce@demo.com',
+      password: 'wrong',
+    });
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.body.code).toBe('RATE_LIMITED');
   });
 });

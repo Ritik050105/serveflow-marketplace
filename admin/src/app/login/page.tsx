@@ -15,12 +15,14 @@ import {
   Mail,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { sanitizeNextPath } from '@/lib/auth-redirect';
 import {
   apiRequest,
   ApiError,
   getStoredToken,
   getStoredUser,
   setAuthSession,
+  verifyServerSession,
 } from '@/lib/api';
 import type { User } from '@/lib/types';
 
@@ -28,13 +30,6 @@ function routeForRole(role: User['role']) {
   if (role === 'ADMIN') return '/admin';
   if (role === 'PROVIDER') return '/provider';
   return '/explore';
-}
-
-function getSafeNextParam(): string | null {
-  if (typeof window === 'undefined') return null;
-  const raw = new URLSearchParams(window.location.search).get('next');
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return null;
-  return raw;
 }
 
 export default function UnifiedLoginPage() {
@@ -48,16 +43,31 @@ export default function UnifiedLoginPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const validNext = getSafeNextParam();
+    const validNext =
+      typeof window !== 'undefined'
+        ? sanitizeNextPath(new URLSearchParams(window.location.search).get('next'))
+        : null;
     setNextPath(validNext);
 
-    const token = getStoredToken();
-    const user = getStoredUser<User>();
-    if (token && user) {
-      router.replace(validNext ?? routeForRole(user.role));
-      return;
+    let active = true;
+    async function checkExisting() {
+      getStoredToken();
+      let user = getStoredUser<User>();
+      if (!user) {
+        const verified = await verifyServerSession<User>();
+        user = verified?.user ?? null;
+      }
+      if (!active) return;
+      if (user) {
+        router.replace(validNext ?? routeForRole(user.role));
+        return;
+      }
+      setCheckingSession(false);
     }
-    setCheckingSession(false);
+    checkExisting();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -70,8 +80,8 @@ export default function UnifiedLoginPage() {
         body: JSON.stringify({ email, password }),
       });
 
-      setAuthSession(data.token, data.user);
-      window.dispatchEvent(new Event('Mender-auth-changed'));
+      setAuthSession(data.user);
+      window.dispatchEvent(new Event('serveflow-auth-changed'));
       router.replace(nextPath ?? routeForRole(data.user.role));
     } catch (err) {
       setError(

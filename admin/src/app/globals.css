@@ -379,6 +379,196 @@
   animation: shimmer 1.4s infinite linear;
 }
 
+/* Ambient Background Layers & Motion Graphics */
+.bg-blueprint-grid-subtle {
+  background-color: var(--bg-canvas);
+  background-image:
+    linear-gradient(to right, rgba(42, 18, 40, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(42, 18, 40, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.ambient-wash-aubergine {
+  background: radial-gradient(circle, rgba(42, 18, 40, 0.055) 0%, transparent 70%);
+  animation: washBreathe 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.ambient-wash-cobalt {
+  background: radial-gradient(circle, rgba(34, 68, 255, 0.05) 0%, transparent 68%);
+  animation: washBreathe 20s ease-in-out 2s infinite alternate;
+  will-change: transform, opacity;
+}
+
+.ambient-wash-chalk {
+  background: radial-gradient(circle, rgba(244, 237, 243, 0.8) 0%, transparent 72%);
+  animation: washBreathe 24s ease-in-out 4s infinite alternate;
+  will-change: transform, opacity;
+}
+
+.ambient-drift-x {
+  animation: draftDriftX 36s linear infinite alternate;
+  will-change: transform;
+}
+
+.ambient-orbit-slow {
+  animation: orbitSlow 64s linear infinite;
+  will-change: transform;
+}
+
+.hero-floorplan-mask {
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 72% 45%, #000 35%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 75% at 72% 45%, #000 35%, transparent 100%);
+}
+
+.floorplan-stroke {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 0;
+  animation: floorplanDraw 2.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.scroll-progress-bar {
+  background: linear-gradient(90deg, #2a1228 0%, #2244ff 70%, #1834d9 100%);
+  transform: scaleX(var(--scroll-progress, 0));
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress-bar {
+    animation: scrollProgressGrow linear both;
+    animation-timeline: scroll(root);
+  }
+}
+
+.flow-pulse-path {
+  stroke-dasharray: 72 660;
+  stroke-dashoffset: 732;
+  animation: flowPulseTravel 4.8s linear infinite;
+}
+
+.flow-node-beacon {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nodeBeacon 4.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.flow-delay-0 {
+  animation-delay: 0s;
+}
+.flow-delay-1 {
+  animation-delay: 1.2s;
+}
+.flow-delay-2 {
+  animation-delay: 2.4s;
+}
+.flow-delay-3 {
+  animation-delay: 3.6s;
+}
+
+.flow-live-dot {
+  animation: liveDotPulse 2s ease-in-out infinite;
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+
+.accordion-inner {
+  overflow: hidden;
+}
+
+@keyframes washBreathe {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(12px, -8px, 0) scale3d(1.06, 1.06, 1);
+  }
+}
+
+@keyframes draftDriftX {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(28px, 10px, 0);
+  }
+}
+
+@keyframes orbitSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floorplanDraw {
+  from {
+    stroke-dashoffset: 1400;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes scrollProgressGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes flowPulseTravel {
+  0% {
+    stroke-dashoffset: 732;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes nodeBeacon {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale3d(0.85, 0.85, 1);
+  }
+  10% {
+    opacity: 0.65;
+    transform: scale3d(1, 1, 1);
+  }
+  28% {
+    opacity: 0;
+    transform: scale3d(1.32, 1.32, 1);
+  }
+}
+
+@keyframes liveDotPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale3d(0.8, 0.8, 1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-fade-in,
@@ -386,8 +576,27 @@
   .animate-slide-right,
   .animate-slide-left,
   .animate-slide-down,
-  .skeleton-shimmer {
+  .skeleton-shimmer,
+  .ambient-wash-aubergine,
+  .ambient-wash-cobalt,
+  .ambient-wash-chalk,
+  .ambient-drift-x,
+  .ambient-orbit-slow,
+  .floorplan-stroke,
+  .flow-pulse-path,
+  .flow-node-beacon,
+  .flow-live-dot {
     animation: none !important;
+  }
+
+  .flow-pulse-path {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+    opacity: 0.35 !important;
+  }
+
+  .flow-node-beacon {
+    opacity: 0.25 !important;
   }
 
   .bento-card,
@@ -400,8 +609,27 @@
   .img-caption-reveal,
   .row-hover-rail,
   .icon-tilt,
-  .arrow-slide {
+  .arrow-slide,
+  .accordion-panel {
     transition: none !important;
     transform: none !important;
   }
+}
+
+:root[data-reduced-motion="true"] .ambient-wash-aubergine,
+:root[data-reduced-motion="true"] .ambient-wash-cobalt,
+:root[data-reduced-motion="true"] .ambient-wash-chalk,
+:root[data-reduced-motion="true"] .ambient-drift-x,
+:root[data-reduced-motion="true"] .ambient-orbit-slow,
+:root[data-reduced-motion="true"] .floorplan-stroke,
+:root[data-reduced-motion="true"] .flow-pulse-path,
+:root[data-reduced-motion="true"] .flow-node-beacon,
+:root[data-reduced-motion="true"] .flow-live-dot {
+  animation: none !important;
+}
+
+:root[data-reduced-motion="true"] .flow-pulse-path {
+  stroke-dasharray: none !important;
+  stroke-dashoffset: 0 !important;
+  opacity: 0.35 !important;
 }

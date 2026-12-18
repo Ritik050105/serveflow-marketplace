@@ -23,6 +23,7 @@ import {
   getStoredToken,
   getStoredUser,
   setAuthSession,
+  verifyServerSession,
 } from '@/lib/api';
 import type { User } from '@/lib/types';
 
@@ -54,13 +55,25 @@ export default function SignupPage() {
       setRole('PROVIDER');
     }
 
-    const token = getStoredToken();
-    const user = getStoredUser<User>();
-    if (token && user) {
-      router.replace(routeForRole(user.role));
-      return;
+    let active = true;
+    async function checkExisting() {
+      getStoredToken();
+      let user = getStoredUser<User>();
+      if (!user) {
+        const verified = await verifyServerSession<User>();
+        user = verified?.user ?? null;
+      }
+      if (!active) return;
+      if (user) {
+        router.replace(routeForRole(user.role));
+        return;
+      }
+      setCheckingSession(false);
     }
-    setCheckingSession(false);
+    checkExisting();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -80,8 +93,8 @@ export default function SignupPage() {
         }),
       });
 
-      setAuthSession(data.token, data.user);
-      window.dispatchEvent(new Event('Mender-auth-changed'));
+      setAuthSession(data.user);
+      window.dispatchEvent(new Event('serveflow-auth-changed'));
       router.replace(routeForRole(data.user.role));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to create account.');

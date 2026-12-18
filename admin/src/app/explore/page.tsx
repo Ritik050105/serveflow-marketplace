@@ -9,6 +9,8 @@ import {
   Briefcase,
   Calendar,
   CheckCircle2,
+  ChevronDown,
+  ClipboardCheck,
   Clock,
   Droplets,
   Hammer,
@@ -30,6 +32,7 @@ import {
 import { PortalShell } from '@/components/PortalShell';
 import { apiRequest, ApiError, getStoredToken, getStoredUser } from '@/lib/api';
 import { getServiceImage } from '@/lib/serviceImages';
+import { getTradeOperationalSpec } from '@/lib/tradeSpecs';
 import type { BookingItem, ServiceItem, ServiceReviewItem, User } from '@/lib/types';
 
 const FALLBACK_SLOTS = [
@@ -133,6 +136,7 @@ export default function CustomerExplorePage() {
 
   // Service Detail Modal state
   const [detailService, setDetailService] = useState<ServiceItem | null>(null);
+  const [bookingPrepOpen, setBookingPrepOpen] = useState(false);
   const [detailReviews, setDetailReviews] = useState<ServiceReviewItem[]>([]);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState('');
@@ -183,11 +187,11 @@ export default function CustomerExplorePage() {
     syncAuth();
     window.addEventListener('storage', syncAuth);
     window.addEventListener('focus', syncAuth);
-    window.addEventListener('Mender-auth-changed', syncAuth);
+    window.addEventListener('serveflow-auth-changed', syncAuth);
     return () => {
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('focus', syncAuth);
-      window.removeEventListener('Mender-auth-changed', syncAuth);
+      window.removeEventListener('serveflow-auth-changed', syncAuth);
     };
   }, [refreshCustomerBookings]);
 
@@ -679,6 +683,13 @@ export default function CustomerExplorePage() {
                       {svc.description}
                     </p>
 
+                    <div className="mt-2.5 flex items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 rounded-md border border-[#B5DBD0] bg-[#E9F5F1] px-2 py-0.5 font-mono-num text-[10px] font-semibold text-[#0F5C48]">
+                        <ShieldCheck className="h-3 w-3" />
+                        {getTradeOperationalSpec(svc.category).warrantyDays}d Warranty
+                      </span>
+                    </div>
+
                     <div className="spec-grid mt-3 grid-cols-2">
                       <div className="bg-[#F9F8F6] px-3 py-2">
                         <p className="spec-label">Duration</p>
@@ -723,15 +734,18 @@ export default function CustomerExplorePage() {
       )}
 
       {/* Service Detail Modal */}
-      {detailService && (
-        <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#170816]/45 p-4 backdrop-blur-[3px]"
-          onClick={() => setDetailService(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#DBD6D0] bg-white p-0 shadow-2xl"
-          >
+      {detailService &&
+        (() => {
+          const tradeSpec = getTradeOperationalSpec(detailService.category);
+          return (
+            <div
+              className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#170816]/45 p-4 backdrop-blur-[3px]"
+              onClick={() => setDetailService(null)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="animate-scale-in flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DBD6D0] bg-white p-0 shadow-2xl"
+              >
             {/* Sticky Header */}
             <div className="flex items-center justify-between gap-3 border-b border-[#DBD6D0] bg-[#F9F8F6] px-6 py-4">
               <div className="min-w-0">
@@ -801,6 +815,54 @@ export default function CustomerExplorePage() {
                 </p>
                 <p className="mt-1.5 text-xs leading-relaxed text-[#473F47]">
                   {detailService.description}
+                </p>
+              </div>
+
+              {/* Trade Inclusions & Homeowner Preparation */}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-[#B5DBD0] bg-[#E9F5F1]/65 p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-[#0F5C48]">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    What&apos;s Included
+                  </p>
+                  <ul className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed text-[#171317]">
+                    {tradeSpec.whatsIncluded.map((item) => (
+                      <li key={item} className="flex items-start gap-1.5">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0F5C48]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rounded-xl border border-[#EAD09C] bg-[#FEF6E6]/75 p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-bold text-[#854D0E]">
+                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    Homeowner Preparation
+                  </p>
+                  <ul className="mt-2.5 space-y-1.5 text-[11px] leading-relaxed text-[#171317]">
+                    {tradeSpec.homeownerPrep.map((item) => (
+                      <li key={item} className="flex items-start gap-1.5">
+                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#854D0E]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[#CDB8CB] bg-[#F4EDF3] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2A1228]">
+                    <ShieldCheck className="h-4 w-4 text-[#2244FF]" />
+                    {tradeSpec.warrantyLabel}
+                  </span>
+                  <span className="rounded-md bg-[#2A1228] px-2 py-0.5 font-mono-num text-[10px] font-bold text-[#F9F8F6]">
+                    {tradeSpec.warrantyDays}-DAY GUARANTEE · {tradeSpec.arrivalSla}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[11px] leading-relaxed text-[#473F47]">
+                  {tradeSpec.warrantyCoverage}
                 </p>
               </div>
 
@@ -906,10 +968,14 @@ export default function CustomerExplorePage() {
             </div>
           </div>
         </div>
-      )}
+          );
+        })()}
 
       {/* Slot Booking Modal */}
-      {bookingService && (
+      {bookingService &&
+        (() => {
+          const bookingSpec = getTradeOperationalSpec(bookingService.category);
+          return (
         <div
           className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#170816]/45 p-4 backdrop-blur-[3px]"
           onClick={() => setBookingService(null)}
@@ -953,6 +1019,49 @@ export default function CustomerExplorePage() {
                   <p className="spec-value font-mono-num">
                     {bookingService.durationMinutes}m · ${bookingService.basePrice}
                   </p>
+                </div>
+              </div>
+
+              {/* Expandable Prep & Warranty Checklist */}
+              <div className="overflow-hidden rounded-xl border border-[#DBD6D0] bg-[#F9F8F6]">
+                <button
+                  type="button"
+                  aria-expanded={bookingPrepOpen}
+                  onClick={() => setBookingPrepOpen((v) => !v)}
+                  className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-[#171317] hover:bg-[#EFECE9]"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <ClipboardCheck className="h-3.5 w-3.5 text-[#2244FF]" />
+                    Prep checklist ({bookingSpec.homeownerPrep.length} steps) &amp;{' '}
+                    {bookingSpec.warrantyDays}-day guarantee
+                  </span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 text-[#473F47] transition-transform duration-200 ${
+                      bookingPrepOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                <div className="accordion-panel" data-open={bookingPrepOpen ? 'true' : 'false'}>
+                  <div className="accordion-inner">
+                    <div className="space-y-2.5 border-t border-[#DBD6D0] bg-white p-3.5 text-[11px] text-[#473F47]">
+                      <div>
+                        <p className="font-bold text-[#0F5C48]">Included Scope</p>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                          {bookingSpec.whatsIncluded.slice(0, 3).map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                      <div>
+                        <p className="font-bold text-[#854D0E]">Before Your Mender Arrives</p>
+                        <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                          {bookingSpec.homeownerPrep.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1069,6 +1178,18 @@ export default function CustomerExplorePage() {
                   className="w-full rounded-xl border border-[#797279] bg-white px-3.5 py-2 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
                 />
               </div>
+
+              <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-semibold text-[#473F47]">
+                <span className="rounded-md bg-[#EFECE9] px-2 py-1">
+                  Fixed ${bookingService.basePrice} base rate
+                </span>
+                <span className="rounded-md bg-[#E9F5F1] px-2 py-1 text-[#0F5C48]">
+                  {bookingSpec.warrantyDays}d workmanship warranty
+                </span>
+                <span className="rounded-md bg-[#F4EDF3] px-2 py-1 text-[#2A1228]">
+                  Free cancel pre-dispatch
+                </span>
+              </div>
             </div>
 
             {/* Sticky Footer */}
@@ -1099,7 +1220,8 @@ export default function CustomerExplorePage() {
             </div>
           </form>
         </div>
-      )}
+          );
+        })()}
     </PortalShell>
   );
 }

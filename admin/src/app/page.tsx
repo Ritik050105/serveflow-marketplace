@@ -4,19 +4,28 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
+  Award,
   BadgeDollarSign,
   Briefcase,
   CalendarCheck,
+  CheckCircle2,
+  ChevronDown,
   Clock,
   Compass,
+  FileCheck2,
   LayoutGrid,
+  Lock,
   LogIn,
   ShieldCheck,
+  Sparkles,
   Star,
 } from 'lucide-react';
+import { HomeEcosystem3DSection } from '@/components/HomeEcosystem3DSection';
 import { PortalShell } from '@/components/PortalShell';
+import { ServiceFlowMotion } from '@/components/ServiceFlowMotion';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
 import { getServiceImage } from '@/lib/serviceImages';
+import { TRADE_SPECS_BY_KEY, TRADE_SPECS_ORDER } from '@/lib/tradeSpecs';
 import type { ServiceItem, User } from '@/lib/types';
 
 const CORE_TRADES = [
@@ -76,11 +85,90 @@ const HOW_IT_WORKS = [
   },
 ];
 
+const PROTECTION_TIERS = [
+  {
+    tier: 'TIER 01',
+    title: 'Government KYC & Identity Check',
+    description:
+      'Every applicant submits government ID and verifiable residential credentials before profile activation.',
+    tag: 'Verified at Onboarding',
+    icon: FileCheck2,
+  },
+  {
+    tier: 'TIER 02',
+    title: 'Trade Skill & Tooling Audit',
+    description:
+      'Category-specific diagnostic and tooling check covering HEPA extractors, pressure gauges, and meters.',
+    tag: 'Trade Certified',
+    icon: Award,
+  },
+  {
+    tier: 'TIER 03',
+    title: 'Explicit Admin Registry Gating',
+    description:
+      'Only APPROVED specialists receive dispatch queues; PENDING and SUSPENDED accounts stay locked at the API.',
+    tag: 'Enforced Server-Side',
+    icon: ShieldCheck,
+  },
+  {
+    tier: 'TIER 04',
+    title: '2-Hour Conflict-Guarded Slots',
+    description:
+      'Automated overlap prevention across five daily windows (09:00–20:00) blocks colliding reservations.',
+    tag: 'Zero Double-Booking',
+    icon: CalendarCheck,
+  },
+  {
+    tier: 'TIER 05',
+    title: 'Locked Upfront Base Pricing',
+    description:
+      'Quoted base labor locks at checkout; optional hardware replacements require explicit customer sign-off.',
+    tag: 'Price Protected',
+    icon: BadgeDollarSign,
+  },
+  {
+    tier: 'TIER 06',
+    title: '7–60 Day Workmanship Warranty',
+    description:
+      'Trade-specific service warranties paired with verified 1–5 star reviews tied strictly to completed bookings.',
+    tag: 'Backed by SLA',
+    icon: Lock,
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    q: 'Are displayed base prices final, and how are spare parts handled?',
+    a: 'All listed prices cover inspection, standard labor, and arrival within your 2-hour slot. If a job needs a replacement valve, capacitor, hinge, or refrigerant top-up, your specialist provides an itemized estimate before proceeding.',
+  },
+  {
+    q: 'How do 2-hour arrival windows and overlap conflict guards work?',
+    a: 'When you pick a window (between 09:00 and 20:00), Mender locks that slot on the backend so neither you nor your assigned specialist can accept an overlapping booking in the same 2-hour block.',
+  },
+  {
+    q: 'What checks do Mender professionals pass before entering my home?',
+    a: 'Every specialist passes 6 verification layers including government ID check, trade tool readiness, and explicit Admin approval. Unapproved or suspended accounts are blocked from accessing dispatch feeds.',
+  },
+  {
+    q: 'What does the 7-to-60 day trade workmanship warranty cover?',
+    a: 'Home Cleaning carries a 7-day re-clean guarantee, Plumbing and Carpentry carry 30-day seal and alignment warranties, Electrical carries 45 days on terminations, and AC Repair carries a 60-day cooling and flare-seal warranty.',
+  },
+  {
+    q: 'Can I cancel or reschedule a booking without hidden fees?',
+    a: 'Yes. Pending or accepted bookings can be cancelled free of charge from My Bookings before work starts. Once a specialist starts on site, active completion tracking applies.',
+  },
+  {
+    q: 'How are my address, phone number, and browser session protected?',
+    a: 'Web sessions are sealed inside HttpOnly AES-256-GCM encrypted cookies protected by timing-safe CSRF verification. Customer email and phone details on unassigned requests remain hidden until an Approved specialist accepts the job.',
+  },
+];
+
 export default function MenderLandingPage() {
   const [featured, setFeatured] = useState<ServiceItem[]>([]);
   const [totalServices, setTotalServices] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   useEffect(() => {
     function syncUser() {
@@ -142,7 +230,7 @@ export default function MenderLandingPage() {
         : { href: '/explore', label: 'Browse full catalog' };
 
   return (
-    <PortalShell>
+    <PortalShell backgroundVariant="hero">
       <div className="space-y-12 pb-10">
         {/* Editorial Studio Hero: Warm Gesso Canvas, Balanced 7:5 Grid & Crisp Folio Frame */}
         <section className="animate-fade-up rounded-2xl border border-[#DBD6D0] bg-white p-6 sm:p-10 lg:p-12">
@@ -430,6 +518,9 @@ export default function MenderLandingPage() {
           </div>
         </section>
 
+        {/* Interactive Blender 3D Home Ecosystem */}
+        <HomeEcosystem3DSection />
+
         {/* Live Featured Services Spotlight Grid */}
         <section className="space-y-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
@@ -573,7 +664,211 @@ export default function MenderLandingPage() {
           )}
         </section>
 
-        {/* 3-Step Workflow Ledger */}
+        {/* Trade Coverage & SLA Matrix */}
+        <section id="trade-sla-matrix" className="space-y-5 border-t border-[#DBD6D0] pt-10">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2244FF]">
+                Service Standards &amp; SLAs
+              </p>
+              <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#171317] sm:text-3xl">
+                Transparent coverage across all five trades
+              </h2>
+            </div>
+            <span className="inline-flex items-center gap-1.5 self-start rounded-full border border-[#CDB8CB] bg-[#F4EDF3] px-3 py-1 font-mono-num text-[11px] font-semibold text-[#2A1228] sm:self-auto">
+              5 Trades · 7–60 Day Warranties
+            </span>
+          </div>
+
+          {/* Desktop 5-Row × 6-Column Comparative Table */}
+          <div className="editorial-card hidden overflow-hidden rounded-2xl md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[#DBD6D0] bg-[#EFECE9] text-[11px] font-semibold uppercase tracking-wider text-[#473F47]">
+                  <tr>
+                    <th className="px-5 py-3">Trade &amp; Scope</th>
+                    <th className="px-5 py-3">Typical Arrival SLA</th>
+                    <th className="px-5 py-3">Warranty</th>
+                    <th className="px-5 py-3">Verified Checklist Highlights</th>
+                    <th className="px-5 py-3">Price Range</th>
+                    <th className="px-5 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#DBD6D0]">
+                  {TRADE_SPECS_ORDER.map((tradeKey) => {
+                    const spec = TRADE_SPECS_BY_KEY[tradeKey];
+                    const catAsset = CORE_TRADES.find((t) => t.name === tradeKey);
+                    return (
+                      <tr
+                        key={tradeKey}
+                        className="row-hover-rail transition-colors hover:bg-[#F4EDF3]/50"
+                      >
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            {catAsset && (
+                              <img
+                                src={catAsset.img}
+                                alt={spec.key}
+                                className="h-9 w-9 shrink-0 rounded-lg border border-[#DBD6D0] object-cover"
+                              />
+                            )}
+                            <div>
+                              <p className="font-mono-num text-[10px] font-semibold text-[#2244FF]">
+                                {spec.num} · {spec.roomZone}
+                              </p>
+                              <p className="text-sm font-bold text-[#171317]">{spec.key}</p>
+                              <p className="text-[11px] text-[#625A62]">{spec.tagline}</p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4">
+                          <p className="font-semibold text-[#171317]">{spec.arrivalSla}</p>
+                          <p className="mt-0.5 text-[11px] text-[#625A62]">{spec.dispatchTarget}</p>
+                        </td>
+                        <td className="px-5 py-4">
+                          <span className="inline-flex rounded-full border border-[#B5DBD0] bg-[#E9F5F1] px-2.5 py-0.5 font-mono-num text-[11px] font-semibold text-[#0F5C48]">
+                            {spec.warrantyDays} Days
+                          </span>
+                          <p className="mt-1 max-w-[160px] text-[11px] text-[#625A62]">
+                            {spec.warrantyLabel}
+                          </p>
+                        </td>
+                        <td className="px-5 py-4">
+                          <ul className="space-y-1 text-[11px] text-[#473F47]">
+                            {spec.whatsIncluded.slice(0, 2).map((item) => (
+                              <li key={item} className="flex items-start gap-1.5">
+                                <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0 text-[#0F5C48]" />
+                                <span className="line-clamp-1">{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </td>
+                        <td className="px-5 py-4">
+                          <p className="font-mono-num text-sm font-bold text-[#171317]">
+                            {spec.priceRange}
+                          </p>
+                          <p className="mt-0.5 font-mono-num text-[11px] text-[#625A62]">
+                            {spec.typicalDuration}
+                          </p>
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <Link
+                            href={`/explore?category=${encodeURIComponent(spec.key)}`}
+                            className="group inline-flex items-center gap-1 rounded-lg border border-[#DBD6D0] bg-white px-3 py-1.5 text-xs font-semibold text-[#1834D9] hover:border-[#2A1228] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
+                          >
+                            Explore <ArrowRight className="arrow-slide h-3 w-3" />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Mobile Stacked Cards */}
+          <div className="space-y-3 md:hidden">
+            {TRADE_SPECS_ORDER.map((tradeKey) => {
+              const spec = TRADE_SPECS_BY_KEY[tradeKey];
+              return (
+                <div key={tradeKey} className="editorial-card rounded-2xl p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="font-mono-num text-[10px] font-semibold text-[#2244FF]">
+                        {spec.num} · {spec.roomZone}
+                      </p>
+                      <h3 className="text-base font-bold text-[#171317]">{spec.key}</h3>
+                    </div>
+                    <span className="rounded-full border border-[#B5DBD0] bg-[#E9F5F1] px-2.5 py-0.5 font-mono-num text-[11px] font-semibold text-[#0F5C48]">
+                      {spec.warrantyDays}d Warranty
+                    </span>
+                  </div>
+                  <div className="spec-grid mt-3 grid-cols-2">
+                    <div className="bg-[#F9F8F6] px-2.5 py-2">
+                      <p className="spec-label">Arrival SLA</p>
+                      <p className="spec-value">{spec.arrivalSla}</p>
+                    </div>
+                    <div className="bg-[#F9F8F6] px-2.5 py-2">
+                      <p className="spec-label">Price &amp; Time</p>
+                      <p className="spec-value font-mono-num">
+                        {spec.priceRange} · {spec.typicalDuration}
+                      </p>
+                    </div>
+                  </div>
+                  <ul className="mt-3 space-y-1 text-xs text-[#473F47]">
+                    {spec.whatsIncluded.slice(0, 3).map((item) => (
+                      <li key={item} className="flex items-start gap-1.5">
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F5C48]" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={`/explore?category=${encodeURIComponent(spec.key)}`}
+                    className="btn-press mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2244FF] py-2 text-xs font-semibold text-white"
+                  >
+                    Book {spec.key} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 6-Tier Homeowner Protection & Pro Vetting Standards */}
+        <section className="space-y-5 border-t border-[#DBD6D0] pt-10">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1834D9]">
+                Vetting &amp; Safeguards
+              </p>
+              <h2 className="font-editorial mt-1 text-2xl font-semibold tracking-tight text-[#171317] sm:text-3xl">
+                Six-tier Homeowner Protection Standard
+              </h2>
+            </div>
+            <Link
+              href="/privacy#cookies"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1834D9] hover:text-[#2A1228]"
+            >
+              <Lock className="h-3.5 w-3.5" />
+              View Security &amp; Encryption Spec
+            </Link>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {PROTECTION_TIERS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.tier}
+                  className="editorial-card bento-card-interactive group flex flex-col justify-between rounded-2xl p-5"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="rounded-md border border-[#CDB8CB] bg-[#F4EDF3] px-2.5 py-0.5 font-mono-num text-[11px] font-bold text-[#2A1228]">
+                        {item.tier}
+                      </span>
+                      <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] text-[#2244FF]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                    </div>
+                    <h3 className="mt-3.5 text-base font-bold text-[#171317]">{item.title}</h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#473F47]">
+                      {item.description}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex items-center gap-1.5 border-t border-[#DBD6D0] pt-3 text-[11px] font-semibold text-[#0F5C48]">
+                    <Sparkles className="h-3 w-3" />
+                    {item.tag}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* 3-Step Workflow Ledger + Kinetic Motion Diagram */}
         <section className="space-y-5 border-t border-[#DBD6D0] pt-10">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1834D9]">
@@ -583,6 +878,8 @@ export default function MenderLandingPage() {
               Three steps from request to resolution
             </h2>
           </div>
+
+          <ServiceFlowMotion />
 
           <div className="grid gap-4 md:grid-cols-3">
             {HOW_IT_WORKS.map((item) => {
@@ -601,6 +898,66 @@ export default function MenderLandingPage() {
                   <p className="mt-1.5 text-xs leading-relaxed text-[#473F47]">
                     {item.description}
                   </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Transparent FAQ Accordion */}
+        <section className="grid gap-8 border-t border-[#DBD6D0] pt-10 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2244FF]">
+              Common Questions
+            </p>
+            <h2 className="font-editorial text-2xl font-semibold tracking-tight text-[#171317] sm:text-3xl">
+              Clarity before you book
+            </h2>
+            <p className="text-xs leading-relaxed text-[#473F47]">
+              Straight answers on pricing lock, 2-hour guarded windows, specialist verification, and
+              encrypted browser security.
+            </p>
+            <div className="editorial-card rounded-2xl p-4 text-xs">
+              <p className="font-bold text-[#2A1228]">Security &amp; Governance Docs</p>
+              <p className="mt-1 text-[#625A62]">
+                Inspect our AES-256-GCM cookie inventory and trade warranty clauses anytime.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3 font-semibold text-[#1834D9]">
+                <Link href="/privacy#cookies" className="hover:text-[#2A1228]">
+                  Cookie &amp; Crypto Spec &rarr;
+                </Link>
+                <Link href="/terms" className="hover:text-[#2A1228]">
+                  Terms &amp; Warranties &rarr;
+                </Link>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 lg:col-span-8">
+            {FAQ_ITEMS.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div key={faq.q} className="editorial-card overflow-hidden rounded-2xl">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-[#F9F8F6]"
+                  >
+                    <span className="text-sm font-bold text-[#171317]">{faq.q}</span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-[#2A1228] transition-transform duration-200 ${
+                        isOpen ? 'rotate-180 text-[#2244FF]' : ''
+                      }`}
+                    />
+                  </button>
+                  <div className="accordion-panel" data-open={isOpen ? 'true' : 'false'}>
+                    <div className="accordion-inner">
+                      <p className="border-t border-[#DBD6D0] bg-[#F9F8F6] px-5 py-4 text-xs leading-relaxed text-[#473F47]">
+                        {faq.a}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}

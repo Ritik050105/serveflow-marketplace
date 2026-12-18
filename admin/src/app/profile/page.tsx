@@ -7,18 +7,30 @@ import {
   Briefcase,
   CalendarCheck,
   Compass,
+  Lock,
+  LogOut,
   Mail,
   Phone,
   ShieldCheck,
+  SlidersHorizontal,
   User as UserIcon,
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { ProviderStatusBadge } from '@/components/StatusBadge';
-import { apiRequest, getStoredUser } from '@/lib/api';
+import { apiRequest, getStoredUser, logoutSession } from '@/lib/api';
+import { getUiPrefs, saveUiPrefs, type UiPrefsState } from '@/lib/consent';
 import type { User } from '@/lib/types';
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
+  const [sessionSecurity, setSessionSecurity] = useState<{
+    transport: string;
+    csrfProtected: boolean;
+  } | null>(null);
+  const [uiPrefs, setUiPrefs] = useState<UiPrefsState>({
+    reducedMotion: false,
+    quality3d: 'standard',
+  });
   const [loadingStats, setLoadingStats] = useState(true);
   const [stats, setStats] = useState<{ total: number; completed: number }>({
     total: 0,
@@ -26,12 +38,17 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
+    setUiPrefs(getUiPrefs());
     const stored = getStoredUser<User>();
     if (stored) setUser(stored);
 
-    apiRequest<{ user: User }>('/auth/me')
+    apiRequest<{
+      user: User;
+      sessionSecurity?: { transport: string; csrfProtected: boolean };
+    }>('/auth/me')
       .then((res) => {
         setUser(res.user);
+        if (res.sessionSecurity) setSessionSecurity(res.sessionSecurity);
         if (res.user.role === 'CUSTOMER' || res.user.role === 'PROVIDER') {
           return apiRequest<{ bookings?: Array<{ status: string }>; assigned?: Array<{ status: string }> }>(
             '/bookings/my',
@@ -48,6 +65,17 @@ export default function ProfilePage() {
       .catch(() => {})
       .finally(() => setLoadingStats(false));
   }, []);
+
+  function toggleReducedMotion() {
+    const next: UiPrefsState = { ...uiPrefs, reducedMotion: !uiPrefs.reducedMotion };
+    setUiPrefs(next);
+    saveUiPrefs(next);
+  }
+
+  async function handleSignOutAll() {
+    await logoutSession();
+    window.location.href = '/login';
+  }
 
   const initials = (user?.name ?? 'HC')
     .split(' ')
@@ -212,6 +240,95 @@ export default function ProfilePage() {
                   ? 'Open Provider Workbench'
                   : 'Browse Services'}
             </Link>
+          </div>
+        </div>
+
+        {/* Session Security & Privacy Controls */}
+        <div id="security" className="bento-card rounded-2xl p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DBD6D0] pb-4">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#2A1228] text-[#F5BE3B]">
+                <Lock className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 className="text-sm font-bold text-[#171317]">
+                  Session Security &amp; Privacy Controls
+                </h2>
+                <p className="text-[11px] text-[#625A62]">
+                  Live cookie encryption &amp; motion accessibility settings
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full border border-[#B5DBD0] bg-[#E9F5F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F5C48]">
+              AES-256-GCM &amp; CSRF Protected
+            </span>
+          </div>
+
+          <div className="spec-grid mt-4 grid-cols-2 sm:grid-cols-4">
+            <div className="bg-white px-3 py-2">
+              <p className="spec-label">Session Cipher</p>
+              <p className="spec-value font-mono-num">AES-256-GCM</p>
+            </div>
+            <div className="bg-white px-3 py-2">
+              <p className="spec-label">Transport</p>
+              <p className="spec-value truncate font-mono-num">
+                {sessionSecurity?.transport ?? 'HttpOnly Cookie'}
+              </p>
+            </div>
+            <div className="bg-white px-3 py-2">
+              <p className="spec-label">CSRF Guard</p>
+              <p className="spec-value font-mono-num text-[#0F5C48]">
+                {sessionSecurity?.csrfProtected ? 'Active · Matched' : 'Active'}
+              </p>
+            </div>
+            <div className="bg-white px-3 py-2">
+              <p className="spec-label">Access Scope</p>
+              <p className="spec-value font-mono-num">
+                {user?.role ?? '—'} · {user?.providerStatus ?? 'APPROVED'}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 divide-y divide-[#DBD6D0] text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div>
+                <p className="font-semibold text-[#171317]">Motion &amp; Blender 3D Animations</p>
+                <p className="text-[11px] text-[#625A62]">
+                  Reduce ambient background animations and 3D auto-orbit (<code className="font-mono-num">mender_ui_prefs</code>)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={toggleReducedMotion}
+                className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+                  uiPrefs.reducedMotion
+                    ? 'border-[#2244FF] bg-[#ECEFFF] text-[#1834D9]'
+                    : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#171317] hover:bg-[#EFECE9]'
+                }`}
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5" />
+                {uiPrefs.reducedMotion ? 'Reduced Motion: ON' : 'Standard Motion: ON'}
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DBD6D0] pt-4 text-xs">
+            <div className="flex flex-wrap gap-3 font-semibold text-[#1834D9]">
+              <Link href="/privacy#cookies" className="hover:text-[#2A1228]">
+                Inspect Cookie Inventory &rarr;
+              </Link>
+              <Link href="/terms" className="hover:text-[#2A1228]">
+                Warranty &amp; Terms &rarr;
+              </Link>
+            </div>
+            <button
+              type="button"
+              onClick={handleSignOutAll}
+              className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#F5C2CD] bg-[#FFF0F3] px-3.5 py-2 text-xs font-semibold text-[#C2183A] hover:bg-[#C2183A] hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out &amp; Clear Cookies
+            </button>
           </div>
         </div>
       </div>

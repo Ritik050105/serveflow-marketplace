@@ -300,7 +300,7 @@ router.get('/my', authenticate, async (req, res, next) => {
         return;
       }
 
-      const [incoming, rawAssigned] = await Promise.all([
+      const [rawIncoming, rawAssigned] = await Promise.all([
         prisma.booking.findMany({
           where: {
             status: BookingStatus.PENDING,
@@ -315,6 +315,18 @@ router.get('/my', authenticate, async (req, res, next) => {
           orderBy: [{ scheduledDate: 'asc' }, { createdAt: 'desc' }],
         }),
       ]);
+
+      // Minimize PII leakage: mask customer email & phone on unassigned incoming requests until accepted
+      const incoming = rawIncoming.map((b) => ({
+        ...b,
+        customer: b.customer
+          ? {
+              ...b.customer,
+              email: 'Hidden until accepted',
+              phone: null,
+            }
+          : b.customer,
+      }));
 
       const assigned = await enrichBookingsWithProviderStats(rawAssigned);
       res.json({

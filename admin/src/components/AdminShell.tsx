@@ -15,8 +15,15 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { AmbientBackground } from '@/components/AmbientBackground';
 import { BrandLogo } from '@/components/BrandLogo';
-import { clearAuthSession, getStoredToken, getStoredUser } from '@/lib/api';
+import {
+  clearAuthSession,
+  getStoredToken,
+  getStoredUser,
+  logoutSession,
+  verifyServerSession,
+} from '@/lib/api';
 import type { User } from '@/lib/types';
 
 const OPS_NAV = [
@@ -48,28 +55,41 @@ export function AdminShell({
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const token = getStoredToken();
-    const storedUser = getStoredUser<User>();
-    if (!token || !storedUser) {
-      clearAuthSession();
-      router.replace('/login');
-      return;
+    let active = true;
+    async function syncAdmin() {
+      getStoredToken();
+      let storedUser = getStoredUser<User>();
+      if (!storedUser) {
+        const verified = await verifyServerSession<User>();
+        storedUser = verified?.user ?? null;
+      }
+      if (!active) return;
+
+      if (!storedUser) {
+        clearAuthSession();
+        router.replace('/login');
+        return;
+      }
+      if (storedUser.role === 'CUSTOMER') {
+        router.replace('/explore');
+        return;
+      }
+      if (storedUser.role === 'PROVIDER') {
+        router.replace('/provider');
+        return;
+      }
+      if (storedUser.role !== 'ADMIN') {
+        clearAuthSession();
+        router.replace('/login');
+        return;
+      }
+      setUser(storedUser);
+      setReady(true);
     }
-    if (storedUser.role === 'CUSTOMER') {
-      router.replace('/explore');
-      return;
-    }
-    if (storedUser.role === 'PROVIDER') {
-      router.replace('/provider');
-      return;
-    }
-    if (storedUser.role !== 'ADMIN') {
-      clearAuthSession();
-      router.replace('/login');
-      return;
-    }
-    setUser(storedUser);
-    setReady(true);
+    syncAdmin();
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   useEffect(() => {
@@ -85,9 +105,8 @@ export function AdminShell({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileOpen]);
 
-  function handleLogout() {
-    clearAuthSession();
-    window.dispatchEvent(new Event('serveflow-auth-changed'));
+  async function handleLogout() {
+    await logoutSession();
     router.replace('/login');
   }
 
@@ -229,8 +248,8 @@ export function AdminShell({
   }
 
   return (
-    <div className="min-h-screen lg:flex">
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
+    <div className="relative min-h-screen lg:flex">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:z-20 lg:flex lg:w-64 lg:flex-col">
         {renderSidebarContent(false)}
       </aside>
 
@@ -246,7 +265,8 @@ export function AdminShell({
         </div>
       )}
 
-      <div className="flex-1 lg:pl-64">
+      <div className="relative flex-1 lg:pl-64">
+        <AmbientBackground variant="admin" showScrollProgress />
         <header className="glass-panel sticky top-0 z-30 border-b border-[#DBD6D0]">
           <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
@@ -279,7 +299,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
       </div>
     </div>
   );

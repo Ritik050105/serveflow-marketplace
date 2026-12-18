@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-screen antialiased font-sans selection:bg-[#CDB8CB] selection:text-[#2A1228]">
         {children}
+        <CookieConsentBanner />
       </body>
     </html>
   );

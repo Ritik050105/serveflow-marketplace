@@ -15,18 +15,27 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { AmbientBackground } from '@/components/AmbientBackground';
 import { BrandLogo } from '@/components/BrandLogo';
-import { clearAuthSession, getStoredToken, getStoredUser } from '@/lib/api';
+import {
+  clearAuthSession,
+  getStoredToken,
+  getStoredUser,
+  logoutSession,
+  verifyServerSession,
+} from '@/lib/api';
 import type { User } from '@/lib/types';
 
 export function PortalShell({
   children,
   requireAuth = false,
   allowedRoles,
+  backgroundVariant = 'portal',
 }: {
   children: React.ReactNode;
   requireAuth?: boolean;
   allowedRoles?: Array<User['role']>;
+  backgroundVariant?: 'portal' | 'hero';
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -35,11 +44,19 @@ export function PortalShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    function syncAuth() {
-      const token = getStoredToken();
-      const storedUser = getStoredUser<User>();
+    let active = true;
+    async function syncAuth() {
+      getStoredToken();
+      let storedUser = getStoredUser<User>();
 
-      if (!token || !storedUser) {
+      if (!storedUser) {
+        const verified = await verifyServerSession<User>();
+        storedUser = verified?.user ?? null;
+      }
+
+      if (!active) return;
+
+      if (!storedUser) {
         if (requireAuth) {
           clearAuthSession();
           router.replace('/login');
@@ -66,6 +83,7 @@ export function PortalShell({
     window.addEventListener('focus', syncAuth);
     window.addEventListener('serveflow-auth-changed', syncAuth);
     return () => {
+      active = false;
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('focus', syncAuth);
       window.removeEventListener('serveflow-auth-changed', syncAuth);
@@ -85,11 +103,10 @@ export function PortalShell({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
 
-  function handleLogout() {
-    clearAuthSession();
+  async function handleLogout() {
+    await logoutSession();
     setUser(null);
     setMobileMenuOpen(false);
-    window.dispatchEvent(new Event('serveflow-auth-changed'));
     router.replace('/login');
   }
 
@@ -189,7 +206,9 @@ export function PortalShell({
   );
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="relative flex min-h-screen flex-col">
+      <AmbientBackground variant={backgroundVariant} showScrollProgress />
+
       {/* Structured 3-Zone Studio Topbar */}
       <header className="glass-panel sticky top-0 z-40 border-b border-[#DBD6D0]">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
@@ -337,10 +356,12 @@ export function PortalShell({
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">{children}</main>
+      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+        {children}
+      </main>
 
       {/* Structured 3-Column Editorial Studio Footer */}
-      <footer className="border-t border-[#DBD6D0] bg-white">
+      <footer className="relative z-10 border-t border-[#DBD6D0] bg-white">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-xs text-[#625A62] sm:grid-cols-2 sm:px-6 lg:grid-cols-12">
           <div className="space-y-2 lg:col-span-5">
             <div className="flex items-center gap-2">
@@ -408,8 +429,15 @@ export function PortalShell({
                 Terms of Service
               </Link>
               <Link href="/privacy" className="transition hover:text-[#1834D9]">
-                Privacy Policy
+                Privacy &amp; Encryption
               </Link>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new Event('mender-open-cookie-prefs'))}
+                className="transition hover:text-[#1834D9]"
+              >
+                Cookie Preferences
+              </button>
             </div>
           </div>
         </div>
