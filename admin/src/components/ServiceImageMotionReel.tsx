@@ -111,7 +111,10 @@ function ReelCard({ item }: { item: MotionGalleryItem }) {
 
 export function ServiceImageMotionReel() {
   return (
-    <section className="overflow-hidden rounded-3xl border border-[#DBD6D0] bg-white py-7 sm:py-9">
+    <section
+      className="overflow-hidden rounded-3xl border border-[#DBD6D0] bg-white py-7 sm:py-9"
+      style={{ contentVisibility: 'auto', containIntrinsicSize: '460px' }}
+    >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 px-6 sm:px-8">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CDB8CB] bg-[#F4EDF3] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#2A1228]">

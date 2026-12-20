@@ -21,7 +21,7 @@ import {
   Star,
 } from 'lucide-react';
 import { CountUpNumber } from '@/components/CountUpNumber';
-import { HomeEcosystem3DSection } from '@/components/HomeEcosystem3DSection';
+import { LazyHomeEcosystem3D } from '@/components/LazyHomeEcosystem3D';
 import { PortalShell } from '@/components/PortalShell';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { ServiceFlowMotion } from '@/components/ServiceFlowMotion';
@@ -529,9 +529,9 @@ export default function MenderLandingPage() {
           </div>
         </section>
 
-        {/* Interactive Real-Time Courtyard Residence & Active Home Twin */}
+        {/* Interactive Real-Time Courtyard Residence & Active Home Twin (Lazy Code-Split) */}
         <ScrollReveal>
-          <HomeEcosystem3DSection />
+          <LazyHomeEcosystem3D />
         </ScrollReveal>
 
         {/* Dual-Direction Image Motion Graphics Gallery */}

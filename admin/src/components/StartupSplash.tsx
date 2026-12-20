@@ -55,14 +55,14 @@ export function StartupSplash() {
     sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
     setPhase('active');
 
-    // Snappy hard ceiling (3.8s max) so the app NEVER feels slow or stuck loading
+    // Ultra-snappy hard ceiling (3.2s max) so first load never stalls
     const maxTimer = window.setTimeout(() => {
       if (finishedRef.current) return;
       finishedRef.current = true;
       playWelcomeChime();
       setPhase('exit');
-      window.setTimeout(() => setPhase('done'), 380);
-    }, 3800);
+      window.setTimeout(() => setPhase('done'), 340);
+    }, 3200);
 
     return () => window.clearTimeout(maxTimer);
   }, []);
@@ -79,7 +79,7 @@ export function StartupSplash() {
     const v = videoRef.current;
     if (v) {
       // Smooth 2x cinema pace: all 4 animated acts play crisply in ~3.5s
-      v.playbackRate = 2.0;
+      v.playbackRate = 2.25;
     }
   };
 
