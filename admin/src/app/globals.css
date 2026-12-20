@@ -351,27 +351,27 @@
 }
 
 .animate-fade-up {
-  animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-scale-in {
-  animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-slide-right {
-  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-slide-left {
-  animation: slideInLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideInLeft 0.26s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .animate-slide-down {
-  animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slideDown 0.22s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .stagger-1 {
@@ -1183,8 +1183,7 @@
 }
 
 .page-transition-enter {
-  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: opacity, transform;
+  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .route-progress-bar {
@@ -1439,7 +1438,7 @@
 
 .scroll-reveal-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: none;
 }
 
 /* Dual-direction continuous GPU-composited image marquee */
