@@ -3,6 +3,7 @@ import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { CursorMotion } from '@/components/CursorMotion';
 import { RouteProgressBar } from '@/components/RouteProgressBar';
+import { SoundEffectsListener } from '@/components/SoundController';
 import { StartupSplash } from '@/components/StartupSplash';
 import './globals.css';
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         <RouteProgressBar />
+        <SoundEffectsListener />
         <StartupSplash />
         {children}
         <CursorMotion />

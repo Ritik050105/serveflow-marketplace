@@ -18,6 +18,7 @@ import {
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { SoundToggleButton } from '@/components/SoundController';
 import {
   clearAuthSession,
   getStoredToken,
@@ -297,6 +298,7 @@ export function AdminShell({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <SoundToggleButton />
               <ThemeSwitcher />
               {actions}
             </div>

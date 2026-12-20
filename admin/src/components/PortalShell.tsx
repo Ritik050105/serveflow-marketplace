@@ -18,6 +18,7 @@ import {
 import { AmbientBackground } from '@/components/AmbientBackground';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeSwitcher } from '@/components/ThemeSwitcher';
+import { SoundToggleButton } from '@/components/SoundController';
 import {
   clearAuthSession,
   getStoredToken,
@@ -229,8 +230,9 @@ export function PortalShell({
             </nav>
           </div>
 
-          {/* Zone 3: Theme Switcher & Unified Account Cluster */}
+          {/* Zone 3: Sound Toggle, Theme Switcher & Unified Account Cluster */}
           <div className="flex shrink-0 items-center gap-2">
+            <SoundToggleButton />
             <ThemeSwitcher compact />
             {user ? (
               <div className="hidden items-center gap-1 rounded-xl border border-[#DBD6D0] bg-white p-1 md:flex">
