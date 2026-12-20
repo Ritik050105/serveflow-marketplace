@@ -365,8 +365,8 @@ function AdminProvidersContent() {
       {inspecting && (
         <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#2A1228]/35 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-full w-full max-w-md flex-col justify-between border-l border-[#DBD6D0] bg-[#FFFFFF] p-6 shadow-2xl">
-            <div className="space-y-5 overflow-y-auto">
+          <div className="animate-slide-right relative z-10 flex h-dvh max-h-dvh w-full max-w-md flex-col justify-between overflow-hidden border-l border-[#DBD6D0] bg-[#FFFFFF] p-5 shadow-2xl sm:p-6">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
               <div className="flex items-start justify-between border-b border-[#DBD6D0] pb-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#2A1228]/20 bg-[#F4EDF3] text-sm font-semibold text-[#2A1228]">

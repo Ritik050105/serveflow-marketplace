@@ -124,14 +124,14 @@ export function CookieConsentBanner() {
 
       {prefsOpen && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#170816]/50 p-4 backdrop-blur-[3px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#170816]/55 p-3 sm:p-4"
           onClick={() => setPrefsOpen(false)}
         >
           <div
             role="dialog"
             aria-label="Manage cookie preferences"
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in w-full max-w-md rounded-2xl border border-[#DBD6D0] bg-white p-6 shadow-2xl"
+            className="animate-scale-in my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#DBD6D0] bg-white p-5 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:p-6"
           >
             <div className="flex items-start justify-between border-b border-[#DBD6D0] pb-4">
               <div className="flex items-center gap-2.5">

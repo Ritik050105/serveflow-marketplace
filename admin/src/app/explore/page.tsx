@@ -765,15 +765,15 @@ export default function CustomerExplorePage() {
           const tradeSpec = getTradeOperationalSpec(detailService.category);
           return (
             <div
-              className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#170816]/45 p-4 backdrop-blur-[3px]"
+              className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#170816]/55 p-3 sm:p-4"
               onClick={() => setDetailService(null)}
             >
               <div
                 onClick={(e) => e.stopPropagation()}
-                className="animate-scale-in flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DBD6D0] bg-white p-0 shadow-2xl"
+                className="animate-scale-in my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#DBD6D0] bg-white p-0 shadow-2xl sm:max-h-[calc(100dvh-2rem)]"
               >
             {/* Sticky Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-[#DBD6D0] bg-[#F9F8F6] px-6 py-4">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#DBD6D0] bg-[#F9F8F6] px-5 py-3.5 sm:px-6 sm:py-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-md border border-[#CDB8CB] bg-[#F4EDF3] px-2 py-0.5 text-[10px] font-semibold text-[#2A1228]">
@@ -1003,16 +1003,16 @@ export default function CustomerExplorePage() {
           const bookingSpec = getTradeOperationalSpec(bookingService.category);
           return (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-[#170816]/45 p-4 backdrop-blur-[3px]"
+          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#170816]/55 p-3 sm:p-4"
           onClick={() => setBookingService(null)}
         >
           <form
             onSubmit={submitBooking}
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#DBD6D0] bg-white p-0 shadow-2xl"
+            className="animate-scale-in my-auto flex max-h-[calc(100dvh-1.5rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#DBD6D0] bg-white p-0 shadow-2xl sm:max-h-[calc(100dvh-2rem)]"
           >
             {/* Sticky Header */}
-            <div className="flex items-start justify-between border-b border-[#DBD6D0] bg-[#F9F8F6] px-6 py-4">
+            <div className="flex shrink-0 items-start justify-between border-b border-[#DBD6D0] bg-[#F9F8F6] px-5 py-3.5 sm:px-6 sm:py-4">
               <div>
                 <span className="rounded-md border border-[#CDB8CB] bg-[#F4EDF3] px-2 py-0.5 text-[10px] font-semibold text-[#2A1228]">
                   {bookingService.category}
@@ -1030,7 +1030,7 @@ export default function CustomerExplorePage() {
             </div>
 
             {/* Scrollable Form Body */}
-            <div className="flex-1 space-y-4 overflow-y-auto p-6">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
               <div className="spec-grid grid-cols-3">
                 <div className="bg-[#F9F8F6] px-3 py-2">
                   <p className="spec-label">Date</p>
