@@ -1138,106 +1138,159 @@
 }
 
 /* ============================================================================
-   INNOVATIVE ARCHITECTURAL RETICLE, MAGNETIC CURSOR, CARD SPOTLIGHT & MARQUEE
+   AWWWARDS FLUID BLEND CURSOR, AMBIENT SPOTLIGHT & STARTUP SPLASH ANIMATION
    ============================================================================ */
-.mender-reticle {
+.mender-ambient-spotlight {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    420px circle at var(--cursor-x, 50%) var(--cursor-y, 50%),
+    rgba(34, 68, 255, 0.065),
+    transparent 68%
+  );
+}
+
+:root[data-theme="midnight"] .mender-ambient-spotlight {
+  background: radial-gradient(
+    440px circle at var(--cursor-x, 50%) var(--cursor-y, 50%),
+    rgba(245, 190, 59, 0.09),
+    transparent 70%
+  );
+}
+
+.mender-fluid-blob {
   position: fixed;
   top: 0;
   left: 0;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  mix-blend-mode: difference;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
-  transition: opacity 0.2s ease;
+  transition: opacity 0.22s ease, background-color 0.2s ease;
 }
 
-.mender-reticle .corner {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: #2244ff;
-  border-style: solid;
-  transition:
-    border-color 0.2s ease,
-    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+.mender-fluid-blob[data-hover="true"] {
+  background: rgba(255, 255, 255, 0.96);
 }
 
-.mender-reticle .corner.tl { top: 0; left: 0; border-width: 1.8px 0 0 1.8px; border-top-left-radius: 3px; }
-.mender-reticle .corner.tr { top: 0; right: 0; border-width: 1.8px 1.8px 0 0; border-top-right-radius: 3px; }
-.mender-reticle .corner.bl { bottom: 0; left: 0; border-width: 0 0 1.8px 1.8px; border-bottom-left-radius: 3px; }
-.mender-reticle .corner.br { bottom: 0; right: 0; border-width: 0 1.8px 1.8px 0; border-bottom-right-radius: 3px; }
-
-.mender-reticle[data-hover="true"] .corner {
-  border-color: #2a1228;
-  width: 10px;
-  height: 10px;
+.mender-fluid-blob[data-text="true"] {
+  background: rgba(255, 255, 255, 0.35);
 }
 
-.mender-reticle[data-mode3d="true"] .corner {
-  border-color: #f5be3b;
-  width: 11px;
-  height: 11px;
-}
-
-.mender-reticle[data-text="true"] {
-  opacity: 0.22 !important;
-}
-
-.mender-reticle-label {
+.mender-fluid-label {
   position: fixed;
   top: 0;
   left: 0;
-  padding: 2px 8px;
-  border-radius: 9999px;
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  line-height: 1.4;
-  white-space: nowrap;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: #171317;
   opacity: 0;
   pointer-events: none;
-  box-shadow: 0 6px 18px -6px rgba(18, 8, 19, 0.45);
-  transition: opacity 0.18s ease;
+  white-space: nowrap;
   will-change: transform, opacity;
-  z-index: 10000;
+  transition: opacity 0.16s ease;
+  z-index: 10001;
 }
 
-.mender-cursor-core {
+.mender-fluid-dot {
   position: fixed;
   top: 0;
   left: 0;
   width: 6px;
   height: 6px;
   border-radius: 9999px;
-  background: #2244ff;
-  box-shadow: 0 0 12px rgba(34, 68, 255, 0.65);
+  background: #ffffff;
+  mix-blend-mode: difference;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
   transition: opacity 0.18s ease;
 }
 
-:root[data-theme="midnight"] .mender-reticle .corner {
-  border-color: #f5be3b;
+/* Startup Splash Curtain Intro (plays once per browser session) */
+@keyframes splashStrokeDraw {
+  from {
+    stroke-dasharray: 180;
+    stroke-dashoffset: 180;
+  }
+  to {
+    stroke-dasharray: 180;
+    stroke-dashoffset: 0;
+  }
 }
 
-:root[data-theme="midnight"] .mender-reticle[data-hover="true"] .corner {
-  border-color: #c084fc;
+@keyframes splashDotPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
 
-:root[data-theme="midnight"] .mender-cursor-core {
-  background: #f5be3b;
-  box-shadow: 0 0 14px rgba(245, 190, 59, 0.72);
+@keyframes splashProgressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
-:root[data-theme="blueprint"] .mender-reticle .corner {
-  border-color: #2244ff;
+@keyframes splashRingPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.9;
+  }
 }
 
-:root[data-theme="blueprint"] .mender-reticle[data-hover="true"] .corner {
-  border-color: #0ea5e9;
+.mender-splash {
+  transition:
+    opacity 0.46s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.mender-splash-exit {
+  opacity: 0;
+  transform: translate3d(0, -28px, 0) scale(1.03);
+  pointer-events: none;
+}
+
+.mender-splash-stroke {
+  animation: splashStrokeDraw 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mender-splash-dot {
+  transform-origin: center;
+  animation: splashDotPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.28s both;
+}
+
+.mender-splash-ring {
+  animation: splashRingPulse 1.2s ease-in-out infinite;
+}
+
+.mender-splash-bar {
+  transform-origin: left center;
+  animation: splashProgressFill 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Cursor-tracked radial spotlight glow across all interactive cards */

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
 import { CursorMotion } from '@/components/CursorMotion';
+import { StartupSplash } from '@/components/StartupSplash';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `(function(){try{var t=localStorage.getItem('mender_theme_mode');if(t==='midnight'||t==='blueprint'||t==='alabaster'){document.documentElement.dataset.theme=t;}}catch(e){}})();`,
           }}
         />
+        <StartupSplash />
         {children}
         <CursorMotion />
         <CookieConsentBanner />
