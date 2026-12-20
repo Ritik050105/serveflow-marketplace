@@ -364,10 +364,10 @@ export function PortalShell({
         {children}
       </main>
 
-      {/* Structured 3-Column Editorial Studio Footer */}
+      {/* Structured 4-Column Editorial Studio Footer */}
       <footer className="relative z-10 border-t border-[#DBD6D0] bg-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8 text-xs text-[#625A62] sm:grid-cols-2 sm:px-6 lg:grid-cols-12">
-          <div className="space-y-2 lg:col-span-5">
+        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-9 text-xs text-[#625A62] sm:grid-cols-2 sm:px-6 lg:grid-cols-12">
+          <div className="space-y-2.5 lg:col-span-4">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[#2244FF]" />
               <span className="font-editorial text-sm font-bold text-[#2A1228]">
@@ -376,11 +376,16 @@ export function PortalShell({
             </div>
             <p className="max-w-sm leading-relaxed text-[#625A62]">
               Verified local specialists, transparent upfront pricing, and 2-hour guarded arrival
-              windows across all essential residential trades.
+              windows backed by 24h Standard, 6h Urgent, and 2h Emergency SLA tracking.
             </p>
+            <div className="space-y-1 pt-1 text-[11px] text-[#473F47]">
+              <p className="font-mono-num font-semibold">Dispatch: +1-800-555-0199</p>
+              <p>Email: support@mender.local</p>
+              <p>Hours: Mon–Sun · 07:00 – 21:00</p>
+            </div>
           </div>
 
-          <div className="space-y-2 lg:col-span-3">
+          <div className="space-y-2 lg:col-span-2">
             <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#473F47]">
               Marketplace
             </p>
@@ -391,6 +396,46 @@ export function PortalShell({
               <Link href="/explore" className="transition hover:text-[#1834D9]">
                 Explore Services
               </Link>
+              <Link href="/about" className="transition hover:text-[#1834D9]">
+                About Mender
+              </Link>
+              <Link href="/faq" className="transition hover:text-[#1834D9]">
+                Help &amp; FAQ
+              </Link>
+              <Link href="/contact" className="transition hover:text-[#1834D9]">
+                Contact Support
+              </Link>
+            </div>
+          </div>
+
+          <div className="space-y-2 lg:col-span-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#473F47]">
+              Service Areas &amp; SLA
+            </p>
+            <div className="space-y-1.5 text-[11px] leading-relaxed text-[#625A62]">
+              <p>Indiranagar · Koramangala · HSR Layout · Whitefield · MG Road · Jayanagar</p>
+              <p className="font-medium text-[#473F47]">
+                Standard: 24h · Urgent: 6h · Emergency: 2h
+              </p>
+              <p>30–90 day workmanship warranty on completed jobs.</p>
+            </div>
+          </div>
+
+          <div className="space-y-2 lg:col-span-3">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#473F47]">
+              Account &amp; Governance
+            </p>
+            <div className="flex flex-col gap-1.5 font-medium">
+              {!user && (
+                <>
+                  <Link href="/signup?role=PROVIDER" className="transition hover:text-[#1834D9]">
+                    Join as Mender Pro
+                  </Link>
+                  <Link href="/login" className="transition hover:text-[#1834D9]">
+                    Sign in
+                  </Link>
+                </>
+              )}
               {user?.role === 'CUSTOMER' && (
                 <Link href="/my-bookings" className="transition hover:text-[#1834D9]">
                   My Bookings
@@ -406,24 +451,6 @@ export function PortalShell({
                   Admin Console
                 </Link>
               )}
-            </div>
-          </div>
-
-          <div className="space-y-2 lg:col-span-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#473F47]">
-              Account &amp; Governance
-            </p>
-            <div className="flex flex-wrap gap-x-5 gap-y-1.5 font-medium">
-              {!user && (
-                <>
-                  <Link href="/signup?role=PROVIDER" className="transition hover:text-[#1834D9]">
-                    Join as Mender Pro
-                  </Link>
-                  <Link href="/login" className="transition hover:text-[#1834D9]">
-                    Sign in
-                  </Link>
-                </>
-              )}
               {user && (
                 <Link href="/profile" className="transition hover:text-[#1834D9]">
                   My Profile
@@ -438,7 +465,7 @@ export function PortalShell({
               <button
                 type="button"
                 onClick={() => window.dispatchEvent(new Event('mender-open-cookie-prefs'))}
-                className="transition hover:text-[#1834D9]"
+                className="text-left transition hover:text-[#1834D9]"
               >
                 Cookie Preferences
               </button>
