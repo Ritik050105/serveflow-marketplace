@@ -1227,6 +1227,86 @@
   animation: none !important;
 }
 
+/* ============================================================================
+   DYNAMIC ADAPTIVE MODALS & DRAWERS (Window Resize, Short Laptop & Mobile Sheet)
+   ============================================================================ */
+.mender-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: clamp(0.5rem, 2.2vh, 1.5rem);
+  background: rgba(23, 8, 22, 0.55);
+}
+
+.mender-modal-panel {
+  width: min(100%, var(--modal-max-w, 34rem));
+  max-height: calc(100dvh - clamp(1rem, 4.4vh, 3rem));
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: clamp(0.875rem, 2vh, 1.25rem);
+}
+
+.mender-modal-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(0.875rem, 2.4vh, 1.5rem);
+}
+
+.mender-modal-header {
+  flex-shrink: 0;
+  padding: clamp(0.75rem, 2vh, 1.125rem) clamp(0.875rem, 2.4vh, 1.5rem);
+}
+
+.mender-drawer-panel {
+  position: relative;
+  z-index: 10;
+  width: min(100vw, 28rem);
+  height: 100dvh;
+  max-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: clamp(0.875rem, 2.4vh, 1.5rem);
+}
+
+@media (max-height: 760px) {
+  .mender-modal-body {
+    padding: 0.875rem 1rem;
+  }
+
+  .mender-modal-header {
+    padding: 0.65rem 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .mender-modal-backdrop {
+    align-items: flex-end;
+    padding: 0.5rem 0 0;
+  }
+
+  .mender-modal-panel {
+    width: 100%;
+    max-height: 92dvh;
+    margin-block: 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    border-bottom-width: 0;
+  }
+
+  .mender-drawer-panel {
+    width: 100vw;
+  }
+}
+
 /* Startup Splash Curtain Intro (plays once per browser session) */
 @keyframes splashStrokeDraw {
   from {

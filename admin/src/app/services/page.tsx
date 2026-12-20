@@ -690,12 +690,13 @@ function AdminServicesContent() {
 
       {modalOpen && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#2A1228]/50 p-3 sm:p-4"
+          className="animate-fade-in mender-modal-backdrop"
           onClick={() => setModalOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#DBD6D0] bg-[#FFFFFF] p-5 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:p-6"
+            style={{ '--modal-max-w': '30rem' } as React.CSSProperties}
+            className="animate-scale-in mender-modal-panel overflow-y-auto border border-[#DBD6D0] bg-[#FFFFFF] p-5 shadow-2xl sm:p-6"
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-bold text-[#171317]">

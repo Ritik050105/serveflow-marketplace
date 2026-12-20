@@ -880,7 +880,7 @@ export default function ProfilePage() {
           <div className="fixed inset-0" onClick={() => setEditOpen(false)} />
           <form
             onSubmit={saveProfileChanges}
-            className="animate-slide-right relative z-10 flex h-dvh max-h-dvh w-full max-w-md flex-col justify-between overflow-hidden border-l border-[#DBD6D0] bg-white p-5 shadow-2xl sm:p-6"
+            className="animate-slide-right mender-drawer-panel border-l border-[#DBD6D0] bg-white shadow-2xl"
           >
             <div className="space-y-5 overflow-y-auto">
               <div className="flex items-start justify-between border-b border-[#DBD6D0] pb-4">

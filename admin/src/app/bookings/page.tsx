@@ -545,7 +545,7 @@ function AdminBookingsContent() {
       {inspecting && (
         <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#2A1228]/35 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-dvh max-h-dvh w-full max-w-md flex-col justify-between overflow-hidden border-l border-[#DBD6D0] bg-[#FFFFFF] p-5 shadow-2xl sm:p-6">
+          <div className="animate-slide-right mender-drawer-panel border-l border-[#DBD6D0] bg-[#FFFFFF] shadow-2xl">
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
               <div className="flex items-start justify-between border-b border-[#DBD6D0] pb-4">
                 <div>

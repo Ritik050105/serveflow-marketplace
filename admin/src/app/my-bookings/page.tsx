@@ -553,7 +553,7 @@ export default function CustomerMyBookingsPage() {
       {inspecting && (
         <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#170816]/45 backdrop-blur-[2px]">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
-          <div className="animate-slide-right relative z-10 flex h-dvh max-h-dvh w-full max-w-md flex-col justify-between overflow-hidden border-l border-[#DBD6D0] bg-white p-5 shadow-2xl sm:p-6">
+          <div className="animate-slide-right mender-drawer-panel border-l border-[#DBD6D0] bg-white shadow-2xl">
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
               <div className="flex items-start justify-between border-b border-[#DBD6D0] pb-4">
                 <div>
@@ -802,12 +802,13 @@ export default function CustomerMyBookingsPage() {
       {/* Review & Feedback Modal */}
       {reviewTarget && (
         <div
-          className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#170816]/55 p-3 sm:p-4"
+          className="animate-fade-in mender-modal-backdrop"
           onClick={() => setReviewTarget(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-scale-in my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[#DBD6D0] bg-white p-5 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:p-6"
+            style={{ '--modal-max-w': '28rem' } as React.CSSProperties}
+            className="animate-scale-in mender-modal-panel overflow-y-auto border border-[#DBD6D0] bg-white p-5 shadow-2xl sm:p-6"
           >
             <div className="mb-3 flex items-start justify-between">
               <div>
