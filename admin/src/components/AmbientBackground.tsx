@@ -139,8 +139,8 @@ export function AmbientBackground({
           />
         </svg>
 
-        {/* L3: Rotating Architectural Compass & Floating Wireframe Gable Prism */}
-        {variant !== 'admin' && (
+        {/* L3: Rotating Architectural Compass & Floating Wireframe Gable Prism (Hero landing only for instant subpage loads) */}
+        {variant === 'hero' && (
           <>
             <svg
               viewBox="0 0 460 460"

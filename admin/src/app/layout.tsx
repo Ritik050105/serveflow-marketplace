@@ -9,17 +9,20 @@ import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
+  display: 'swap',
   variable: '--font-sans',
 });
 
 const fraunces = Fraunces({
   subsets: ['latin'],
+  display: 'swap',
   variable: '--font-editorial',
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   weight: ['500', '600'],
+  display: 'swap',
   variable: '--font-mono',
 });
 

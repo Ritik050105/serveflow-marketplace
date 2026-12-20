@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { getUiPrefs } from '@/lib/consent';
 import { playWelcomeChime } from '@/lib/sound';
 
@@ -34,6 +35,7 @@ const STORY_CHAPTERS = [
 ];
 
 export function StartupSplash() {
+  const pathname = usePathname();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const finishedRef = useRef(false);
   const [phase, setPhase] = useState<'idle' | 'active' | 'exit' | 'done'>('idle');
@@ -42,6 +44,11 @@ export function StartupSplash() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    // Play intro story video only on the home landing page so all subpages open instantaneously
+    if (pathname !== '/') {
+      setPhase('done');
+      return;
+    }
     const prefs = getUiPrefs();
     const reduced =
       prefs.reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,7 +72,7 @@ export function StartupSplash() {
     }, 3200);
 
     return () => window.clearTimeout(maxTimer);
-  }, []);
+  }, [pathname]);
 
   const finishIntro = () => {
     if (finishedRef.current) return;
