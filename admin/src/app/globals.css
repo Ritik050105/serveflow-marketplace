@@ -1170,6 +1170,63 @@
   transform: translate3d(0, 0, 0);
 }
 
+/* Smooth GPU-composited Page-to-Page Transitions (template.tsx) */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-transition-enter {
+  animation: pageEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
+}
+
+.route-progress-bar {
+  background: linear-gradient(90deg, #2244ff 0%, #7a3e8c 55%, #f5be3b 100%);
+  box-shadow: 0 0 10px rgba(34, 68, 255, 0.45);
+  will-change: transform, opacity;
+}
+
+@keyframes routeBarLoad {
+  0% {
+    transform: scaleX(0.08);
+  }
+  65% {
+    transform: scaleX(0.76);
+  }
+  100% {
+    transform: scaleX(0.88);
+  }
+}
+
+.route-progress-loading {
+  animation: routeBarLoad 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.route-progress-finishing {
+  transform: scaleX(1);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease 0.04s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-enter,
+  .route-progress-loading {
+    animation: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .page-transition-enter,
+:root[data-reduced-motion="true"] .route-progress-loading {
+  animation: none !important;
+}
+
 /* Startup Splash Curtain Intro (plays once per browser session) */
 @keyframes splashStrokeDraw {
   from {
