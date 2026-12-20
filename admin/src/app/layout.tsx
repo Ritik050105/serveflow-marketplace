@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Fraunces, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { CookieConsentBanner } from '@/components/CookieConsentBanner';
+import { CursorMotion } from '@/components/CursorMotion';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
         {children}
+        <CursorMotion />
         <CookieConsentBanner />
       </body>
     </html>

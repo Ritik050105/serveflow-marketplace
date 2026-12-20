@@ -1136,3 +1136,201 @@
   stroke-dashoffset: 0 !important;
   opacity: 0.35 !important;
 }
+
+/* ============================================================================
+   CURSOR MOTION, CARD SPOTLIGHT, SCROLL REVEALS & IMAGE MOTION MARQUEE
+   ============================================================================ */
+.mender-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(34, 68, 255, 0.58);
+  background: rgba(34, 68, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.mender-cursor-ring[data-hover="true"] {
+  border-color: rgba(34, 68, 255, 0.9);
+  background: rgba(34, 68, 255, 0.12);
+}
+
+.mender-cursor-ring[data-has-label="true"] {
+  width: 56px;
+  height: 56px;
+  border-color: rgba(34, 68, 255, 0.95);
+  background: rgba(23, 8, 22, 0.84);
+  backdrop-filter: blur(4px);
+}
+
+.mender-cursor-label {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f9f8f6;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  user-select: none;
+}
+
+.mender-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #2244ff;
+  box-shadow: 0 0 12px rgba(34, 68, 255, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.18s ease;
+}
+
+:root[data-theme="midnight"] .mender-cursor-ring {
+  border-color: rgba(245, 190, 59, 0.65);
+  background: rgba(245, 190, 59, 0.05);
+}
+
+:root[data-theme="midnight"] .mender-cursor-ring[data-hover="true"] {
+  border-color: #f5be3b;
+  background: rgba(245, 190, 59, 0.14);
+}
+
+:root[data-theme="midnight"] .mender-cursor-ring[data-has-label="true"] {
+  background: rgba(245, 190, 59, 0.92);
+}
+
+:root[data-theme="midnight"] .mender-cursor-ring[data-has-label="true"] .mender-cursor-label {
+  color: #171317;
+}
+
+:root[data-theme="midnight"] .mender-cursor-dot {
+  background: #f5be3b;
+  box-shadow: 0 0 12px rgba(245, 190, 59, 0.65);
+}
+
+/* Cursor-tracked radial spotlight glow across all interactive cards */
+.card-spotlight,
+.bento-card,
+.editorial-card,
+.material-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease;
+}
+
+.card-spotlight::after,
+.bento-card::after,
+.editorial-card::after,
+.material-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--spotlight-opacity, 0);
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(34, 68, 255, 0.1),
+    transparent 65%
+  );
+  z-index: 2;
+}
+
+:root[data-theme="midnight"] .card-spotlight::after,
+:root[data-theme="midnight"] .bento-card::after,
+:root[data-theme="midnight"] .editorial-card::after,
+:root[data-theme="midnight"] .material-card::after {
+  background: radial-gradient(
+    290px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(245, 190, 59, 0.14),
+    transparent 65%
+  );
+}
+
+/* Smooth Scroll-Triggered Reveals */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.988);
+  transition:
+    opacity 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* Dual-direction continuous GPU-composited image marquee */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+}
+
+.marquee-track {
+  animation: marqueeScroll 36s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track-reverse {
+  animation: marqueeScroll 42s linear infinite reverse;
+  will-change: transform;
+}
+
+.marquee-mask:hover .marquee-track,
+.marquee-mask:hover .marquee-track-reverse {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .marquee-track,
+  .marquee-track-reverse {
+    animation: none !important;
+  }
+}
+
+:root[data-reduced-motion="true"] .scroll-reveal {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+:root[data-reduced-motion="true"] .marquee-track,
+:root[data-reduced-motion="true"] .marquee-track-reverse {
+  animation: none !important;
+}

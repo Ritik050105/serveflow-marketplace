@@ -3,6 +3,7 @@ import { BookingStatus, Prisma, Role } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
+import { invalidateCachePrefix, serveCachedOrMiss, storeAndSendJson } from '../lib/cache';
 import { authenticate, requireRole } from '../middleware/auth';
 
 const router = Router();
@@ -38,6 +39,9 @@ router.get('/', async (req, res, next) => {
     const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     const sort = typeof req.query.sort === 'string' ? req.query.sort.trim() : '';
+
+    const cacheKey = `services:list:${category.toLowerCase()}|${q.toLowerCase()}|${sort.toLowerCase()}`;
+    if (serveCachedOrMiss(req, res, cacheKey)) return;
 
     const where: Prisma.ServiceWhereInput = {
       isActive: true,
@@ -101,21 +105,31 @@ router.get('/', async (req, res, next) => {
       }
     });
 
-    res.json({ services });
+    storeAndSendJson(req, res, cacheKey, { services }, 30_000);
   } catch (err) {
     next(err);
   }
 });
 
-router.get('/categories', async (_req, res, next) => {
+router.get('/categories', async (req, res, next) => {
   try {
+    const cacheKey = 'services:categories';
+    if (serveCachedOrMiss(req, res, cacheKey, 'public, max-age=30, stale-while-revalidate=90')) return;
+
     const rows = await prisma.service.findMany({
       where: { isActive: true },
       select: { category: true },
       distinct: ['category'],
       orderBy: { category: 'asc' },
     });
-    res.json({ categories: rows.map((r) => r.category) });
+    storeAndSendJson(
+      req,
+      res,
+      cacheKey,
+      { categories: rows.map((r) => r.category) },
+      60_000,
+      'public, max-age=30, stale-while-revalidate=90',
+    );
   } catch (err) {
     next(err);
   }
@@ -123,8 +137,12 @@ router.get('/categories', async (_req, res, next) => {
 
 router.get('/:id', async (req, res, next) => {
   try {
+    const id = String(req.params.id);
+    const cacheKey = `services:item:${id}`;
+    if (serveCachedOrMiss(req, res, cacheKey)) return;
+
     const service = await prisma.service.findUnique({
-      where: { id: String(req.params.id) },
+      where: { id },
       include: {
         bookings: {
           select: {
@@ -155,7 +173,7 @@ router.get('/:id', async (req, res, next) => {
       .slice(0, 10);
 
     const { bookings: _bookings, ...serviceData } = service;
-    res.json({ service: { ...serviceData, ...stats }, reviews });
+    storeAndSendJson(req, res, cacheKey, { service: { ...serviceData, ...stats }, reviews }, 30_000);
   } catch (err) {
     next(err);
   }
@@ -165,6 +183,7 @@ router.post('/', authenticate, requireRole(Role.ADMIN), async (req, res, next) =
   try {
     const body = serviceCreateSchema.parse(req.body);
     const service = await prisma.service.create({ data: body });
+    invalidateCachePrefix('services:');
     res.status(201).json({ service });
   } catch (err) {
     next(err);
@@ -185,6 +204,7 @@ router.patch('/:id', authenticate, requireRole(Role.ADMIN), async (req, res, nex
       where: { id },
       data: body,
     });
+    invalidateCachePrefix('services:');
     res.json({ service });
   } catch (err) {
     next(err);

@@ -4,13 +4,45 @@ const LEGACY_TOKEN_KEY = 'serveflow_admin_token';
 const USER_KEY = 'serveflow_admin_user';
 const CSRF_COOKIE_NAME = 'mender_csrf';
 
+// Bounded in-memory GET cache with TTL & automatic mutation invalidation
+interface CacheEntry {
+  data: unknown;
+  expiresAt: number;
+}
+const MAX_CACHE_ENTRIES = 60;
+const apiCache = new Map<string, CacheEntry>();
+
+function defaultCacheTtlMs(path: string): number {
+  if (path.startsWith('/services')) return 30_000;
+  return 0;
+}
+
+export function clearApiCache(prefix?: string): void {
+  if (!prefix) {
+    apiCache.clear();
+    return;
+  }
+  for (const key of apiCache.keys()) {
+    if (key.startsWith(prefix)) {
+      apiCache.delete(key);
+    }
+  }
+}
+
+function setCacheEntry(key: string, data: unknown, ttlMs: number): void {
+  if (ttlMs <= 0) return;
+  if (apiCache.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = apiCache.keys().next().value;
+    if (oldestKey) apiCache.delete(oldestKey);
+  }
+  apiCache.set(key, { data, expiresAt: Date.now() + ttlMs });
+}
+
 export function getStoredToken(): string | null {
   if (typeof window === 'undefined') return null;
-  // Clean up any legacy plaintext JWT previously stored in localStorage
   if (localStorage.getItem(LEGACY_TOKEN_KEY)) {
     localStorage.removeItem(LEGACY_TOKEN_KEY);
   }
-  // Session authentication now lives inside the HttpOnly mender_session cookie.
   return localStorage.getItem(USER_KEY) ? 'http-only-session' : null;
 }
 
@@ -36,6 +68,7 @@ export function clearAuthSession(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(LEGACY_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  clearApiCache();
 }
 
 function readCsrfCookie(): string | null {
@@ -67,14 +100,33 @@ export class ApiError extends Error {
   }
 }
 
+export interface ApiRequestOptions extends RequestInit {
+  skipCache?: boolean;
+  cacheTtlMs?: number;
+}
+
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {},
+  options: ApiRequestOptions = {},
 ): Promise<T> {
-  const method = (options.method ?? 'GET').toUpperCase();
+  const { skipCache = false, cacheTtlMs, ...fetchOptions } = options;
+  const method = (fetchOptions.method ?? 'GET').toUpperCase();
+  const isCacheableGet = method === 'GET' && !skipCache;
+  const ttlMs = isCacheableGet ? (cacheTtlMs ?? defaultCacheTtlMs(path)) : 0;
+
+  if (isCacheableGet && ttlMs > 0) {
+    const cached = apiCache.get(path);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    if (cached) {
+      apiCache.delete(path);
+    }
+  }
+
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    ...(options.headers as Record<string, string> | undefined),
+    ...(fetchOptions.headers as Record<string, string> | undefined),
   };
 
   if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
@@ -93,7 +145,7 @@ export async function apiRequest<T>(
   }
 
   const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
+    ...fetchOptions,
     headers,
     credentials: 'include',
   });
@@ -120,6 +172,17 @@ export async function apiRequest<T>(
     throw new ApiError(res.status, firstDetail ?? data.error ?? 'Request failed', data.code);
   }
 
+  if (method === 'GET' && ttlMs > 0) {
+    setCacheEntry(path, data, ttlMs);
+  } else if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+    // Automatically invalidate catalog & related caches after any mutation
+    if (path.startsWith('/services')) {
+      clearApiCache('/services');
+    } else if (path.startsWith('/bookings') || path.startsWith('/admin')) {
+      clearApiCache('/services');
+    }
+  }
+
   return data as T;
 }
 
@@ -131,7 +194,7 @@ export async function verifyServerSession<T = unknown>(): Promise<{
     const res = await apiRequest<{
       user: T;
       sessionSecurity?: { transport: string; csrfProtected: boolean };
-    }>('/auth/me');
+    }>('/auth/me', { skipCache: true });
     if (res?.user) {
       setAuthSession(res.user);
       return res;

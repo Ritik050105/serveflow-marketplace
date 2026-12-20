@@ -23,7 +23,9 @@ import {
 import { CountUpNumber } from '@/components/CountUpNumber';
 import { HomeEcosystem3DSection } from '@/components/HomeEcosystem3DSection';
 import { PortalShell } from '@/components/PortalShell';
+import { ScrollReveal } from '@/components/ScrollReveal';
 import { ServiceFlowMotion } from '@/components/ServiceFlowMotion';
+import { ServiceImageMotionReel } from '@/components/ServiceImageMotionReel';
 import { ToggleSwitch } from '@/components/ToggleSwitch';
 import { apiRequest, getStoredToken, getStoredUser } from '@/lib/api';
 import { getServiceImage } from '@/lib/serviceImages';
@@ -525,8 +527,15 @@ export default function MenderLandingPage() {
           </div>
         </section>
 
-        {/* Interactive Blender 3D Home Ecosystem */}
-        <HomeEcosystem3DSection />
+        {/* Interactive Real-Time Courtyard Residence & Active Home Twin */}
+        <ScrollReveal>
+          <HomeEcosystem3DSection />
+        </ScrollReveal>
+
+        {/* Dual-Direction Image Motion Graphics Gallery */}
+        <ScrollReveal delayMs={60}>
+          <ServiceImageMotionReel />
+        </ScrollReveal>
 
         {/* Live Featured Services Spotlight Grid */}
         <section className="space-y-5">
@@ -583,8 +592,9 @@ export default function MenderLandingPage() {
                   <Link
                     key={svc.id}
                     href={cardActionMeta.href}
+                    data-cursor="OPEN"
                     style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                    className={`editorial-card bento-card-interactive animate-fade-up group overflow-hidden rounded-2xl ${
+                    className={`editorial-card bento-card-interactive card-spotlight animate-fade-up group overflow-hidden rounded-2xl ${
                       isSpotlight
                         ? 'sm:col-span-2 sm:grid sm:grid-cols-12 lg:col-span-2'
                         : 'flex flex-col justify-between'

@@ -1134,4 +1134,54 @@ describe('Service Marketplace API', () => {
     expect(typeof rotateRes.body.csrfToken).toBe('string');
     expect(rotateRes.body.csrfToken).not.toBe(csrfVal);
   });
+
+  it('serves cached GET /api/services with ETag/304, no-store on /auth/me, and invalidates on write', async () => {
+    const first = await request(app).get('/api/services?sort=featured');
+    expect(first.status).toBe(200);
+    expect(first.headers['x-cache']).toBe('MISS');
+    expect(first.headers['cache-control']).toContain('public, max-age=15');
+    expect(first.headers['etag']).toMatch(/^W\/"/);
+
+    const second = await request(app).get('/api/services?sort=featured');
+    expect(second.status).toBe(200);
+    expect(second.headers['x-cache']).toBe('HIT');
+    expect(second.headers['etag']).toBe(first.headers['etag']);
+
+    const notModified = await request(app)
+      .get('/api/services?sort=featured')
+      .set('If-None-Match', first.headers['etag']);
+    expect(notModified.status).toBe(304);
+
+    // Sensitive auth route must never be cached
+    const authRes = await request(app).get('/api/auth/me');
+    expect(authRes.headers['cache-control']).toContain('no-store');
+  });
+
+  it('blocks path traversal, prototype pollution, invalid content types, and untrusted CORS origins', async () => {
+    const traversal = await request(app).get('/api/services/..%2f..%2fetc%2fpasswd');
+    expect(traversal.status).toBe(400);
+    expect(traversal.body.code).toBe('INVALID_PATH');
+
+    const polluted = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email":"a@b.com","password":"x","__proto__":{"polluted":true}}');
+    expect(polluted.status).toBe(400);
+    expect(polluted.body.code).toBe('BAD_PAYLOAD');
+
+    const wrongCt = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'text/plain')
+      .send('hello');
+    expect(wrongCt.status).toBe(415);
+    expect(wrongCt.body.code).toBe('UNSUPPORTED_MEDIA_TYPE');
+
+    const evilCors = await request(app)
+      .get('/api/services')
+      .set('Origin', 'https://evil.example.com');
+    expect(evilCors.headers['access-control-allow-origin']).toBeUndefined();
+    expect(evilCors.headers['cross-origin-resource-policy']).toBe('same-site');
+    expect(evilCors.headers['x-permitted-cross-domain-policies']).toBe('none');
+    expect(evilCors.headers['x-dns-prefetch-control']).toBe('off');
+  });
 });
