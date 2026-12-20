@@ -1138,90 +1138,106 @@
 }
 
 /* ============================================================================
-   CURSOR MOTION, CARD SPOTLIGHT, SCROLL REVEALS & IMAGE MOTION MARQUEE
+   INNOVATIVE ARCHITECTURAL RETICLE, MAGNETIC CURSOR, CARD SPOTLIGHT & MARQUEE
    ============================================================================ */
-.mender-cursor-ring {
+.mender-reticle {
   position: fixed;
   top: 0;
   left: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(34, 68, 255, 0.58);
-  background: rgba(34, 68, 255, 0.04);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 32px;
+  height: 32px;
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
+  transition: opacity 0.2s ease;
+}
+
+.mender-reticle .corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-color: #2244ff;
+  border-style: solid;
   transition:
-    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    height 0.22s cubic-bezier(0.22, 1, 0.36, 1),
     border-color 0.2s ease,
-    background-color 0.2s ease,
-    opacity 0.2s ease;
+    width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mender-cursor-ring[data-hover="true"] {
-  border-color: rgba(34, 68, 255, 0.9);
-  background: rgba(34, 68, 255, 0.12);
+.mender-reticle .corner.tl { top: 0; left: 0; border-width: 1.8px 0 0 1.8px; border-top-left-radius: 3px; }
+.mender-reticle .corner.tr { top: 0; right: 0; border-width: 1.8px 1.8px 0 0; border-top-right-radius: 3px; }
+.mender-reticle .corner.bl { bottom: 0; left: 0; border-width: 0 0 1.8px 1.8px; border-bottom-left-radius: 3px; }
+.mender-reticle .corner.br { bottom: 0; right: 0; border-width: 0 1.8px 1.8px 0; border-bottom-right-radius: 3px; }
+
+.mender-reticle[data-hover="true"] .corner {
+  border-color: #2a1228;
+  width: 10px;
+  height: 10px;
 }
 
-.mender-cursor-ring[data-has-label="true"] {
-  width: 56px;
-  height: 56px;
-  border-color: rgba(34, 68, 255, 0.95);
-  background: rgba(23, 8, 22, 0.84);
-  backdrop-filter: blur(4px);
+.mender-reticle[data-mode3d="true"] .corner {
+  border-color: #f5be3b;
+  width: 11px;
+  height: 11px;
 }
 
-.mender-cursor-label {
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #f9f8f6;
-  opacity: 0;
-  transition: opacity 0.18s ease;
-  user-select: none;
+.mender-reticle[data-text="true"] {
+  opacity: 0.22 !important;
 }
 
-.mender-cursor-dot {
+.mender-reticle-label {
   position: fixed;
   top: 0;
   left: 0;
-  width: 7px;
-  height: 7px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 6px 18px -6px rgba(18, 8, 19, 0.45);
+  transition: opacity 0.18s ease;
+  will-change: transform, opacity;
+  z-index: 10000;
+}
+
+.mender-cursor-core {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
   border-radius: 9999px;
   background: #2244ff;
-  box-shadow: 0 0 12px rgba(34, 68, 255, 0.55);
+  box-shadow: 0 0 12px rgba(34, 68, 255, 0.65);
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
   transition: opacity 0.18s ease;
 }
 
-:root[data-theme="midnight"] .mender-cursor-ring {
-  border-color: rgba(245, 190, 59, 0.65);
-  background: rgba(245, 190, 59, 0.05);
-}
-
-:root[data-theme="midnight"] .mender-cursor-ring[data-hover="true"] {
+:root[data-theme="midnight"] .mender-reticle .corner {
   border-color: #f5be3b;
-  background: rgba(245, 190, 59, 0.14);
 }
 
-:root[data-theme="midnight"] .mender-cursor-ring[data-has-label="true"] {
-  background: rgba(245, 190, 59, 0.92);
+:root[data-theme="midnight"] .mender-reticle[data-hover="true"] .corner {
+  border-color: #c084fc;
 }
 
-:root[data-theme="midnight"] .mender-cursor-ring[data-has-label="true"] .mender-cursor-label {
-  color: #171317;
-}
-
-:root[data-theme="midnight"] .mender-cursor-dot {
+:root[data-theme="midnight"] .mender-cursor-core {
   background: #f5be3b;
-  box-shadow: 0 0 12px rgba(245, 190, 59, 0.65);
+  box-shadow: 0 0 14px rgba(245, 190, 59, 0.72);
+}
+
+:root[data-theme="blueprint"] .mender-reticle .corner {
+  border-color: #2244ff;
+}
+
+:root[data-theme="blueprint"] .mender-reticle[data-hover="true"] .corner {
+  border-color: #0ea5e9;
 }
 
 /* Cursor-tracked radial spotlight glow across all interactive cards */
