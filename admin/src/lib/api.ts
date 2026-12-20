@@ -15,6 +15,8 @@ const apiCache = new Map<string, CacheEntry>();
 
 function defaultCacheTtlMs(path: string): number {
   if (path.startsWith('/services')) return 30_000;
+  if (path.startsWith('/bookings/my') || path.startsWith('/bookings/slots')) return 15_000;
+  if (path.startsWith('/admin/')) return 15_000;
   return 0;
 }
 
@@ -194,8 +196,11 @@ export async function apiRequest<T>(
     // Automatically invalidate catalog & related caches after any mutation
     if (path.startsWith('/services')) {
       clearApiCache('/services');
+      clearApiCache('/admin/');
     } else if (path.startsWith('/bookings') || path.startsWith('/admin')) {
       clearApiCache('/services');
+      clearApiCache('/bookings/my');
+      clearApiCache('/admin/');
     }
   }
 
