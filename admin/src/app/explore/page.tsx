@@ -44,8 +44,8 @@ const FALLBACK_SLOTS = [
 ];
 
 const ADDRESS_PRESETS = [
-  { label: 'Home', value: '402 Maple Residency, Indiranagar' },
-  { label: 'Office', value: '18 Oakwood Tech Park, Koramangala' },
+  { label: 'Home', value: '100 Example Avenue, Willowbrook' },
+  { label: 'Office', value: '250 Sample Terrace, Harborview' },
 ];
 
 type SortOption =
@@ -1230,7 +1230,7 @@ export default function CustomerExplorePage() {
                   type="text"
                   value={landmark}
                   onChange={(e) => setLandmark(e.target.value)}
-                  placeholder="Near Metro Exit 2, 4th floor, Gate #4821"
+                  placeholder="Near Central Clocktower, 4th floor, Gate #0000"
                   className="w-full rounded-xl border border-[#797279] bg-white px-3.5 py-2 text-xs text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
                 />
               </div>

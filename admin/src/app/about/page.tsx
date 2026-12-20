@@ -123,7 +123,7 @@ export default function AboutPage() {
           <div className="space-y-1">
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2A1228]">
               <MapPin className="h-3.5 w-3.5 text-[#2244FF]" />
-              Serving Indiranagar, Koramangala, HSR Layout, Whitefield &amp; MG Road
+              Serving Willowbrook District, Harborview Quarter, Cedarcrest Park, Northbridge Commons &amp; Meadowlark Row
             </p>
             <p className="text-sm font-bold text-[#171317]">
               Ready to book a vetted specialist or join our pro network?

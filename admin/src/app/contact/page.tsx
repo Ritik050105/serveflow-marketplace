@@ -15,14 +15,14 @@ import {
 import { PortalShell } from '@/components/PortalShell';
 
 const COVERAGE_ZONES = [
-  'Indiranagar',
-  'Koramangala',
-  'HSR Layout',
-  'Whitefield',
-  'MG Road',
-  'Jayanagar',
-  'JP Nagar',
-  'Hebbal',
+  'Willowbrook District',
+  'Harborview Quarter',
+  'Cedarcrest Park',
+  'Northbridge Commons',
+  'Meadowlark Row',
+  'Brookside Heights',
+  'Alderwood East',
+  'Pinecrest West',
 ];
 
 export default function ContactPage() {

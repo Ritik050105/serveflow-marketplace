@@ -415,7 +415,7 @@ export function PortalShell({
               Service Areas &amp; SLA
             </p>
             <div className="space-y-1.5 text-[11px] leading-relaxed text-[#625A62]">
-              <p>Indiranagar · Koramangala · HSR Layout · Whitefield · MG Road · Jayanagar</p>
+              <p>Willowbrook · Harborview · Cedarcrest · Northbridge · Meadowlark · Brookside</p>
               <p className="font-medium text-[#473F47]">
                 Standard: 24h · Urgent: 6h · Emergency: 2h
               </p>
