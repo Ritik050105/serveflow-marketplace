@@ -1384,6 +1384,75 @@
   animation: splashProgressFill 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Story Journey Splash Scene Transitions */
+@keyframes storyHouseDraw {
+  from {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+  }
+  to {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes storyArcDraw {
+  from {
+    stroke-dashoffset: 180;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes storyCaptionIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes storyPulseRing {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.15;
+  }
+}
+
+.story-house-stroke {
+  animation: storyHouseDraw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transition: fill 0.4s ease, stroke 0.35s ease;
+}
+
+.story-arc-draw {
+  stroke-dasharray: 180;
+  animation: storyArcDraw 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.story-caption {
+  animation: storyCaptionIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.story-transition {
+  transition: all 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.story-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: storyPulseRing 1.15s ease-in-out infinite;
+}
+
 /* Cursor-tracked radial spotlight glow across all interactive cards */
 .card-spotlight,
 .bento-card,
