@@ -30,7 +30,7 @@ export default function TooManyRequestsPage() {
         <div className="mx-auto max-w-xs space-y-2">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE9]">
             <div
-              className="h-full rounded-full bg-[#A86207] transition-all duration-1000 ease-linear"
+              className="h-full rounded-full bg-[#A86207] transition-[width] duration-1000 ease-linear"
               style={{ width: `${Math.max(0, Math.min(100, ((30 - seconds) / 30) * 100))}%` }}
             />
           </div>

@@ -434,11 +434,13 @@ export default function MenderLandingPage() {
                   <img
                     src="/images/hero-home.jpg"
                     alt="Verified Mender specialist arriving at a bright modern home"
+                    decoding="async"
+                    fetchPriority="high"
                     className="aspect-[4/3] w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170816]/75 via-[#170816]/15 to-transparent opacity-80 transition-opacity duration-300 group-hover:opacity-95" />
                   <div className="img-caption-reveal pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-white">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2A1228]/90 px-2.5 py-1 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2A1228]/92 px-2.5 py-1 text-[11px] font-semibold text-[#F9F8F6]">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#F5BE3B]" />
                       Same-Week Slots Open
                     </span>
@@ -610,11 +612,13 @@ export default function MenderLandingPage() {
                       <img
                         src={getServiceImage(svc.name, svc.category)}
                         alt={`${svc.name} — ${svc.category}`}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170816]/75 via-[#170816]/10 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-90" />
                       <div className="img-caption-reveal pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 p-3 text-xs font-semibold text-white">
-                        <span className="rounded-md bg-[#2A1228]/90 px-2 py-0.5 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-sm">
+                        <span className="rounded-md bg-[#2A1228]/92 px-2 py-0.5 text-[11px] font-semibold text-[#F9F8F6]">
                           {isSpotlight ? 'Spotlight Service' : svc.category}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#2244FF] px-2 py-0.5 font-mono-num text-[11px] font-bold text-white">

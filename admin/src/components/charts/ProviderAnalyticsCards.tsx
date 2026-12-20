@@ -74,17 +74,17 @@ export function ProviderAnalyticsCards({
             {grandTotal > 0 ? (
               <>
                 <div
-                  className="h-full bg-[#2244FF] transition-all duration-500"
+                  className="h-full bg-[#2244FF] transition-[width] duration-500"
                   style={{ width: `${(earnedTotal / grandTotal) * 100}%` }}
                   title={`Earned: $${earnedTotal}`}
                 />
                 <div
-                  className="h-full bg-[#2A1228] transition-all duration-500"
+                  className="h-full bg-[#2A1228] transition-[width] duration-500"
                   style={{ width: `${(scheduledPipeline / grandTotal) * 100}%` }}
                   title={`Scheduled: $${scheduledPipeline}`}
                 />
                 <div
-                  className="h-full bg-[#A86207] transition-all duration-500"
+                  className="h-full bg-[#A86207] transition-[width] duration-500"
                   style={{ width: `${(openPoolTotal / grandTotal) * 100}%` }}
                   title={`Open Pool: $${openPoolTotal}`}
                 />

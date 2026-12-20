@@ -656,6 +656,8 @@ export default function CustomerExplorePage() {
                     <img
                       src={getServiceImage(svc.name, svc.category)}
                       alt={`${svc.name} — ${svc.category}`}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170816]/75 via-[#170816]/15 to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-95" />
@@ -666,7 +668,7 @@ export default function CustomerExplorePage() {
                       </span>
                     </div>
                     <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-lg border border-white/25 bg-[#F9F8F6]/95 px-2 py-1 text-[11px] font-semibold text-[#171317] backdrop-blur-xs">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 truncate rounded-lg border border-white/25 bg-[#F9F8F6]/96 px-2 py-1 text-[11px] font-semibold text-[#171317]">
                         <span
                           className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full"
                           style={{ backgroundColor: catMeta.discBg, color: catMeta.iconColor }}
@@ -675,7 +677,7 @@ export default function CustomerExplorePage() {
                         </span>
                         <span className="truncate">{svc.category}</span>
                       </span>
-                      <div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2A1228]/85 px-2 py-1 text-[11px] font-semibold text-[#F9F8F6] backdrop-blur-xs tabular-nums">
+                      <div className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2A1228]/90 px-2 py-1 text-[11px] font-semibold text-[#F9F8F6] tabular-nums">
                         {svc.avgRating != null && (
                           <span className="inline-flex items-center gap-0.5 text-[#EAD09C]">
                             <Star className="h-3 w-3 fill-[#EAD09C] text-[#EAD09C]" />
