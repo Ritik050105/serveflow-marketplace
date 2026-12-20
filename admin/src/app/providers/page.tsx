@@ -363,7 +363,7 @@ function AdminProvidersContent() {
 
       {/* Slide-over Provider Inspector Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#2A1228]/35 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-[120] flex justify-end bg-[#2A1228]/45">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
           <div className="animate-slide-right mender-drawer-panel border-l border-[#DBD6D0] bg-[#FFFFFF] shadow-2xl">
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">

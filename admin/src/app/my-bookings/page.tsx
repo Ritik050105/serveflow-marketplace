@@ -551,7 +551,7 @@ export default function CustomerMyBookingsPage() {
 
       {/* Booking Detail Slide-Over Drawer */}
       {inspecting && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#170816]/45 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-[120] flex justify-end bg-[#170816]/50">
           <div className="fixed inset-0" onClick={() => setInspecting(null)} />
           <div className="animate-slide-right mender-drawer-panel border-l border-[#DBD6D0] bg-white shadow-2xl">
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">

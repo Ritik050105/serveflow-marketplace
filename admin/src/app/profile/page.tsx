@@ -876,7 +876,7 @@ export default function ProfilePage() {
 
       {/* Quick Edit Profile Drawer */}
       {editOpen && (
-        <div className="animate-fade-in fixed inset-0 z-50 flex justify-end bg-[#170816]/45 backdrop-blur-[2px]">
+        <div className="animate-fade-in fixed inset-0 z-[120] flex justify-end bg-[#170816]/50">
           <div className="fixed inset-0" onClick={() => setEditOpen(false)} />
           <form
             onSubmit={saveProfileChanges}

@@ -212,14 +212,14 @@ export function PortalShell({
 
       {/* Structured 3-Zone Studio Topbar */}
       <header className="glass-panel sticky top-0 z-40 border-b border-[#DBD6D0]">
-        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-4 sm:px-6">
           {/* Zone 1: Brand Identity + Segmented Nav Track */}
-          <div className="flex items-center gap-5">
+          <div className="flex min-w-0 items-center gap-3 lg:gap-5">
             <Link href="/" className="shrink-0">
               <BrandLogo size="sm" showSubtitle subtitle="Marketplace" />
             </Link>
 
-            <span className="hidden h-5 w-px bg-[#DBD6D0] md:block" aria-hidden="true" />
+            <span className="hidden h-5 w-px shrink-0 bg-[#DBD6D0] md:block" aria-hidden="true" />
 
             <nav
               aria-label="Primary"
@@ -230,21 +230,21 @@ export function PortalShell({
           </div>
 
           {/* Zone 3: Theme Switcher & Unified Account Cluster */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <ThemeSwitcher compact />
             {user ? (
-              <div className="hidden items-center gap-1.5 rounded-xl border border-[#DBD6D0] bg-white p-1 md:flex">
+              <div className="hidden items-center gap-1 rounded-xl border border-[#DBD6D0] bg-white p-1 md:flex">
                 <Link
                   href="/profile"
                   className="flex items-center gap-2 rounded-lg px-2 py-1 transition hover:bg-[#F4EDF3]"
                 >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2A1228] text-[10px] font-bold text-[#F9F8F6]">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2A1228] text-[10px] font-bold text-[#F9F8F6]">
                     {initials}
                   </span>
-                  <span className="max-w-[130px] truncate text-xs font-semibold text-[#171317]">
+                  <span className="max-w-[100px] truncate text-xs font-semibold text-[#171317] lg:max-w-[130px]">
                     {user.name}
                   </span>
-                  <span className="rounded bg-[#EFECE9] px-1.5 py-0.5 text-[10px] font-semibold text-[#473F47]">
+                  <span className="hidden rounded bg-[#EFECE9] px-1.5 py-0.5 text-[10px] font-semibold text-[#473F47] xl:inline-block">
                     {user.role}
                   </span>
                 </Link>
@@ -252,10 +252,12 @@ export function PortalShell({
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="btn-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-[#473F47] hover:bg-[#FFF0F3] hover:text-[#C2183A]"
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="btn-press inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-[#473F47] hover:bg-[#FFF0F3] hover:text-[#C2183A] lg:px-2.5"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Sign out
+                  <span className="hidden lg:inline">Sign out</span>
                 </button>
               </div>
             ) : (
@@ -358,7 +360,7 @@ export function PortalShell({
         )}
       </header>
 
-      <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
+      <main className="relative mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
         {children}
       </main>
 
