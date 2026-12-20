@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getUiPrefs } from '@/lib/consent';
 
-const SPLASH_SESSION_KEY = 'mender_video_splash_v3';
+const SPLASH_SESSION_KEY = 'mender_video_splash_v4';
 
 const STORY_CHAPTERS = [
   {
@@ -105,11 +105,10 @@ export function StartupSplash() {
         phase === 'exit' ? 'mender-splash-exit' : ''
       }`}
     >
-      {/* Full-Bleed Realistic Story Video */}
+      {/* Full-Bleed Procedural Animated Story Video */}
       <video
         ref={videoRef}
         src="/videos/mender-story.mp4"
-        poster="/images/hero-home.jpg"
         autoPlay
         muted
         playsInline
