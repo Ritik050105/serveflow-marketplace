@@ -23,6 +23,7 @@ import {
 import { PortalShell } from '@/components/PortalShell';
 import { ProviderAnalyticsCards } from '@/components/charts/ProviderAnalyticsCards';
 import { BookingStatusBadge, ProviderStatusBadge } from '@/components/StatusBadge';
+import { SlaBadge } from '@/components/SlaBadge';
 import { apiRequest, ApiError, getStoredToken, setAuthSession } from '@/lib/api';
 import type { BookingItem, ProviderStatus, User } from '@/lib/types';
 
@@ -431,6 +432,12 @@ export default function ProviderWorkbenchPage() {
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
                           <BookingStatusBadge status={job.status} />
+                          <SlaBadge
+                            slaPriority={job.slaPriority}
+                            slaDueAt={job.slaDueAt}
+                            resolvedAt={job.resolvedAt}
+                            status={job.status}
+                          />
                           {overlapWarning && (
                             <span className="inline-flex items-center gap-1 rounded-md border border-[#EAD09C] bg-[#FEF6E6] px-2 py-0.5 text-[10px] font-semibold text-[#854D0E]">
                               <AlertTriangle className="h-3 w-3 text-[#D97706]" />
@@ -464,15 +471,19 @@ export default function ProviderWorkbenchPage() {
                           </p>
                           <p className="spec-value text-xs font-medium text-[#473F47]">
                             {job.address}
+                            {job.landmark ? ` · ${job.landmark}` : ''}
                           </p>
                         </div>
-                        {tab === 'assigned' && job.customer.phone && (
+                        {(job.contactPhone || job.customer.phone || job.alternatePhone) && (
                           <div className="col-span-2 bg-[#F9F8F6] px-3 py-2">
                             <p className="spec-label flex items-center gap-1">
                               <Phone className="h-3 w-3 text-[#2244FF]" />
-                              Customer Phone
+                              Client Contact ({job.preferredContact ?? 'CALL'})
                             </p>
-                            <p className="spec-value font-mono-num">{job.customer.phone}</p>
+                            <p className="spec-value font-mono-num text-xs">
+                              {job.contactPhone ?? job.customer.phone}
+                              {job.alternatePhone ? ` · Alt: ${job.alternatePhone}` : ''}
+                            </p>
                           </div>
                         )}
                       </div>

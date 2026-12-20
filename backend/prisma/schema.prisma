@@ -27,6 +27,18 @@ enum BookingStatus {
   CANCELLED
 }
 
+enum ContactChannel {
+  CALL
+  WHATSAPP
+  SMS
+}
+
+enum TicketPriority {
+  STANDARD
+  URGENT
+  EMERGENCY
+}
+
 model User {
   id             String         @id @default(uuid())
   name           String
@@ -63,18 +75,25 @@ model Service {
 }
 
 model Booking {
-  id            String        @id @default(uuid())
-  customerId    String
-  providerId    String?
-  serviceId     String
-  address       String
-  notes         String?
-  scheduledDate String
-  timeSlot      String
-  status        BookingStatus @default(PENDING)
-  totalPrice    Float
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  id               String         @id @default(uuid())
+  customerId       String
+  providerId       String?
+  serviceId        String
+  address          String
+  landmark         String?
+  contactPhone     String?
+  alternatePhone   String?
+  preferredContact ContactChannel @default(CALL)
+  notes            String?
+  scheduledDate    String
+  timeSlot         String
+  status           BookingStatus  @default(PENDING)
+  slaPriority      TicketPriority @default(STANDARD)
+  slaDueAt         DateTime?
+  resolvedAt       DateTime?
+  totalPrice       Float
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 
   customer User    @relation("CustomerBookings", fields: [customerId], references: [id])
   provider User?   @relation("ProviderBookings", fields: [providerId], references: [id])
@@ -84,6 +103,7 @@ model Booking {
   @@index([customerId, status])
   @@index([providerId, scheduledDate, status])
   @@index([status, scheduledDate])
+  @@index([slaDueAt, status])
 }
 
 model Review {

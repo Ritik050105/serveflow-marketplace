@@ -150,9 +150,20 @@ export default function CustomerExplorePage() {
   const [scheduledDate, setScheduledDate] = useState(days[1]?.iso ?? days[0].iso);
   const [timeSlot, setTimeSlot] = useState(FALLBACK_SLOTS[0]);
   const [address, setAddress] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [alternatePhone, setAlternatePhone] = useState('');
+  const [preferredContact, setPreferredContact] = useState<'CALL' | 'WHATSAPP' | 'SMS'>('CALL');
+  const [slaPriority, setSlaPriority] = useState<'STANDARD' | 'URGENT' | 'EMERGENCY'>('STANDARD');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [modalError, setModalError] = useState('');
+
+  useEffect(() => {
+    if (bookingService && currentUser?.phone && !contactPhone) {
+      setContactPhone(currentUser.phone);
+    }
+  }, [bookingService, currentUser, contactPhone]);
 
   const refreshCustomerBookings = useCallback(() => {
     const token = getStoredToken();
@@ -383,6 +394,10 @@ export default function CustomerExplorePage() {
       setModalError('Please enter your complete street/apartment address.');
       return;
     }
+    if (contactPhone.trim().length > 0 && contactPhone.trim().length < 7) {
+      setModalError('Please enter a valid direct phone number (min 7 digits).');
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -391,6 +406,11 @@ export default function CustomerExplorePage() {
         body: JSON.stringify({
           serviceId: bookingService.id,
           address: address.trim(),
+          landmark: landmark.trim() || undefined,
+          contactPhone: contactPhone.trim() || undefined,
+          alternatePhone: alternatePhone.trim() || undefined,
+          preferredContact,
+          slaPriority,
           notes: notes.trim() || undefined,
           scheduledDate,
           timeSlot,
@@ -399,8 +419,12 @@ export default function CustomerExplorePage() {
       const bookedName = bookingService.name;
       setBookingService(null);
       setAddress('');
+      setLandmark('');
+      setAlternatePhone('');
+      setPreferredContact('CALL');
+      setSlaPriority('STANDARD');
       setNotes('');
-      setToast(`Booking requested for "${bookedName}". Track status in My Bookings.`);
+      setToast(`Booking requested for "${bookedName}". Track SLA & status in My Bookings.`);
       refreshCustomerBookings();
     } catch (err) {
       setModalError(err instanceof ApiError ? err.message : 'Unable to create booking.');
@@ -1161,9 +1185,102 @@ export default function CustomerExplorePage() {
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="House/Flat no., street, landmark"
+                  placeholder="House/Flat no., building name, street"
                   className="w-full rounded-xl border border-[#797279] bg-white px-3.5 py-2 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
                 />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#171317]">
+                    Direct Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    required
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value)}
+                    placeholder="+1-555-0199"
+                    className="w-full rounded-xl border border-[#797279] bg-white px-3 py-2 text-xs text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[#171317]">
+                    Alternate Phone (optional)
+                  </label>
+                  <input
+                    type="tel"
+                    value={alternatePhone}
+                    onChange={(e) => setAlternatePhone(e.target.value)}
+                    placeholder="Backup contact number"
+                    className="w-full rounded-xl border border-[#797279] bg-white px-3 py-2 text-xs text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[#171317]">
+                  Landmark / Floor / Gate Code (optional)
+                </label>
+                <input
+                  type="text"
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                  placeholder="Near Metro Exit 2, 4th floor, Gate #4821"
+                  className="w-full rounded-xl border border-[#797279] bg-white px-3.5 py-2 text-xs text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-[#171317]">Preferred Contact</p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(['CALL', 'WHATSAPP', 'SMS'] as const).map((ch) => (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => setPreferredContact(ch)}
+                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                          preferredContact === ch
+                            ? 'border-[#2244FF] bg-[#ECEFFF] text-[#1834D9]'
+                            : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#EFECE9]'
+                        }`}
+                      >
+                        {ch === 'WHATSAPP' ? 'WhatsApp' : ch === 'SMS' ? 'SMS' : 'Call'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-xs font-semibold text-[#171317]">Ticket SLA Window</p>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {(
+                      [
+                        { id: 'STANDARD', label: 'Std · 24h' },
+                        { id: 'URGENT', label: 'Urg · 6h' },
+                        { id: 'EMERGENCY', label: 'Emg · 2h' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSlaPriority(opt.id)}
+                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
+                          slaPriority === opt.id
+                            ? opt.id === 'EMERGENCY'
+                              ? 'border-[#C2183A] bg-[#FFF0F3] text-[#C2183A]'
+                              : opt.id === 'URGENT'
+                                ? 'border-[#A86207] bg-[#FEF6E6] text-[#854D0E]'
+                                : 'border-[#2244FF] bg-[#ECEFFF] text-[#1834D9]'
+                            : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#EFECE9]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div>

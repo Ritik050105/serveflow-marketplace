@@ -92,10 +92,10 @@ function ReelCard({ item }: { item: MotionGalleryItem }) {
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#120813]/90 via-[#120813]/25 to-transparent" />
       <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3">
-        <span className="rounded-md bg-[#120813]/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#F9F8F6] backdrop-blur-sm">
+        <span className="rounded-md bg-[#120813]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#F9F8F6]">
           {item.category}
         </span>
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition-transform duration-300 group-hover:rotate-12 group-hover:bg-[#2244FF]">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#120813]/70 text-white transition-transform duration-300 group-hover:rotate-12 group-hover:bg-[#2244FF]">
           <ArrowUpRight className="h-3.5 w-3.5" />
         </span>
       </div>

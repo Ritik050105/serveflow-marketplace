@@ -1138,47 +1138,55 @@
 }
 
 /* ============================================================================
-   AWWWARDS FLUID BLEND CURSOR, AMBIENT SPOTLIGHT & STARTUP SPLASH ANIMATION
+   ZERO-LAG COMPOSITOR CURSOR & STARTUP SPLASH ANIMATION
    ============================================================================ */
-.mender-ambient-spotlight {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    420px circle at var(--cursor-x, 50%) var(--cursor-y, 50%),
-    rgba(34, 68, 255, 0.065),
-    transparent 68%
-  );
-}
-
-:root[data-theme="midnight"] .mender-ambient-spotlight {
-  background: radial-gradient(
-    440px circle at var(--cursor-x, 50%) var(--cursor-y, 50%),
-    rgba(245, 190, 59, 0.09),
-    transparent 70%
-  );
-}
-
-.mender-orbit-pill {
+.mender-fast-ring {
   position: fixed;
   top: 0;
   left: 0;
-  padding: 4px 10px;
+  width: 28px;
+  height: 28px;
   border-radius: 9999px;
-  border: 1px solid rgba(42, 18, 40, 0.2);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.2;
-  white-space: nowrap;
+  border: 1.5px solid rgba(34, 68, 255, 0.55);
   opacity: 0;
   pointer-events: none;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 24px -10px rgba(18, 8, 19, 0.28);
-  transition: opacity 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
   will-change: transform, opacity;
-  z-index: 10001;
+  transition: border-color 0.16s ease, opacity 0.18s ease;
+}
+
+.mender-fast-ring[data-hover="true"] {
+  border-color: rgba(42, 18, 40, 0.85);
+}
+
+.mender-fast-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #2244ff;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition: opacity 0.16s ease;
+}
+
+:root[data-theme="midnight"] .mender-fast-ring {
+  border-color: rgba(245, 190, 59, 0.65);
+}
+
+:root[data-theme="midnight"] .mender-fast-ring[data-hover="true"] {
+  border-color: #c084fc;
+}
+
+:root[data-theme="midnight"] .mender-fast-dot {
+  background: #f5be3b;
+}
+
+.marquee-mask {
+  content-visibility: auto;
+  contain-intrinsic-size: 400px;
 }
 
 /* Startup Splash Curtain Intro (plays once per browser session) */

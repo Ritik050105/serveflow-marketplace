@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { BookingStatus, Prisma, Role } from '@prisma/client';
+import { BookingStatus, ContactChannel, Prisma, Role, TicketPriority } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
@@ -14,9 +14,24 @@ import {
 
 const router = Router();
 
+const SLA_HOURS_BY_PRIORITY: Record<TicketPriority, number> = {
+  STANDARD: 24,
+  URGENT: 6,
+  EMERGENCY: 2,
+};
+
+function computeSlaDueAt(priority: TicketPriority): Date {
+  return new Date(Date.now() + SLA_HOURS_BY_PRIORITY[priority] * 60 * 60 * 1000);
+}
+
 const createBookingSchema = z.object({
   serviceId: z.string().uuid('Valid serviceId is required'),
   address: z.string().trim().min(5, 'Address must be at least 5 characters').max(250),
+  landmark: z.string().trim().max(160).optional(),
+  contactPhone: z.string().trim().min(7, 'Enter a valid contact phone number').max(25).optional(),
+  alternatePhone: z.string().trim().max(25).optional(),
+  preferredContact: z.nativeEnum(ContactChannel).optional().default(ContactChannel.CALL),
+  slaPriority: z.nativeEnum(TicketPriority).optional().default(TicketPriority.STANDARD),
   notes: z.string().trim().max(500).optional(),
   scheduledDate: z.string().trim(),
   timeSlot: z.string().trim(),
@@ -86,7 +101,7 @@ export async function transitionBookingStatus(
 
       return tx.booking.update({
         where: { id: bookingId },
-        data: { status: BookingStatus.CANCELLED },
+        data: { status: BookingStatus.CANCELLED, resolvedAt: new Date() },
         include: bookingInclude,
       });
     }
@@ -151,7 +166,10 @@ export async function transitionBookingStatus(
 
     return tx.booking.update({
       where: { id: bookingId },
-      data: { status: targetStatus },
+      data: {
+        status: targetStatus,
+        ...(targetStatus === BookingStatus.COMPLETED ? { resolvedAt: new Date() } : {}),
+      },
       include: bookingInclude,
     });
   });
@@ -205,11 +223,24 @@ router.post('/', authenticate, requireRole(Role.CUSTOMER), async (req, res, next
         );
       }
 
+      const customerRecord = await tx.user.findUnique({
+        where: { id: req.user!.id },
+        select: { phone: true },
+      });
+
+      const resolvedPhone = body.contactPhone || customerRecord?.phone || null;
+
       return tx.booking.create({
         data: {
           customerId: req.user!.id,
           serviceId: body.serviceId,
           address: body.address,
+          landmark: body.landmark || null,
+          contactPhone: resolvedPhone,
+          alternatePhone: body.alternatePhone || null,
+          preferredContact: body.preferredContact,
+          slaPriority: body.slaPriority,
+          slaDueAt: computeSlaDueAt(body.slaPriority),
           notes: body.notes ?? null,
           scheduledDate: body.scheduledDate,
           timeSlot: body.timeSlot,

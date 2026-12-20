@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { PortalShell } from '@/components/PortalShell';
 import { BookingStatusBadge } from '@/components/StatusBadge';
+import { SlaBadge } from '@/components/SlaBadge';
 import { apiRequest, ApiError } from '@/lib/api';
 import type { BookingItem, BookingStatus } from '@/lib/types';
 
@@ -419,7 +420,15 @@ export default function CustomerMyBookingsPage() {
                       </span>
                       <h3 className="mt-1 text-base font-bold text-[#171317]">{b.service.name}</h3>
                     </div>
-                    <BookingStatusBadge status={b.status} />
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <BookingStatusBadge status={b.status} />
+                      <SlaBadge
+                        slaPriority={b.slaPriority}
+                        slaDueAt={b.slaDueAt}
+                        resolvedAt={b.resolvedAt}
+                        status={b.status}
+                      />
+                    </div>
                   </div>
 
                   <div className="spec-grid mt-3 grid-cols-2">

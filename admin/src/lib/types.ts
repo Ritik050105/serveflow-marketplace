@@ -1,6 +1,8 @@
 export type Role = 'CUSTOMER' | 'PROVIDER' | 'ADMIN';
 export type ProviderStatus = 'PENDING' | 'APPROVED' | 'SUSPENDED';
 export type BookingStatus = 'PENDING' | 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+export type ContactChannel = 'CALL' | 'WHATSAPP' | 'SMS';
+export type TicketPriority = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface User {
   id: string;
@@ -78,10 +80,17 @@ export interface BookingItem {
   providerId: string | null;
   serviceId: string;
   address: string;
+  landmark?: string | null;
+  contactPhone?: string | null;
+  alternatePhone?: string | null;
+  preferredContact?: ContactChannel;
   notes: string | null;
   scheduledDate: string;
   timeSlot: string;
   status: BookingStatus;
+  slaPriority?: TicketPriority;
+  slaDueAt?: string | null;
+  resolvedAt?: string | null;
   totalPrice: number;
   createdAt: string;
   service: {
