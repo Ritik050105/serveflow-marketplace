@@ -3,6 +3,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api';
 const LEGACY_TOKEN_KEY = 'serveflow_admin_token';
 const USER_KEY = 'serveflow_admin_user';
 const CSRF_COOKIE_NAME = 'mender_csrf';
+const CSRF_FALLBACK_KEY = 'mender_csrf_fallback';
 
 // Bounded in-memory GET cache with TTL & automatic mutation invalidation
 interface CacheEntry {
@@ -68,6 +69,7 @@ export function clearAuthSession(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(LEGACY_TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
+  sessionStorage.removeItem(CSRF_FALLBACK_KEY);
   clearApiCache();
 }
 
@@ -130,7 +132,9 @@ export async function apiRequest<T>(
   };
 
   if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
-    let csrf = readCsrfCookie();
+    let csrf =
+      readCsrfCookie() ??
+      (typeof window !== 'undefined' ? sessionStorage.getItem(CSRF_FALLBACK_KEY) : null);
     if (!csrf && !path.includes('/auth/login') && !path.includes('/auth/register')) {
       const csrfRes = await fetch(`${API_BASE}/auth/csrf`, {
         method: 'GET',
@@ -138,6 +142,9 @@ export async function apiRequest<T>(
       }).catch(() => null);
       const csrfJson = csrfRes ? await csrfRes.json().catch(() => null) : null;
       csrf = readCsrfCookie() ?? csrfJson?.csrfToken ?? null;
+      if (csrf && typeof window !== 'undefined') {
+        sessionStorage.setItem(CSRF_FALLBACK_KEY, csrf);
+      }
     }
     if (csrf) {
       headers['X-CSRF-Token'] = csrf;
@@ -151,6 +158,15 @@ export async function apiRequest<T>(
   });
 
   const data = await res.json().catch(() => ({}));
+
+  if (
+    res.ok &&
+    typeof window !== 'undefined' &&
+    data &&
+    typeof (data as { csrfToken?: unknown }).csrfToken === 'string'
+  ) {
+    sessionStorage.setItem(CSRF_FALLBACK_KEY, (data as { csrfToken: string }).csrfToken);
+  }
 
   if (!res.ok) {
     if (

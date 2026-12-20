@@ -33,7 +33,7 @@ export function generateCsrfToken(): string {
 function baseCookieOptions(httpOnly: boolean): CookieOptions {
   return {
     httpOnly,
-    sameSite: 'lax',
+    sameSite: env.cookieSecure ? 'none' : 'lax',
     secure: env.cookieSecure,
     path: '/',
     maxAge: env.sessionMaxAgeMs,
@@ -54,15 +54,16 @@ export function setAuthCookies(res: Response, jwtToken: string): string {
 }
 
 export function clearAuthCookies(res: Response): void {
+  const sameSite = env.cookieSecure ? 'none' : 'lax';
   res.clearCookie(SESSION_COOKIE_NAME, {
     httpOnly: true,
-    sameSite: 'lax',
+    sameSite,
     secure: env.cookieSecure,
     path: '/',
   });
   res.clearCookie(CSRF_COOKIE_NAME, {
     httpOnly: false,
-    sameSite: 'lax',
+    sameSite,
     secure: env.cookieSecure,
     path: '/',
   });

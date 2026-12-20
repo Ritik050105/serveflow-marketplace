@@ -38,6 +38,14 @@ export default function UnifiedLoginPage() {
   const [nextPath, setNextPath] = useState<string | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberDevice, setRememberDevice] = useState(true);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedEmail = localStorage.getItem('mender_remembered_email');
+      if (savedEmail) setEmail(savedEmail);
+    }
+  }, []);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -81,6 +89,11 @@ export default function UnifiedLoginPage() {
       });
 
       setAuthSession(data.user);
+      if (rememberDevice) {
+        localStorage.setItem('mender_remembered_email', email.trim());
+      } else {
+        localStorage.removeItem('mender_remembered_email');
+      }
       window.dispatchEvent(new Event('serveflow-auth-changed'));
       router.replace(nextPath ?? routeForRole(data.user.role));
     } catch (err) {
@@ -232,6 +245,18 @@ export default function UnifiedLoginPage() {
               </div>
             </div>
 
+            <div className="flex items-center justify-between pt-0.5">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#473F47]">
+                <input
+                  type="checkbox"
+                  checked={rememberDevice}
+                  onChange={(e) => setRememberDevice(e.target.checked)}
+                  className="h-3.5 w-3.5 rounded border-[#797279] accent-[#2244FF]"
+                />
+                Remember this device (30 days)
+              </label>
+            </div>
+
             <button
               type="submit"
               disabled={loading}
@@ -243,34 +268,36 @@ export default function UnifiedLoginPage() {
             </button>
           </form>
 
-          <div className="mt-5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#625A62]">
-              Quick Demo Credentials
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('CUSTOMER')}
-                className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
-              >
-                Customer
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('PROVIDER')}
-                className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
-              >
-                Provider
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('ADMIN')}
-                className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
-              >
-                Admin
-              </button>
+          {process.env.NODE_ENV !== 'production' && (
+            <div className="mt-5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-[#625A62]">
+                Quick Demo Credentials
+              </p>
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  onClick={() => fillDemo('CUSTOMER')}
+                  className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
+                >
+                  Customer
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemo('PROVIDER')}
+                  className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
+                >
+                  Provider
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemo('ADMIN')}
+                  className="btn-press rounded-lg border border-[#DBD6D0] bg-white px-2 py-1.5 text-xs font-semibold text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3] hover:text-[#2A1228]"
+                >
+                  Admin
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="mt-5 flex items-center justify-between border-t border-[#DBD6D0] pt-4 text-xs">
             <span className="text-[#473F47]">New to Mender?</span>
