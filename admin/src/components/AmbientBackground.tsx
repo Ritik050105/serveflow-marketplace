@@ -78,23 +78,23 @@ export function AmbientBackground({
 
       <div
         aria-hidden="true"
+        style={{ contain: 'strict', transform: 'translateZ(0)' }}
         className={`ambient-layer-root pointer-events-none fixed inset-0 z-0 overflow-hidden select-none ${
           variant === 'admin' ? 'bg-blueprint-grid-subtle' : 'bg-dot-grid'
         } ${className}`}
       >
-        {/* L1 & L2: Render luminous motion orbs & signal trace only on Hero landing for zero-lag subpages */}
-        {variant === 'hero' && (
-          <>
-            <div className="ambient-wash-aubergine absolute -left-32 -top-36 h-[540px] w-[540px] rounded-full" />
-            <div className="ambient-wash-cobalt absolute right-[-110px] top-12 h-[500px] w-[500px] rounded-full" />
-            <div className="ambient-wash-chalk absolute bottom-[-160px] left-1/4 h-[460px] w-[680px] rounded-full" />
+        {/* L1 & L2: GPU-composited motion orbs & signal trace (isolated via contain: strict for 60fps zero-lag) */}
+        <div className="ambient-wash-aubergine absolute -left-32 -top-36 h-[540px] w-[540px] rounded-full" style={{ willChange: 'transform' }} />
+        <div className="ambient-wash-cobalt absolute right-[-110px] top-12 h-[500px] w-[500px] rounded-full" style={{ willChange: 'transform' }} />
+        <div className="ambient-wash-chalk absolute bottom-[-160px] left-1/4 h-[460px] w-[680px] rounded-full" style={{ willChange: 'transform' }} />
 
-            <svg
-              className="ambient-drift-x absolute inset-0 h-full w-full"
-              xmlns="http://www.w3.org/2000/svg"
-              preserveAspectRatio="none"
-              viewBox="0 0 1440 900"
-            >
+        <svg
+          className="ambient-drift-x absolute inset-0 h-full w-full"
+          style={{ willChange: 'transform' }}
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+          viewBox="0 0 1440 900"
+        >
               <path
                 d="M0 165 H420 L480 225 H1440"
                 fill="none"
@@ -139,12 +139,8 @@ export function AmbientBackground({
                 strokeDasharray="3 12"
               />
             </svg>
-          </>
-        )}
 
-        {/* L3: Rotating Architectural Compass & Floating Wireframe Gable Prism (Hero landing only for instant subpage loads) */}
-        {variant === 'hero' && (
-          <>
+        {/* L3: Rotating Architectural Compass & Floating Wireframe Gable Prism */}
             <svg
               viewBox="0 0 460 460"
               fill="none"
@@ -201,8 +197,6 @@ export function AmbientBackground({
               <path d="M90 22V92M90 92L152 58M90 92L28 58M90 92V162" stroke={strokePrimary} strokeWidth="1.2" />
               <circle cx="90" cy="92" r="4" fill={strokeGold} />
             </svg>
-          </>
-        )}
 
         {/* L4: Hero Architectural Floorplan Contours */}
         {variant === 'hero' && (
