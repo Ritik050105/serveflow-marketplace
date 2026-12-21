@@ -650,7 +650,7 @@ export default function AdminOverviewPage() {
               <div className="tactile-well flex flex-col justify-between rounded-xl p-3.5">
                 <p className="text-[11px] font-medium text-[#625A62]">Avg Completed Ticket</p>
                 <p className="mt-1 text-xl font-bold text-[#171317] tabular-nums">
-                  $
+                  ₹
                   {(metrics.bookingsByStatus.COMPLETED ?? 0) > 0
                     ? Math.round(metrics.completedRevenue / (metrics.bookingsByStatus.COMPLETED ?? 1))
                     : 0}
