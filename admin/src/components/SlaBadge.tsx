@@ -15,7 +15,7 @@ function formatRemaining(ms: number): string {
   const absMins = Math.floor(Math.abs(ms) / 60_000);
   const h = Math.floor(absMins / 60);
   const m = absMins % 60;
-  if (h > 0) return `${h}h ₹${m}m`;
+  if (h > 0) return `${h}h ${m}m`;
   return `${Math.max(1, m)}m`;
 }
 
@@ -52,7 +52,7 @@ export function SlaBadge({
     const onTime = closedMs <= dueMs;
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ₹${
+        className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-semibold ${
           onTime
             ? 'border-[#B5DBD0] bg-[#E9F5F1] text-[#0F5C48]'
             : 'border-[#F5C2CD] bg-[#FFF0F3] text-[#C2183A]'
@@ -77,7 +77,7 @@ export function SlaBadge({
   const atRisk = remainingMs < 2 * 60 * 60 * 1000;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono-num text-[10px] font-semibold ₹${
+      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono-num text-[10px] font-semibold ${
         atRisk
           ? 'border-[#EAD09C] bg-[#FEF6E6] text-[#854D0E]'
           : 'border-[#BFCBFF] bg-[#ECEFFF] text-[#1834D9]'

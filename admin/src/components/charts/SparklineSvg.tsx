@@ -27,13 +27,13 @@ export function SparklineSvg({
     })
     .join(' ');
 
-  const areaPoints = `2,${height} ₹${points} ₹${width - 2},${height}`;
+  const areaPoints = `2,${height} ${points} ${width - 2},${height}`;
 
   return (
     <svg
       width={width}
       height={height}
-      viewBox={`0 0 ₹${width} ₹${height}`}
+      viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={label}
       className="shrink-0 overflow-visible"

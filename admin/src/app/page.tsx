@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Award,
-  BadgeDollarSign,
+  BadgeIndianRupee,
   Briefcase,
   CalendarCheck,
   CheckCircle2,
@@ -128,7 +128,7 @@ const PROTECTION_TIERS = [
     description:
       'Quoted base labor locks at checkout; optional hardware replacements require explicit customer sign-off.',
     tag: 'Price Protected',
-    icon: BadgeDollarSign,
+    icon: BadgeIndianRupee,
   },
   {
     tier: 'TIER 06',
@@ -258,7 +258,7 @@ export default function MenderLandingPage() {
 
                   {currentUser?.role === 'PROVIDER' && (
                     <span
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[11px] font-semibold ₹${
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
                         currentUser.providerStatus === 'APPROVED'
                           ? 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228]'
                           : currentUser.providerStatus === 'SUSPENDED'
@@ -393,7 +393,7 @@ export default function MenderLandingPage() {
               <div className="grid grid-cols-1 gap-2.5 border-t border-[#DBD6D0] pt-5 sm:grid-cols-3">
                 <div className="flex items-start gap-2.5 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] p-3">
                   <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#BFCBFF] bg-[#ECEFFF] text-[#2244FF]">
-                    <BadgeDollarSign className="h-4 w-4" />
+                    <BadgeIndianRupee className="h-4 w-4" />
                   </span>
                   <div>
                     <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#625A62]">
@@ -564,7 +564,7 @@ export default function MenderLandingPage() {
               {[1, 2, 3, 4, 5].map((i) => (
                 <div
                   key={i}
-                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DBD6D0] ₹${
+                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DBD6D0] ${
                     i === 1 ? 'sm:col-span-2 lg:col-span-2' : ''
                   }`}
                 />
@@ -596,7 +596,7 @@ export default function MenderLandingPage() {
                     href={cardActionMeta.href}
                     data-cursor="OPEN"
                     style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                    className={`editorial-card bento-card-interactive card-spotlight animate-fade-up group overflow-hidden rounded-2xl ₹${
+                    className={`editorial-card bento-card-interactive card-spotlight animate-fade-up group overflow-hidden rounded-2xl ${
                       isSpotlight
                         ? 'sm:col-span-2 sm:grid sm:grid-cols-12 lg:col-span-2'
                         : 'flex flex-col justify-between'
@@ -611,7 +611,7 @@ export default function MenderLandingPage() {
                     >
                       <img
                         src={getServiceImage(svc.name, svc.category)}
-                        alt={`${svc.name} — ₹${svc.category}`}
+                        alt={`${svc.name} — ${svc.category}`}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -987,7 +987,7 @@ export default function MenderLandingPage() {
                   >
                     <span className="text-sm font-bold text-[#171317]">{faq.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#2A1228] transition-transform duration-200 ₹${
+                      className={`h-4 w-4 shrink-0 text-[#2A1228] transition-transform duration-200 ${
                         isOpen ? 'rotate-180 text-[#2244FF]' : ''
                       }`}
                     />

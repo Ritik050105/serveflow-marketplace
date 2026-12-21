@@ -219,7 +219,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setRole('CUSTOMER')}
-                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ₹${
+                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${
                   role === 'CUSTOMER'
                     ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
                     : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'
@@ -231,7 +231,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setRole('PROVIDER')}
-                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ₹${
+                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${
                   role === 'PROVIDER'
                     ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
                     : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'

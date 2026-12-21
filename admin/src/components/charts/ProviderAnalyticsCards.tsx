@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Award, CheckCircle2, Clock, DollarSign, Star } from 'lucide-react';
+import { Award, CheckCircle2, Clock, IndianRupee, Star } from 'lucide-react';
 import type { BookingItem } from '@/lib/types';
 
 interface ProviderAnalyticsCardsProps {
@@ -63,7 +63,7 @@ export function ProviderAnalyticsCards({
             </p>
           </div>
           <span className="inline-flex items-center gap-1 rounded-lg border border-[#CDB8CB] bg-[#F4EDF3] px-2.5 py-1 text-xs font-bold text-[#1834D9] tabular-nums">
-            <DollarSign className="h-3.5 w-3.5" />
+            <IndianRupee className="h-3.5 w-3.5" />
             ₹${earnedTotal} Earned
           </span>
         </div>
@@ -75,17 +75,17 @@ export function ProviderAnalyticsCards({
               <>
                 <div
                   className="h-full bg-[#2244FF] transition-[width] duration-500"
-                  style={{ width: `${(earnedTotal / grandTotal) * 100}%` }}
+                  style={{ width: `₹${(earnedTotal / grandTotal) * 100}%` }}
                   title={`Earned: ₹${earnedTotal}`}
                 />
                 <div
                   className="h-full bg-[#2A1228] transition-[width] duration-500"
-                  style={{ width: `${(scheduledPipeline / grandTotal) * 100}%` }}
+                  style={{ width: `₹${(scheduledPipeline / grandTotal) * 100}%` }}
                   title={`Scheduled: ₹${scheduledPipeline}`}
                 />
                 <div
                   className="h-full bg-[#A86207] transition-[width] duration-500"
-                  style={{ width: `${(openPoolTotal / grandTotal) * 100}%` }}
+                  style={{ width: `₹${(openPoolTotal / grandTotal) * 100}%` }}
                   title={`Open Pool: ₹${openPoolTotal}`}
                 />
               </>
@@ -139,7 +139,7 @@ export function ProviderAnalyticsCards({
               return (
                 <div
                   key={slot}
-                  className={`rounded-xl border p-2 text-center text-[10px] transition ₹${
+                  className={`rounded-xl border p-2 text-center text-[10px] transition ${
                     slotActive > 0
                       ? 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228]'
                       : slotIncoming > 0
@@ -186,7 +186,7 @@ export function ProviderAnalyticsCards({
                 stroke="var(--chart-2)"
                 strokeWidth="10"
                 strokeLinecap="round"
-                strokeDasharray={`${strokeDash} ₹${circumference}`}
+                strokeDasharray={`${strokeDash} ${circumference}`}
                 style={{ transition: 'stroke-dasharray 0.5s ease' }}
               />
             </svg>

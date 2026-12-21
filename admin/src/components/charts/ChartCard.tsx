@@ -18,7 +18,7 @@ export function ChartCard({
   className = '',
 }: ChartCardProps) {
   return (
-    <div className={`bento-card rounded-2xl p-5 ₹${className}`}>
+    <div className={`bento-card rounded-2xl p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
         <div>
           <h2 className="font-display text-sm font-bold text-[#171317]">{title}</h2>

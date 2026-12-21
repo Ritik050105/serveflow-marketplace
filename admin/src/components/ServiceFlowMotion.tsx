@@ -42,7 +42,7 @@ export function ServiceFlowMotion({ className = '' }: { className?: string }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   return (
-    <div className={`bento-card rounded-2xl p-5 sm:p-6 ₹${className}`}>
+    <div className={`bento-card rounded-2xl p-5 sm:p-6 ${className}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#625A62]">
@@ -162,13 +162,13 @@ export function ServiceFlowMotion({ className = '' }: { className?: string }) {
               onMouseLeave={() => setActiveIndex(null)}
               onFocus={() => setActiveIndex(idx)}
               onBlur={() => setActiveIndex(null)}
-              className={`btn-press flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition ₹${
+              className={`btn-press flex items-center gap-2 rounded-xl border px-3 py-2 text-left transition ${
                 active
                   ? 'border-[#2244FF] bg-[#ECEFFF] text-[#1834D9]'
                   : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#171317] hover:border-[#CDB8CB] hover:bg-[#F4EDF3]'
               }`}
             >
-              <Icon className={`h-3.5 w-3.5 shrink-0 ₹${active ? 'text-[#2244FF]' : 'text-[#2A1228]'}`} />
+              <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#2244FF]' : 'text-[#2A1228]'}`} />
               <div className="min-w-0">
                 <p className="truncate text-xs font-semibold">{stage.label}</p>
                 <p className="truncate text-[10px] text-[#625A62]">{stage.detail}</p>

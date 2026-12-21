@@ -115,13 +115,13 @@ function formatTimePart(hhmm: string): string {
   const m = Number(mStr);
   const suffix = h >= 12 ? 'PM' : 'AM';
   const hour12 = h % 12 === 0 ? 12 : h % 12;
-  return `${hour12}:${String(m).padStart(2, '0')} ₹${suffix}`;
+  return `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
 function formatSlotLabel(slot: string): string {
   const parts = slot.split('-');
   if (parts.length !== 2) return slot;
-  return `${formatTimePart(parts[0])} – ₹${formatTimePart(parts[1])}`;
+  return `${formatTimePart(parts[0])} – ${formatTimePart(parts[1])}`;
 }
 
 export default function CustomerExplorePage() {
@@ -431,7 +431,7 @@ export default function CustomerExplorePage() {
       setPreferredContact('CALL');
       setSlaPriority('STANDARD');
       setNotes('');
-      setToast(`Booking requested for "₹${bookedName}". Track SLA & status in My Bookings.`);
+      setToast(`Booking requested for "${bookedName}". Track SLA & status in My Bookings.`);
       refreshCustomerBookings();
     } catch (err) {
       setModalError(err instanceof ApiError ? err.message : 'Unable to create booking.');
@@ -447,7 +447,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/login?next=/explore"
-          className={`btn-press btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#2244FF] ₹${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#1834D9] active:bg-[#1228B3]`}
+          className={`btn-press btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#2244FF] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#1834D9] active:bg-[#1228B3]`}
         >
           <LogIn className="h-3.5 w-3.5" />
           Sign in to Book
@@ -459,7 +459,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/provider"
-          className={`btn-press btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#2A1228] ₹${pad} text-xs font-semibold text-[#F9F8F6] shadow-xs hover:bg-[#170816] active:bg-[#170816]`}
+          className={`btn-press btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#2A1228] ${pad} text-xs font-semibold text-[#F9F8F6] shadow-xs hover:bg-[#170816] active:bg-[#170816]`}
         >
           <Briefcase className="h-3.5 w-3.5 text-[#F5BE3B]" />
           Open Workbench
@@ -471,7 +471,7 @@ export default function CustomerExplorePage() {
       return (
         <Link
           href="/services"
-          className={`btn-press btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#2A1228] ₹${pad} text-xs font-semibold text-[#F9F8F6] shadow-xs hover:bg-[#170816] active:bg-[#170816]`}
+          className={`btn-press btn-sheen inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl border border-transparent bg-[#2A1228] ${pad} text-xs font-semibold text-[#F9F8F6] shadow-xs hover:bg-[#170816] active:bg-[#170816]`}
         >
           <Settings2 className="h-3.5 w-3.5 text-[#F5BE3B]" />
           Manage in Admin
@@ -484,7 +484,7 @@ export default function CustomerExplorePage() {
       <button
         type="button"
         onClick={() => openBookingModal(svc)}
-        className={`btn-press btn-sheen whitespace-nowrap rounded-xl border border-transparent bg-[#2244FF] ₹${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#1834D9] active:bg-[#1228B3]`}
+        className={`btn-press btn-sheen whitespace-nowrap rounded-xl border border-transparent bg-[#2244FF] ${pad} text-xs font-semibold text-white shadow-xs hover:bg-[#1834D9] active:bg-[#1228B3]`}
       >
         {hasActive ? 'Book Another' : 'Select Slot'}
       </button>
@@ -589,7 +589,7 @@ export default function CustomerExplorePage() {
                 type="button"
                 key={cat}
                 onClick={() => setCategory(cat)}
-                className={`btn-press group inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ₹${
+                className={`btn-press group inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   isSelected
                     ? 'border-[#2A1228] bg-[#F4EDF3] text-[#2A1228] ring-1 ring-[#2A1228]'
                     : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#171317] hover:bg-[#E3DFDA]/70'
@@ -662,7 +662,7 @@ export default function CustomerExplorePage() {
                   <div className="relative h-36 w-full overflow-hidden bg-[#EFECE9]">
                     <img
                       src={getServiceImage(svc.name, svc.category)}
-                      alt={`${svc.name} — ₹${svc.category}`}
+                      alt={`${svc.name} — ${svc.category}`}
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -814,7 +814,7 @@ export default function CustomerExplorePage() {
               <div className="relative h-40 w-full overflow-hidden rounded-xl border border-[#DBD6D0] bg-[#EFECE9]">
                 <img
                   src={getServiceImage(detailService.name, detailService.category)}
-                  alt={`${detailService.name} — ₹${detailService.category}`}
+                  alt={`${detailService.name} — ${detailService.category}`}
                   className="h-full w-full object-cover"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#170816]/55 via-transparent to-transparent" />
@@ -1071,7 +1071,7 @@ export default function CustomerExplorePage() {
                     {bookingSpec.warrantyDays}-day guarantee
                   </span>
                   <ChevronDown
-                    className={`h-3.5 w-3.5 text-[#473F47] transition-transform duration-200 ₹${
+                    className={`h-3.5 w-3.5 text-[#473F47] transition-transform duration-200 ${
                       bookingPrepOpen ? 'rotate-180' : ''
                     }`}
                   />
@@ -1119,7 +1119,7 @@ export default function CustomerExplorePage() {
                         type="button"
                         key={d.iso}
                         onClick={() => setScheduledDate(d.iso)}
-                        className={`btn-press rounded-xl border py-2 text-center ₹${
+                        className={`btn-press rounded-xl border py-2 text-center ${
                           scheduledDate === d.iso
                             ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
                             : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#171317] hover:bg-[#E3DFDA]'
@@ -1149,7 +1149,7 @@ export default function CustomerExplorePage() {
                         key={slot}
                         disabled={isPast}
                         onClick={() => setTimeSlot(slot)}
-                        className={`btn-press flex flex-col items-center justify-center rounded-xl border px-2.5 py-2 text-xs font-semibold ₹${
+                        className={`btn-press flex flex-col items-center justify-center rounded-xl border px-2.5 py-2 text-xs font-semibold ${
                           isPast
                             ? 'cursor-not-allowed border-[#DBD6D0] bg-[#EFECE9] text-[#625A62]'
                             : timeSlot === slot
@@ -1277,7 +1277,7 @@ export default function CustomerExplorePage() {
                         key={ch}
                         type="button"
                         onClick={() => setPreferredContact(ch)}
-                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ₹${
+                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
                           preferredContact === ch
                             ? 'border-[#2244FF] bg-[#ECEFFF] text-[#1834D9]'
                             : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#EFECE9]'
@@ -1303,7 +1303,7 @@ export default function CustomerExplorePage() {
                         key={opt.id}
                         type="button"
                         onClick={() => setSlaPriority(opt.id)}
-                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ₹${
+                        className={`rounded-lg border px-2 py-1.5 text-[11px] font-semibold transition ${
                           slaPriority === opt.id
                             ? opt.id === 'EMERGENCY'
                               ? 'border-[#C2183A] bg-[#FFF0F3] text-[#C2183A]'

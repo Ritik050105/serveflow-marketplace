@@ -278,13 +278,13 @@ function AdminServicesContent() {
           method: 'PATCH',
           body: JSON.stringify(payload),
         });
-        setToast(`Updated "₹${payload.name}"`);
+        setToast(`Updated "${payload.name}"`);
       } else {
         await apiRequest('/services', {
           method: 'POST',
           body: JSON.stringify(payload),
         });
-        setToast(`Created "₹${payload.name}"`);
+        setToast(`Created "${payload.name}"`);
       }
 
       setModalOpen(false);
@@ -304,7 +304,7 @@ function AdminServicesContent() {
         method: 'PATCH',
         body: JSON.stringify({ isActive: !svc.isActive }),
       });
-      setToast(`${svc.name} is now ₹${!svc.isActive ? 'active' : 'archived'}.`);
+      setToast(`${svc.name} is now ${!svc.isActive ? 'active' : 'archived'}.`);
       await loadServices();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to update service status.');
@@ -324,14 +324,14 @@ function AdminServicesContent() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <div className="inline-flex rounded-xl border border-[#DBD6D0] bg-[#FFFFFF] p-0.5">
             <button
               onClick={() => setViewMode('grid')}
               aria-label="Grid view"
-              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
+              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
                 viewMode === 'grid'
                   ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                   : 'text-[#473F47] hover:bg-[#EFECE9] hover:text-[#171317]'
@@ -342,7 +342,7 @@ function AdminServicesContent() {
             <button
               onClick={() => setViewMode('table')}
               aria-label="Table view"
-              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
+              className={`rounded-lg p-1.5 transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
                 viewMode === 'table'
                   ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                   : 'text-[#473F47] hover:bg-[#EFECE9] hover:text-[#171317]'
@@ -438,7 +438,7 @@ function AdminServicesContent() {
               <button
                 key={item.key}
                 onClick={() => setStatusFilter(item.key)}
-                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
+                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
                   statusFilter === item.key
                     ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                     : 'text-[#473F47] hover:bg-[#EFECE9] hover:text-[#171317]'
@@ -474,7 +474,7 @@ function AdminServicesContent() {
           <button
             key={cat}
             onClick={() => setCategoryFilter(cat)}
-            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
+            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
               categoryFilter === cat
                 ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                 : 'border border-[#DBD6D0] bg-[#FFFFFF] text-[#473F47] hover:bg-[#F4EDF3] hover:text-[#2A1228]'
@@ -507,7 +507,7 @@ function AdminServicesContent() {
               <div
                 key={svc.id}
                 style={{ animationDelay: `${Math.min(idx * 35, 210)}ms` }}
-                className={`animate-fade-up flex flex-col justify-between rounded-2xl border border-[#DBD6D0] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)] transition hover:-translate-y-0.5 hover:border-[#2A1228]/35 hover:shadow-md ₹${
+                className={`animate-fade-up flex flex-col justify-between rounded-2xl border border-[#DBD6D0] p-5 shadow-[0_1px_2px_rgba(30,27,24,0.04),0_4px_12px_rgba(30,27,24,0.03)] transition hover:-translate-y-0.5 hover:border-[#2A1228]/35 hover:shadow-md ${
                   svc.isActive ? 'bg-[#FFFFFF]' : 'bg-[#EFECE9]/70 opacity-90'
                 }`}
               >
@@ -517,12 +517,12 @@ function AdminServicesContent() {
                       {svc.category}
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 text-[11px] font-semibold ₹${
+                      className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
                         svc.isActive ? 'text-[#2244FF]' : 'text-[#625A62]'
                       }`}
                     >
                       <span
-                        className={`h-1.5 w-1.5 rounded-full ₹${
+                        className={`h-1.5 w-1.5 rounded-full ${
                           svc.isActive ? 'bg-[#2244FF]' : 'bg-[#797279]'
                         }`}
                       />
@@ -560,7 +560,7 @@ function AdminServicesContent() {
                       disabled={isRowBusy}
                       onClick={() => duplicateService(svc)}
                       title="Duplicate service"
-                      aria-label={`Duplicate ₹${svc.name}`}
+                      aria-label={`Duplicate ${svc.name}`}
                       className="btn-press flex items-center justify-center rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
                     >
                       <Copy className="h-3 w-3" />
@@ -568,7 +568,7 @@ function AdminServicesContent() {
                     <button
                       disabled={isRowBusy}
                       onClick={() => toggleActive(svc)}
-                      className={`btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62] ₹${
+                      className={`btn-press flex items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-2.5 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62] ${
                         svc.isActive
                           ? 'border-[#F5C2CD] bg-[#FFF0F3] text-[#C2183A] hover:bg-[#FAD6DC]'
                           : 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228] hover:bg-[#99F6E4]/60'
@@ -634,7 +634,7 @@ function AdminServicesContent() {
                       <td className="px-5 py-3 text-[#473F47] tabular-nums">{jobCount}</td>
                       <td className="px-5 py-3">
                         <span
-                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ₹${
+                          className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
                             svc.isActive
                               ? 'bg-[#F4EDF3] text-[#2A1228]'
                               : 'bg-[#EFECE9] text-[#473F47]'
@@ -662,7 +662,7 @@ function AdminServicesContent() {
                           <button
                             disabled={isRowBusy}
                             onClick={() => toggleActive(svc)}
-                            className={`btn-press inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62] ₹${
+                            className={`btn-press inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62] ${
                               svc.isActive
                                 ? 'border-[#F5C2CD] bg-[#FFF0F3] text-[#C2183A] hover:bg-[#FAD6DC]'
                                 : 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228] hover:bg-[#99F6E4]/60'

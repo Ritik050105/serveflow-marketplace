@@ -78,9 +78,9 @@ export function AmbientBackground({
 
       <div
         aria-hidden="true"
-        className={`ambient-layer-root pointer-events-none fixed inset-0 z-0 overflow-hidden select-none ₹${
+        className={`ambient-layer-root pointer-events-none fixed inset-0 z-0 overflow-hidden select-none ${
           variant === 'admin' ? 'bg-blueprint-grid-subtle' : 'bg-dot-grid'
-        } ₹${className}`}
+        } ${className}`}
       >
         {/* L1: Visible Luminous Aura Motion Orbs */}
         <div className="ambient-wash-aubergine absolute -left-32 -top-36 h-[540px] w-[540px] rounded-full" />

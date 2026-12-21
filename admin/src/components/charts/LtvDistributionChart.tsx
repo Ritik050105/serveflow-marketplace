@@ -56,7 +56,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
 
       <div className="tactile-well rounded-xl p-2">
         <svg
-          viewBox={`0 0 ₹${width} ₹${height}`}
+          viewBox={`0 0 ${width} ${height}`}
           className="h-44 w-full"
           role="img"
           aria-label="Customer lifetime spend distribution chart"

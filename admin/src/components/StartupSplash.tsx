@@ -124,7 +124,7 @@ export function StartupSplash() {
       role="dialog"
       aria-modal="true"
       aria-label="Mender introductory story video"
-      className={`mender-splash fixed inset-0 z-[11000] overflow-hidden bg-[#120813] text-[#F9F8F6] ₹${
+      className={`mender-splash fixed inset-0 z-[11000] overflow-hidden bg-[#120813] text-[#F9F8F6] ${
         phase === 'exit' ? 'mender-splash-exit' : ''
       }`}
     >
@@ -190,7 +190,7 @@ export function StartupSplash() {
               key={ch.step}
               type="button"
               onClick={() => jumpToChapter(idx)}
-              aria-label={`Jump to chapter ₹${ch.step}`}
+              aria-label={`Jump to chapter ${ch.step}`}
               className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20"
             >
               <div

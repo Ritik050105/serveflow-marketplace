@@ -22,7 +22,7 @@ export default function TooManyRequestsPage() {
       accent="amber"
       icon={<Timer className="h-7 w-7" />}
       primaryAction={{
-        label: seconds > 0 ? `Retry in ₹${seconds}s` : 'Retry Now',
+        label: seconds > 0 ? `Retry in ${seconds}s` : 'Retry Now',
         href: '/',
       }}
       secondaryAction={{ label: 'Explore Services', href: '/explore' }}
@@ -35,7 +35,7 @@ export default function TooManyRequestsPage() {
             />
           </div>
           <p className="font-mono-num text-[11px] font-semibold text-[#625A62]">
-            {seconds > 0 ? `Cooldown remaining: ₹${seconds}s` : 'Cooldown cleared — ready to continue'}
+            {seconds > 0 ? `Cooldown remaining: ${seconds}s` : 'Cooldown cleared — ready to continue'}
           </p>
         </div>
       }

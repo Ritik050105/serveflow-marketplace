@@ -182,7 +182,7 @@ export default function PrivacyPage() {
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <span
-                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ₹${
+                            className={`rounded-md px-2 py-0.5 text-[10px] font-semibold ${
                               c.category === 'Strictly Necessary'
                                 ? 'bg-[#E9F5F1] text-[#0F5C48]'
                                 : 'bg-[#ECEFFF] text-[#1834D9]'

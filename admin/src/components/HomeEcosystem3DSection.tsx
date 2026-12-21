@@ -198,7 +198,7 @@ export function HomeEcosystem3DSection() {
           <button
             type="button"
             onClick={() => setLiveSystemsActive((v) => !v)}
-            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ₹${
+            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               liveSystemsActive
                 ? 'border-[#34D399]/50 bg-[#0F5C48]/40 text-[#8EE5CB]'
                 : 'border-[#4B2748] bg-[#170816] text-[#D8C7D6] hover:bg-[#3A1B38]'
@@ -211,7 +211,7 @@ export function HomeEcosystem3DSection() {
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ₹${
+            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
               autoRotate
                 ? 'border-[#2244FF] bg-[#2244FF] text-white'
                 : 'border-[#4B2748] bg-[#170816] text-[#D8C7D6] hover:bg-[#3A1B38]'
@@ -235,7 +235,7 @@ export function HomeEcosystem3DSection() {
                 key={z.id}
                 type="button"
                 onClick={() => setActiveZone(active ? null : z.id)}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ₹${
+                className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'border border-[#F5BE3B] bg-[#F5BE3B] text-[#171317] shadow-sm'
                     : 'border border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white'
@@ -265,7 +265,7 @@ export function HomeEcosystem3DSection() {
                   key={p.id}
                   type="button"
                   onClick={() => selectPreset(p.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ₹${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
                     isSelected
                       ? 'bg-[#2244FF] text-white'
                       : 'text-[#D8C7D6] hover:text-white'
@@ -281,7 +281,7 @@ export function HomeEcosystem3DSection() {
           <div className="inline-flex items-center rounded-xl border border-[#4B2748] bg-[#170816]/90 p-0.5 text-[11px] font-semibold">
             {(
               [
-                { id: 'live', label: `Live ₹${clockReadout}`, icon: Clock },
+                { id: 'live', label: `Live ${clockReadout}`, icon: Clock },
                 { id: 'morning', label: 'AM', icon: Sunrise },
                 { id: 'afternoon', label: 'Noon', icon: Sun },
                 { id: 'dusk', label: 'Dusk', icon: Sunset },
@@ -295,7 +295,7 @@ export function HomeEcosystem3DSection() {
                   key={tm.id}
                   type="button"
                   onClick={() => setTimeMode(tm.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 transition ₹${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 transition ${
                     active
                       ? 'bg-[#F5BE3B] text-[#171317]'
                       : 'text-[#D8C7D6] hover:text-white'

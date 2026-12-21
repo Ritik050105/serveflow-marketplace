@@ -24,7 +24,7 @@ export function ToggleSwitch({
       <div className="min-w-0 flex-1">
         <label
           htmlFor={id}
-          className={`block text-xs font-semibold text-[#171317] ₹${
+          className={`block text-xs font-semibold text-[#171317] ${
             disabled ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'
           }`}
         >
@@ -42,7 +42,7 @@ export function ToggleSwitch({
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2244FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ₹${
+        className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2244FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
           checked
             ? `${trackActive} border-transparent`
             : 'border-[#DBD6D0] bg-[#E8E4DF] hover:bg-[#DBD6D0]'
@@ -50,7 +50,7 @@ export function ToggleSwitch({
       >
         <span className="sr-only">{label}</span>
         <span
-          className={`pointer-events-none inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-200 ease-out ₹${
+          className={`pointer-events-none inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-sm ring-1 ring-black/5 transition-transform duration-200 ease-out ${
             checked ? 'translate-x-5' : 'translate-x-0'
           }`}
         />

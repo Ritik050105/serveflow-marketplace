@@ -209,7 +209,7 @@ function AdminBookingsContent() {
     setCancelError('');
     try {
       await apiRequest(`/bookings/${cancelTarget.id}/cancel`, { method: 'PATCH' });
-      setToast(`Cancelled booking for ₹${cancelTarget.service.name}.`);
+      setToast(`Cancelled booking for ${cancelTarget.service.name}.`);
       setCancelTarget(null);
       await loadData(statusFilter, search);
     } catch (err) {
@@ -244,7 +244,7 @@ function AdminBookingsContent() {
       String(b.totalPrice),
     ]);
     const csv = [header, ...rows]
-      .map((row) => row.map((cell) => `"₹${String(cell).replace(/"/g, '""')}"`).join(','))
+      .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
       .join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -253,7 +253,7 @@ function AdminBookingsContent() {
     link.download = 'Mender-bookings.csv';
     link.click();
     URL.revokeObjectURL(url);
-    setToast(`Exported ₹${displayedBookings.length} bookings to CSV.`);
+    setToast(`Exported ${displayedBookings.length} bookings to CSV.`);
   }
 
   function copyId(id: string) {
@@ -272,7 +272,7 @@ function AdminBookingsContent() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <button
@@ -386,7 +386,7 @@ function AdminBookingsContent() {
               <button
                 key={s.key}
                 onClick={() => setStatusFilter(s.key)}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
+                className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
                   statusFilter === s.key
                     ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                     : 'border border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#F4EDF3] hover:text-[#2A1228]'
@@ -395,7 +395,7 @@ function AdminBookingsContent() {
                 <span>{s.label}</span>
                 {tabCount !== null && (
                   <span
-                    className={`rounded-md px-1.5 py-0.5 font-mono-num text-[10px] ₹${
+                    className={`rounded-md px-1.5 py-0.5 font-mono-num text-[10px] ${
                       statusFilter === s.key
                         ? 'bg-[#4B2748] text-[#F9F8F6]'
                         : 'bg-[#EFECE9] text-[#625A62]'
@@ -607,12 +607,12 @@ function AdminBookingsContent() {
                       return (
                         <div key={step} className="space-y-1">
                           <div
-                            className={`h-1.5 rounded-full ₹${
+                            className={`h-1.5 rounded-full ${
                               reached ? 'bg-[#2A1228]' : 'bg-[#DBD6D0]'
                             }`}
                           />
                           <p
-                            className={`text-[10px] ₹${
+                            className={`text-[10px] ${
                               reached ? 'font-semibold text-[#171317]' : 'text-[#625A62]'
                             }`}
                           >

@@ -5,7 +5,7 @@ import {
   AlertCircle,
   ArrowUpDown,
   CalendarClock,
-  DollarSign,
+  IndianRupee,
   Eye,
   Mail,
   Phone,
@@ -160,7 +160,7 @@ export default function AdminCustomersPage() {
           disabled={loading}
           className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       }
@@ -214,7 +214,7 @@ export default function AdminCustomersPage() {
             <div className="bento-card animate-fade-up rounded-2xl p-4">
               <div className="flex items-center justify-between text-xs font-medium text-[#473F47]">
                 <span>Completed Customer Spend</span>
-                <DollarSign className="h-4 w-4 text-[#2244FF]" />
+                <IndianRupee className="h-4 w-4 text-[#2244FF]" />
               </div>
               <p className="mt-2 text-2xl font-bold text-[#171317] tabular-nums">
                 ₹${totalRevenue.toFixed(0)}
@@ -286,7 +286,7 @@ export default function AdminCustomersPage() {
               <button
                 key={item.key}
                 onClick={() => setSegment(item.key)}
-                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
+                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
                   segment === item.key
                     ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                     : 'text-[#473F47] hover:bg-[#EFECE9] hover:text-[#171317]'
@@ -494,7 +494,7 @@ export default function AdminCustomersPage() {
                         <div className="mt-2 flex items-center justify-between text-[11px] text-[#473F47] tabular-nums">
                           <span>
                             {rb.scheduledDate}
-                            {rb.timeSlot ? ` · ₹${rb.timeSlot}` : ''}
+                            {rb.timeSlot ? ` · ${rb.timeSlot}` : ''}
                           </span>
                           <span className="font-semibold text-[#171317]">₹${rb.totalPrice}</span>
                         </div>

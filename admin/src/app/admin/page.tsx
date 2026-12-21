@@ -7,7 +7,7 @@ import {
   ArrowUpRight,
   Award,
   CalendarClock,
-  DollarSign,
+  IndianRupee,
   Eye,
   Layers,
   Plus,
@@ -166,7 +166,7 @@ export default function AdminOverviewPage() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </>
@@ -319,7 +319,7 @@ export default function AdminOverviewPage() {
                 <div className="flex items-center justify-between text-xs font-medium text-[#473F47]">
                   <span>Completed Volume</span>
                   <span className="icon-tilt inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF6E6] text-[#854D0E]">
-                    <DollarSign className="h-4 w-4" />
+                    <IndianRupee className="h-4 w-4" />
                   </span>
                 </div>
                 <div className="mt-2.5 flex items-end justify-between gap-2">
@@ -348,7 +348,7 @@ export default function AdminOverviewPage() {
           <div className="grid gap-5 lg:grid-cols-12">
             <ChartCard
               title="Booking Volume & Scheduled Value"
-              subtitle="Daily marketplace schedule load and dollar volume"
+              subtitle="Daily marketplace schedule load and rupee volume"
               badge={`${allBookings.length} Scheduled`}
               className="lg:col-span-7"
             >
@@ -413,7 +413,7 @@ export default function AdminOverviewPage() {
                         className="flex flex-col justify-between rounded-xl border border-[#DBD6D0] bg-[#EFECE9]/70 p-3 transition hover:border-[#2A1228]/40 hover:bg-[#F4EDF3]"
                       >
                         <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#473F47]">
-                          <span className={`h-2 w-2 shrink-0 rounded-full ₹${color}`} />
+                          <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
                           {label}
                         </div>
                         <p className="mt-1.5 text-lg font-bold text-[#171317] tabular-nums">
@@ -453,7 +453,7 @@ export default function AdminOverviewPage() {
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE9]">
                             <div
-                              className={`h-full rounded-full transition-all duration-500 ₹${
+                              className={`h-full rounded-full transition-all duration-500 ${
                                 isTopDemand ? 'bg-[#2244FF]' : 'bg-[#2A1228]'
                               }`}
                               style={{ width: `${widthPct}%` }}
@@ -618,7 +618,7 @@ export default function AdminOverviewPage() {
                       </p>
                       <p className="mt-1.5 text-[11px] text-[#625A62]">
                         {rev.booking.service.name}
-                        {rev.booking.provider ? ` · Pro: ₹${rev.booking.provider.name}` : ''}
+                        {rev.booking.provider ? ` · Pro: ${rev.booking.provider.name}` : ''}
                       </p>
                     </div>
                   ))}
@@ -659,7 +659,7 @@ export default function AdminOverviewPage() {
                   <div
                     className="h-full rounded-full bg-[#2A1228]"
                     style={{
-                      width: `${
+                      width: `₹${
                         (metrics.bookingsByStatus.COMPLETED ?? 0) > 0
                           ? Math.min(
                               100,

@@ -35,7 +35,7 @@ export function BrandLogo({
   const keystoneFill = isDark ? '#F5BE3B' : 'var(--logo-keystone, #2244FF)';
 
   return (
-    <div className={`inline-flex items-center ₹${s.gap} select-none`}>
+    <div className={`inline-flex items-center ${s.gap} select-none`}>
       <svg
         width={s.svg}
         height={s.svg}
@@ -58,7 +58,7 @@ export function BrandLogo({
       {!markOnly && (
         <div className="flex items-center gap-2.5 leading-none">
           <span
-            className={`font-editorial ₹${s.title} font-bold tracking-[-0.03em] ₹${
+            className={`font-editorial ${s.title} font-bold tracking-[-0.03em] ${
               isDark ? 'text-[#F9F8F6]' : 'text-[#2A1228]'
             }`}
           >
@@ -67,11 +67,11 @@ export function BrandLogo({
           {showSubtitle && (
             <>
               <span
-                className={`h-3.5 w-px ₹${isDark ? 'bg-[#4B2748]' : 'bg-[#DBD6D0]'}`}
+                className={`h-3.5 w-px ${isDark ? 'bg-[#4B2748]' : 'bg-[#DBD6D0]'}`}
                 aria-hidden="true"
               />
               <span
-                className={`${s.sub} font-semibold uppercase tracking-[0.15em] ₹${
+                className={`${s.sub} font-semibold uppercase tracking-[0.15em] ${
                   isDark ? 'text-[#D8C7D6]' : 'text-[#625A62]'
                 }`}
               >
