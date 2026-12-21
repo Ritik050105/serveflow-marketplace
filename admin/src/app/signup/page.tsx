@@ -11,12 +11,15 @@ import {
   EyeOff,
   Loader2,
   Lock,
+  LocateFixed,
   Mail,
+  MapPin,
   Phone,
   User as UserIcon,
   Wrench,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { detectCurrentLocation } from '@/lib/location';
 import {
   apiRequest,
   ApiError,
@@ -42,6 +45,8 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
+  const [detectingLoc, setDetectingLoc] = useState(false);
   const [specialty, setSpecialty] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -76,6 +81,19 @@ export default function SignupPage() {
     };
   }, [router]);
 
+  async function handleDetectLocation() {
+    setError('');
+    setDetectingLoc(true);
+    try {
+      const detected = await detectCurrentLocation();
+      setAddress(detected);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to detect location.');
+    } finally {
+      setDetectingLoc(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -87,12 +105,16 @@ export default function SignupPage() {
           name: name.trim(),
           email: email.trim(),
           password,
-          phone: phone.trim() || undefined,
+          phone: phone.trim(),
+          address: address.trim(),
           role,
           specialty: role === 'PROVIDER' && specialty.trim() ? specialty.trim() : undefined,
         }),
       });
 
+      if (typeof window !== 'undefined' && address.trim()) {
+        localStorage.setItem('mender_saved_address', address.trim());
+      }
       setAuthSession(data.user);
       window.dispatchEvent(new Event('serveflow-auth-changed'));
       router.replace(routeForRole(data.user.role));
@@ -197,7 +219,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setRole('CUSTOMER')}
-                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${
+                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ₹${
                   role === 'CUSTOMER'
                     ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
                     : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'
@@ -209,7 +231,7 @@ export default function SignupPage() {
               <button
                 type="button"
                 onClick={() => setRole('PROVIDER')}
-                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ${
+                className={`btn-press flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-semibold ₹${
                   role === 'PROVIDER'
                     ? 'border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
                     : 'border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'
@@ -278,15 +300,50 @@ export default function SignupPage() {
 
           <div>
             <label className="mb-1 block text-xs font-semibold text-[#171317]">
-              Phone (optional)
+              Phone Number
             </label>
             <div className="relative">
               <Phone className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
               <input
                 type="tel"
+                required
+                minLength={7}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+1-555-0199"
+                placeholder="+91 98765 43210"
+                className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-3 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className="text-xs font-semibold text-[#171317]">
+                {role === 'PROVIDER' ? 'Service Area / Base Address' : 'Home / Service Address'}
+              </label>
+              <button
+                type="button"
+                onClick={handleDetectLocation}
+                disabled={detectingLoc}
+                className="inline-flex items-center gap-1 rounded-lg border border-[#BFCBFF] bg-[#ECEFFF] px-2 py-0.5 text-[10px] font-semibold text-[#1834D9] transition hover:bg-[#DCE3FF] disabled:opacity-60"
+              >
+                {detectingLoc ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <LocateFixed className="h-3 w-3" />
+                )}
+                {detectingLoc ? 'Detecting...' : 'Detect Current Location'}
+              </button>
+            </div>
+            <div className="relative">
+              <MapPin className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
+              <input
+                type="text"
+                required
+                minLength={4}
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                placeholder="House/Flat no., street, area, city"
                 className="w-full rounded-xl border border-[#797279] bg-white py-2 pl-9 pr-3 text-sm text-[#171317] outline-hidden placeholder:text-[#625A62] focus:border-[#2A1228]"
               />
             </div>
@@ -301,6 +358,7 @@ export default function SignupPage() {
                 <Wrench className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#625A62]" />
                 <input
                   type="text"
+                  required
                   value={specialty}
                   onChange={(e) => setSpecialty(e.target.value)}
                   placeholder="e.g., Plumbing & AC Repair"

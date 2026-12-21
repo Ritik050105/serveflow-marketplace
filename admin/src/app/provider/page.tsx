@@ -183,7 +183,7 @@ export default function ProviderWorkbenchPage() {
               <ProviderStatusBadge status={providerStatus} />
             </div>
             <h1 className="mt-2.5 text-2xl font-bold tracking-tight text-[#F9F8F6]">
-              Provider Workbench{providerUser ? ` · ${providerUser.name}` : ''}
+              Provider Workbench{providerUser ? ` · ₹${providerUser.name}` : ''}
             </h1>
             <p className="mt-1 text-xs text-[#D8C7D6]">
               Accept available requests, manage your time slots, and complete scheduled jobs
@@ -195,7 +195,7 @@ export default function ProviderWorkbenchPage() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 self-start rounded-xl border border-[#4B2748] bg-[#170816] px-4 py-2 text-xs font-semibold text-[#F9F8F6] hover:border-[#CDB8CB]/40 hover:bg-[#2A1228] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62] sm:self-auto"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>
         </div>
@@ -282,7 +282,7 @@ export default function ProviderWorkbenchPage() {
                     setTab('incoming');
                     setCategoryFilter('ALL');
                   }}
-                  className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
+                  className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ₹${
                     tab === 'incoming'
                       ? 'bg-[#2A1228] text-[#F9F8F6]'
                       : 'text-[#473F47] hover:text-[#171317]'
@@ -296,7 +296,7 @@ export default function ProviderWorkbenchPage() {
                     setTab('assigned');
                     setCategoryFilter('ALL');
                   }}
-                  className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ${
+                  className={`btn-press rounded-lg px-4 py-2 text-xs font-semibold ₹${
                     tab === 'assigned'
                       ? 'bg-[#2A1228] text-[#F9F8F6]'
                       : 'text-[#473F47] hover:text-[#171317]'
@@ -320,7 +320,7 @@ export default function ProviderWorkbenchPage() {
                         type="button"
                         key={item.key}
                         onClick={() => setScheduleFilter(item.key)}
-                        className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                        className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold ₹${
                           scheduleFilter === item.key
                             ? 'bg-[#2244FF] text-white'
                             : 'text-[#473F47] hover:text-[#171317]'
@@ -471,7 +471,7 @@ export default function ProviderWorkbenchPage() {
                           </p>
                           <p className="spec-value text-xs font-medium text-[#473F47]">
                             {job.address}
-                            {job.landmark ? ` · ${job.landmark}` : ''}
+                            {job.landmark ? ` · ₹${job.landmark}` : ''}
                           </p>
                         </div>
                         {(job.contactPhone || job.customer.phone || job.alternatePhone) && (
@@ -482,7 +482,7 @@ export default function ProviderWorkbenchPage() {
                             </p>
                             <p className="spec-value font-mono-num text-xs">
                               {job.contactPhone ?? job.customer.phone}
-                              {job.alternatePhone ? ` · Alt: ${job.alternatePhone}` : ''}
+                              {job.alternatePhone ? ` · Alt: ₹${job.alternatePhone}` : ''}
                             </p>
                           </div>
                         )}
@@ -511,7 +511,7 @@ export default function ProviderWorkbenchPage() {
                           Payout
                         </p>
                         <span className="font-mono-num text-base font-bold text-[#171317]">
-                          ${job.totalPrice}
+                          ₹${job.totalPrice}
                         </span>
                       </div>
 

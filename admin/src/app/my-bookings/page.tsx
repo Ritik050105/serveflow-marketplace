@@ -135,7 +135,7 @@ export default function CustomerMyBookingsPage() {
     setCancelError('');
     try {
       await apiRequest(`/bookings/${cancelTarget.id}/cancel`, { method: 'PATCH' });
-      setToast(`Cancelled booking for "${cancelTarget.service.name}".`);
+      setToast(`Cancelled booking for "₹${cancelTarget.service.name}".`);
       setCancelTarget(null);
       await loadBookings();
     } catch (err) {
@@ -192,7 +192,7 @@ export default function CustomerMyBookingsPage() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#DBD6D0] bg-white px-3.5 py-2 text-xs font-semibold text-[#171317] hover:bg-[#E3DFDA] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Refreshing...' : 'Refresh'}
           </button>
           <Link
@@ -228,7 +228,7 @@ export default function CustomerMyBookingsPage() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-[#F5C2CD] bg-white px-3 py-1 text-xs font-semibold text-[#C2183A] hover:bg-[#C2183A] hover:text-white disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
-            <RefreshCw className={`h-3 w-3 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3 w-3 ₹${loading ? 'animate-spin' : ''}`} />
             Retry
           </button>
         </div>
@@ -359,7 +359,7 @@ export default function CustomerMyBookingsPage() {
               type="button"
               key={tab.key}
               onClick={() => setFilter(tab.key)}
-              className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold ${
+              className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold ₹${
                 filter === tab.key
                   ? 'border border-[#2A1228] bg-[#2A1228] text-[#F9F8F6]'
                   : 'border border-[#DBD6D0] bg-[#F9F8F6] text-[#473F47] hover:bg-[#E3DFDA] hover:text-[#171317]'
@@ -367,7 +367,7 @@ export default function CustomerMyBookingsPage() {
             >
               <span>{tab.label}</span>
               <span
-                className={`rounded-md px-1.5 py-0.5 font-mono-num text-[10px] ${
+                className={`rounded-md px-1.5 py-0.5 font-mono-num text-[10px] ₹${
                   filter === tab.key
                     ? 'bg-[#4B2748] text-[#F9F8F6]'
                     : 'bg-[#EFECE9] text-[#625A62]'
@@ -466,12 +466,12 @@ export default function CustomerMyBookingsPage() {
                         return (
                           <div key={step.key}>
                             <div
-                              className={`h-1.5 rounded-full transition-all ${
+                              className={`h-1.5 rounded-full transition-all ₹${
                                 reached ? 'bg-[#2A1228]' : 'bg-[#DBD6D0]'
                               }`}
                             />
                             <p
-                              className={`mt-1 text-[10px] ${
+                              className={`mt-1 text-[10px] ₹${
                                 reached ? 'font-semibold text-[#171317]' : 'text-[#625A62]'
                               }`}
                             >
@@ -499,7 +499,7 @@ export default function CustomerMyBookingsPage() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <span className="text-base font-bold text-[#171317] tabular-nums">
-                    ${b.totalPrice}
+                    ₹${b.totalPrice}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -590,7 +590,7 @@ export default function CustomerMyBookingsPage() {
                 <div className="bg-[#F9F8F6] px-3.5 py-2.5">
                   <p className="spec-label">Total Rate</p>
                   <p className="spec-value mt-0.5 font-mono-num text-base font-bold text-[#2A1228]">
-                    ${inspecting.totalPrice}
+                    ₹${inspecting.totalPrice}
                   </p>
                 </div>
                 <div className="bg-[#F9F8F6] px-3.5 py-2.5">
@@ -616,12 +616,12 @@ export default function CustomerMyBookingsPage() {
                       return (
                         <div key={step.key} className="space-y-1">
                           <div
-                            className={`h-1.5 rounded-full ${
+                            className={`h-1.5 rounded-full ₹${
                               reached ? 'bg-[#2A1228]' : 'bg-[#DBD6D0]'
                             }`}
                           />
                           <p
-                            className={`text-[10px] ${
+                            className={`text-[10px] ₹${
                               reached ? 'font-semibold text-[#171317]' : 'text-[#625A62]'
                             }`}
                           >
@@ -838,11 +838,11 @@ export default function CustomerMyBookingsPage() {
                     type="button"
                     key={star}
                     onClick={() => setRating(star)}
-                    aria-label={`Rate ${star} stars`}
+                    aria-label={`Rate ₹${star} stars`}
                     className="btn-press p-1 transition-transform hover:scale-110"
                   >
                     <Star
-                      className={`h-8 w-8 ${
+                      className={`h-8 w-8 ₹${
                         star <= rating ? 'fill-[#854D0E] text-[#854D0E]' : 'text-[#DBD6D0]'
                       }`}
                     />
@@ -860,7 +860,7 @@ export default function CustomerMyBookingsPage() {
                         prev.toLowerCase().includes(tag.toLowerCase())
                           ? prev
                           : prev.trim()
-                            ? `${prev.trim()}, ${tag}`
+                            ? `${prev.trim()}, ₹${tag}`
                             : tag,
                       )
                     }

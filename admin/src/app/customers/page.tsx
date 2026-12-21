@@ -112,21 +112,21 @@ export default function AdminCustomersPage() {
         key: 'one-time',
         label: 'First-Time (0–1)',
         value: oneTime.length,
-        sublabel: `$${oneTime.reduce((s, c) => s + c.totalSpent, 0)}`,
+        sublabel: `₹${oneTime.reduce((s, c) => s + c.totalSpent, 0)}`,
         color: 'var(--chart-3)',
       },
       {
         key: 'repeat',
         label: 'Repeat (2–3)',
         value: repeat.length,
-        sublabel: `$${repeat.reduce((s, c) => s + c.totalSpent, 0)}`,
+        sublabel: `₹${repeat.reduce((s, c) => s + c.totalSpent, 0)}`,
         color: 'var(--chart-1)',
       },
       {
         key: 'vip',
         label: 'Loyal VIP (4+)',
         value: vip.length,
-        sublabel: `$${vip.reduce((s, c) => s + c.totalSpent, 0)}`,
+        sublabel: `₹${vip.reduce((s, c) => s + c.totalSpent, 0)}`,
         color: 'var(--chart-2)',
       },
     ];
@@ -134,10 +134,10 @@ export default function AdminCustomersPage() {
 
   const ltvBuckets = useMemo(() => {
     const defs = [
-      { label: '$0', min: 0, max: 0, highlight: false },
-      { label: '$1–$99', min: 1, max: 99, highlight: false },
-      { label: '$100–$249', min: 100, max: 249, highlight: true },
-      { label: '$250+', min: 250, max: Infinity, highlight: true },
+      { label: '₹0', min: 0, max: 0, highlight: false },
+      { label: '₹1–₹99', min: 1, max: 99, highlight: false },
+      { label: '₹100–₹249', min: 100, max: 249, highlight: true },
+      { label: '₹250+', min: 250, max: Infinity, highlight: true },
     ];
     return defs.map((d) => {
       const matched = customers.filter((c) => c.totalSpent >= d.min && c.totalSpent <= d.max);
@@ -160,7 +160,7 @@ export default function AdminCustomersPage() {
           disabled={loading}
           className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       }
@@ -217,10 +217,10 @@ export default function AdminCustomersPage() {
                 <DollarSign className="h-4 w-4 text-[#2244FF]" />
               </div>
               <p className="mt-2 text-2xl font-bold text-[#171317] tabular-nums">
-                ${totalRevenue.toFixed(0)}
+                ₹${totalRevenue.toFixed(0)}
               </p>
               <p className="mt-1 text-[11px] font-medium text-[#625A62]">
-                Avg LTV: <span className="font-bold text-[#2244FF]">${avgLtv}</span> per customer
+                Avg LTV: <span className="font-bold text-[#2244FF]">₹${avgLtv}</span> per customer
               </p>
             </div>
           </div>
@@ -243,7 +243,7 @@ export default function AdminCustomersPage() {
             <ChartCard
               title="Customer Spend Distribution"
               subtitle="Lifetime completed spend buckets across directory"
-              badge={`$${totalRevenue.toFixed(0)} Total`}
+              badge={`₹${totalRevenue.toFixed(0)} Total`}
               className="lg:col-span-7"
             >
               <LtvDistributionChart buckets={ltvBuckets} />
@@ -286,7 +286,7 @@ export default function AdminCustomersPage() {
               <button
                 key={item.key}
                 onClick={() => setSegment(item.key)}
-                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
+                className={`btn-press rounded-lg px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
                   segment === item.key
                     ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                     : 'text-[#473F47] hover:bg-[#EFECE9] hover:text-[#171317]'
@@ -364,7 +364,7 @@ export default function AdminCustomersPage() {
                       {c.totalBookings} total · {c.completedBookings} completed
                     </td>
                     <td className="px-5 py-3.5 font-semibold text-[#171317] tabular-nums">
-                      ${c.totalSpent.toFixed(0)}
+                      ₹${c.totalSpent.toFixed(0)}
                     </td>
                     <td className="px-5 py-3.5 text-[#473F47] tabular-nums">
                       {c.lastBookedDate ?? <span className="text-[#625A62]">Never</span>}
@@ -432,7 +432,7 @@ export default function AdminCustomersPage() {
                 <div className="rounded-xl border border-[#DBD6D0] p-3">
                   <p className="text-[11px] text-[#625A62]">Total Spend</p>
                   <p className="mt-1 text-lg font-bold text-[#1834D9] tabular-nums">
-                    ${inspecting.totalSpent.toFixed(0)}
+                    ₹${inspecting.totalSpent.toFixed(0)}
                   </p>
                 </div>
               </div>
@@ -494,9 +494,9 @@ export default function AdminCustomersPage() {
                         <div className="mt-2 flex items-center justify-between text-[11px] text-[#473F47] tabular-nums">
                           <span>
                             {rb.scheduledDate}
-                            {rb.timeSlot ? ` · ${rb.timeSlot}` : ''}
+                            {rb.timeSlot ? ` · ₹${rb.timeSlot}` : ''}
                           </span>
-                          <span className="font-semibold text-[#171317]">${rb.totalPrice}</span>
+                          <span className="font-semibold text-[#171317]">₹${rb.totalPrice}</span>
                         </div>
                       </div>
                       );

@@ -133,7 +133,7 @@ export default function AdminOverviewPage() {
       key: c.category,
       label: c.category,
       value: c.bookings,
-      sublabel: `$${c.revenue}`,
+      sublabel: `₹${c.revenue}`,
       color: palette[idx % palette.length],
     }));
   }, [metrics]);
@@ -166,7 +166,7 @@ export default function AdminOverviewPage() {
             disabled={loading}
             className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </>
@@ -324,7 +324,7 @@ export default function AdminOverviewPage() {
                 </div>
                 <div className="mt-2.5 flex items-end justify-between gap-2">
                   <p className="font-display text-2xl font-extrabold tracking-tight text-[#171317] tabular-nums">
-                    ${metrics.completedRevenue.toFixed(0)}
+                    ₹${metrics.completedRevenue.toFixed(0)}
                   </p>
                   <SparklineSvg
                     values={
@@ -358,7 +358,7 @@ export default function AdminOverviewPage() {
             <ChartCard
               title="Category Demand Share"
               subtitle="Interactive booking breakdown by trade"
-              badge={`$${metrics.completedRevenue.toFixed(0)} Done`}
+              badge={`₹${metrics.completedRevenue.toFixed(0)} Done`}
               className="lg:col-span-5"
             >
               <DonutRingChart
@@ -413,7 +413,7 @@ export default function AdminOverviewPage() {
                         className="flex flex-col justify-between rounded-xl border border-[#DBD6D0] bg-[#EFECE9]/70 p-3 transition hover:border-[#2A1228]/40 hover:bg-[#F4EDF3]"
                       >
                         <div className="flex items-center gap-1.5 whitespace-nowrap text-xs text-[#473F47]">
-                          <span className={`h-2 w-2 shrink-0 rounded-full ${color}`} />
+                          <span className={`h-2 w-2 shrink-0 rounded-full ₹${color}`} />
                           {label}
                         </div>
                         <p className="mt-1.5 text-lg font-bold text-[#171317] tabular-nums">
@@ -448,12 +448,12 @@ export default function AdminOverviewPage() {
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-medium text-[#171317]">{cat.category}</span>
                             <span className="text-[#473F47] tabular-nums">
-                              {cat.bookings} bookings · ${cat.revenue.toFixed(0)} completed
+                              {cat.bookings} bookings · ₹${cat.revenue.toFixed(0)} completed
                             </span>
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE9]">
                             <div
-                              className={`h-full rounded-full transition-all duration-500 ${
+                              className={`h-full rounded-full transition-all duration-500 ₹${
                                 isTopDemand ? 'bg-[#2244FF]' : 'bg-[#2A1228]'
                               }`}
                               style={{ width: `${widthPct}%` }}
@@ -618,7 +618,7 @@ export default function AdminOverviewPage() {
                       </p>
                       <p className="mt-1.5 text-[11px] text-[#625A62]">
                         {rev.booking.service.name}
-                        {rev.booking.provider ? ` · Pro: ${rev.booking.provider.name}` : ''}
+                        {rev.booking.provider ? ` · Pro: ₹${rev.booking.provider.name}` : ''}
                       </p>
                     </div>
                   ))}
@@ -780,7 +780,7 @@ export default function AdminOverviewPage() {
                           )}
                         </td>
                         <td className="px-5 py-3 font-semibold text-[#171317] tabular-nums">
-                          ${b.totalPrice}
+                          ₹${b.totalPrice}
                         </td>
                         <td className="px-5 py-3">
                           <BookingStatusBadge status={b.status} />

@@ -67,18 +67,18 @@ export function ErrorStateView({
       <div className="mx-auto flex min-h-[68vh] max-w-2xl flex-col items-center justify-center py-10">
         <div className="bento-card card-spotlight animate-fade-up w-full rounded-3xl p-8 text-center sm:p-12">
           <div
-            className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border shadow-xs ${styles.ring}`}
+            className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border shadow-xs ₹${styles.ring}`}
           >
             {icon ?? <ShieldAlert className="h-7 w-7" />}
           </div>
 
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] ${styles.pill}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] ₹${styles.pill}`}
           >
             {badge}
           </span>
 
-          <p className={`font-editorial mt-4 text-6xl font-bold tracking-tight tabular-nums sm:text-7xl ${styles.num}`}>
+          <p className={`font-editorial mt-4 text-6xl font-bold tracking-tight tabular-nums sm:text-7xl ₹${styles.num}`}>
             {code}
           </p>
 

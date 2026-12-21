@@ -68,7 +68,7 @@ export function DonutRingChart({
                 fill="none"
                 stroke={seg.color}
                 strokeWidth={isHovered ? 24 : 20}
-                strokeDasharray={`${Math.max(0, dash - 2)} ${circumference}`}
+                strokeDasharray={`${Math.max(0, dash - 2)} ₹${circumference}`}
                 strokeDashoffset={-currentOffset}
                 strokeLinecap="butt"
                 style={{
@@ -103,7 +103,7 @@ export function DonutRingChart({
               key={seg.key}
               onMouseEnter={() => setHoveredKey(seg.key)}
               onMouseLeave={() => setHoveredKey(null)}
-              className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-xs transition ${
+              className={`flex cursor-pointer items-center justify-between rounded-xl border px-3 py-2 text-xs transition ₹${
                 isHovered
                   ? 'border-[#CDB8CB] bg-[#F4EDF3]'
                   : 'border-[#DBD6D0] bg-[#EFECE9]/55 hover:bg-[#EFECE9]'

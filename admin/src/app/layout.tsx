@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakarta.variable} ${fraunces.variable} ${jetbrainsMono.variable}`}
+      className={`${plusJakarta.variable} ₹${fraunces.variable} ₹${jetbrainsMono.variable}`}
     >
       <body className="min-h-screen antialiased font-sans selection:bg-[#CDB8CB] selection:text-[#2A1228]">
         <script

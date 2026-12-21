@@ -255,6 +255,12 @@ export default function UnifiedLoginPage() {
                 />
                 Remember this device (30 days)
               </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-semibold text-[#1834D9] hover:text-[#2A1228]"
+              >
+                Forgot password?
+              </Link>
             </div>
 
             <button

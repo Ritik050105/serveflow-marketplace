@@ -143,7 +143,7 @@ export function AdminShell({
                 href={item.href}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => setMobileOpen(false)}
-                className={`group btn-press relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ${
+                className={`group btn-press relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors ₹${
                   active
                     ? 'bg-[#2A1228] text-[#F9F8F6] ring-1 ring-[#4B2748] shadow-xs'
                     : 'text-[#D8C7D6]/90 hover:bg-[#2A1228]/70 hover:text-[#F9F8F6]'
@@ -156,13 +156,13 @@ export function AdminShell({
                   />
                 )}
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${
+                  className={`h-4 w-4 shrink-0 ₹${
                     active ? 'text-[#F5BE3B]' : 'text-[#D8C7D6]/70 group-hover:text-[#F9F8F6]'
                   }`}
                 />
                 <span>{item.label}</span>
                 <ChevronRight
-                  className={`arrow-slide ml-auto h-3.5 w-3.5 transition-opacity ${
+                  className={`arrow-slide ml-auto h-3.5 w-3.5 transition-opacity ₹${
                     active ? 'opacity-80 text-[#F5BE3B]' : 'opacity-0 group-hover:opacity-75'
                   }`}
                 />

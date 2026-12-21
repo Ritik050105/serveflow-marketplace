@@ -100,7 +100,7 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
                   role="menuitemradio"
                   aria-checked={selected}
                   onClick={() => selectTheme(opt.id)}
-                  className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${
+                  className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition ₹${
                     selected
                       ? 'border border-[#2244FF]/35 bg-[#ECEFFF]'
                       : 'border border-transparent hover:bg-[#EFECE9]'

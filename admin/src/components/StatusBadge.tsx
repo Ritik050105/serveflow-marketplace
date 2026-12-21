@@ -58,9 +58,9 @@ export function BookingStatusBadge({ status }: { status: BookingStatus }) {
   const meta = BOOKING_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ₹${meta.badge}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ₹${meta.dot}`} />
       {meta.label}
     </span>
   );
@@ -70,9 +70,9 @@ export function ProviderStatusBadge({ status }: { status: ProviderStatus }) {
   const meta = PROVIDER_META[status];
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${meta.badge}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ₹${meta.badge}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
+      <span className={`h-1.5 w-1.5 rounded-full ₹${meta.dot}`} />
       {meta.label}
     </span>
   );

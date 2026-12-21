@@ -85,7 +85,7 @@ function ReelCard({ item }: { item: MotionGalleryItem }) {
     >
       <img
         src={item.src}
-        alt={`${item.title} — ${item.category}`}
+        alt={`${item.title} — ₹${item.category}`}
         loading="lazy"
         decoding="async"
         className="ken-burns-hover h-full w-full object-cover opacity-90 transition-transform duration-700 ease-out group-hover:scale-110 group-hover:opacity-100"

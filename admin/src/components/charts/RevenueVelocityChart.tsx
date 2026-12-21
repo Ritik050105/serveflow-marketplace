@@ -48,16 +48,16 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
   // Smooth SVG polyline & area
   const linePath = coords
     .map((c, i) => {
-      if (i === 0) return `M ${c.x} ${c.revY}`;
+      if (i === 0) return `M ₹${c.x} ₹${c.revY}`;
       const prev = coords[i - 1];
       const cx = (prev.x + c.x) / 2;
-      return `C ${cx} ${prev.revY}, ${cx} ${c.revY}, ${c.x} ${c.revY}`;
+      return `C ₹${cx} ₹${prev.revY}, ₹${cx} ₹${c.revY}, ₹${c.x} ₹${c.revY}`;
     })
     .join(' ');
 
   const areaPath =
     coords.length > 1
-      ? `${linePath} L ${coords[coords.length - 1].x} ${padTop + plotH} L ${coords[0].x} ${padTop + plotH} Z`
+      ? `${linePath} L ₹${coords[coords.length - 1].x} ₹${padTop + plotH} L ₹${coords[0].x} ₹${padTop + plotH} Z`
       : '';
 
   const active = hoveredIdx !== null ? coords[hoveredIdx] : null;
@@ -72,7 +72,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
           </span>
           <span className="inline-flex items-center gap-1.5 font-semibold text-[#473F47]">
             <span className="h-2.5 w-2.5 rounded-full bg-[#2244FF]" />
-            Scheduled Value ($)
+            Scheduled Value (₹)
           </span>
         </div>
         {active ? (
@@ -87,7 +87,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
 
       <div className="tactile-well overflow-hidden rounded-xl p-2">
         <svg
-          viewBox={`0 0 ${width} ${height}`}
+          viewBox={`0 0 ₹${width} ₹${height}`}
           className="h-52 w-full"
           role="img"
           aria-label="Booking volume and revenue velocity chart"

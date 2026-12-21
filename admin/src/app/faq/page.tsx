@@ -122,7 +122,7 @@ export default function FaqPage() {
                       <p className="mt-0.5 text-sm font-bold text-[#171317]">{item.q}</p>
                     </div>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#625A62] transition-transform duration-200 ${
+                      className={`h-4 w-4 shrink-0 text-[#625A62] transition-transform duration-200 ₹${
                         isOpen ? 'rotate-180 text-[#2244FF]' : ''
                       }`}
                     />

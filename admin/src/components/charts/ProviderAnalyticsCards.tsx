@@ -64,7 +64,7 @@ export function ProviderAnalyticsCards({
           </div>
           <span className="inline-flex items-center gap-1 rounded-lg border border-[#CDB8CB] bg-[#F4EDF3] px-2.5 py-1 text-xs font-bold text-[#1834D9] tabular-nums">
             <DollarSign className="h-3.5 w-3.5" />
-            ${earnedTotal} Earned
+            ₹${earnedTotal} Earned
           </span>
         </div>
 
@@ -76,17 +76,17 @@ export function ProviderAnalyticsCards({
                 <div
                   className="h-full bg-[#2244FF] transition-[width] duration-500"
                   style={{ width: `${(earnedTotal / grandTotal) * 100}%` }}
-                  title={`Earned: $${earnedTotal}`}
+                  title={`Earned: ₹${earnedTotal}`}
                 />
                 <div
                   className="h-full bg-[#2A1228] transition-[width] duration-500"
                   style={{ width: `${(scheduledPipeline / grandTotal) * 100}%` }}
-                  title={`Scheduled: $${scheduledPipeline}`}
+                  title={`Scheduled: ₹${scheduledPipeline}`}
                 />
                 <div
                   className="h-full bg-[#A86207] transition-[width] duration-500"
                   style={{ width: `${(openPoolTotal / grandTotal) * 100}%` }}
-                  title={`Open Pool: $${openPoolTotal}`}
+                  title={`Open Pool: ₹${openPoolTotal}`}
                 />
               </>
             ) : null}
@@ -99,7 +99,7 @@ export function ProviderAnalyticsCards({
                 Earned
               </p>
               <p className="mt-0.5 text-sm font-bold text-[#171317] tabular-nums">
-                ${earnedTotal}
+                ₹${earnedTotal}
               </p>
             </div>
             <div className="rounded-lg bg-white px-2.5 py-2 shadow-2xs">
@@ -108,7 +108,7 @@ export function ProviderAnalyticsCards({
                 Scheduled
               </p>
               <p className="mt-0.5 text-sm font-bold text-[#171317] tabular-nums">
-                ${scheduledPipeline}
+                ₹${scheduledPipeline}
               </p>
             </div>
             <div className="rounded-lg bg-white px-2.5 py-2 shadow-2xs">
@@ -117,7 +117,7 @@ export function ProviderAnalyticsCards({
                 Open Pool
               </p>
               <p className="mt-0.5 text-sm font-bold text-[#171317] tabular-nums">
-                ${openPoolTotal}
+                ₹${openPoolTotal}
               </p>
             </div>
           </div>
@@ -139,7 +139,7 @@ export function ProviderAnalyticsCards({
               return (
                 <div
                   key={slot}
-                  className={`rounded-xl border p-2 text-center text-[10px] transition ${
+                  className={`rounded-xl border p-2 text-center text-[10px] transition ₹${
                     slotActive > 0
                       ? 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228]'
                       : slotIncoming > 0
@@ -186,7 +186,7 @@ export function ProviderAnalyticsCards({
                 stroke="var(--chart-2)"
                 strokeWidth="10"
                 strokeLinecap="round"
-                strokeDasharray={`${strokeDash} ${circumference}`}
+                strokeDasharray={`${strokeDash} ₹${circumference}`}
                 style={{ transition: 'stroke-dasharray 0.5s ease' }}
               />
             </svg>

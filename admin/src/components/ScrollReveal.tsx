@@ -41,7 +41,7 @@ export function ScrollReveal({ children, className = '', delayMs = 0 }: ScrollRe
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`scroll-reveal ${visible ? 'scroll-reveal-visible' : ''} ${className}`}
+      className={`scroll-reveal ₹${visible ? 'scroll-reveal-visible' : ''} ₹${className}`}
     >
       {children}
     </div>

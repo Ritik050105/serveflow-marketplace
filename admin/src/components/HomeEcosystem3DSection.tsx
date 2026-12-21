@@ -50,7 +50,7 @@ const TRADE_ZONES: ZoneMeta[] = [
     category: 'AC Repair',
     liveMetric: '21.5°C · Cool Airflow On',
     serviceTitle: 'AC Gas Refill & Condenser Tune-Up',
-    startingPrice: '$99',
+    startingPrice: '₹99',
     summary:
       'Dual indoor split evaporator + spinning exterior condenser fan with real-time cool airflow simulation.',
     icon: Wind,
@@ -61,7 +61,7 @@ const TRADE_ZONES: ZoneMeta[] = [
     category: 'Plumbing',
     liveMetric: '42 PSI · Rain Shower Active',
     serviceTitle: 'Tap, Sink & Rain Shower Calibration',
-    startingPrice: '$35',
+    startingPrice: '₹35',
     summary:
       'Walk-in glass shower enclosure with live falling droplets, copper supply risers, and vessel sink.',
     icon: Droplets,
@@ -72,7 +72,7 @@ const TRADE_ZONES: ZoneMeta[] = [
     category: 'Electrician',
     liveMetric: '238W · Fan + Breaker Normal',
     serviceTitle: 'Ceiling Fan, Smart Panel & Conduit',
-    startingPrice: '$39',
+    startingPrice: '₹39',
     summary:
       'Spinning 3-blade walnut ceiling fan, smart thermostat telemetry, and recessed copper electrical panel.',
     icon: Zap,
@@ -83,7 +83,7 @@ const TRADE_ZONES: ZoneMeta[] = [
     category: 'Home Cleaning',
     liveMetric: 'Robovac Patrol · HEPA Active',
     serviceTitle: 'Deep Home & Upholstery Cleaning',
-    startingPrice: '$45',
+    startingPrice: '₹45',
     summary:
       'Watch the autonomous lidar robotic vacuum patrol the sunlit oak parquet alongside the linen lounge.',
     icon: Sparkles,
@@ -94,7 +94,7 @@ const TRADE_ZONES: ZoneMeta[] = [
     category: 'Carpentry',
     liveMetric: 'Custom Millwork & Cedar Deck',
     serviceTitle: 'Custom Shelving, Deck & Doors',
-    startingPrice: '$55',
+    startingPrice: '₹55',
     summary:
       'Bespoke walnut wall bookcase, living sideboard, and exterior cedar lounge deck built to measure.',
     icon: Hammer,
@@ -198,7 +198,7 @@ export function HomeEcosystem3DSection() {
           <button
             type="button"
             onClick={() => setLiveSystemsActive((v) => !v)}
-            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ₹${
               liveSystemsActive
                 ? 'border-[#34D399]/50 bg-[#0F5C48]/40 text-[#8EE5CB]'
                 : 'border-[#4B2748] bg-[#170816] text-[#D8C7D6] hover:bg-[#3A1B38]'
@@ -211,7 +211,7 @@ export function HomeEcosystem3DSection() {
           <button
             type="button"
             onClick={() => setAutoRotate((v) => !v)}
-            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+            className={`btn-press inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ₹${
               autoRotate
                 ? 'border-[#2244FF] bg-[#2244FF] text-white'
                 : 'border-[#4B2748] bg-[#170816] text-[#D8C7D6] hover:bg-[#3A1B38]'
@@ -235,7 +235,7 @@ export function HomeEcosystem3DSection() {
                 key={z.id}
                 type="button"
                 onClick={() => setActiveZone(active ? null : z.id)}
-                className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                className={`btn-press inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition ₹${
                   active
                     ? 'border border-[#F5BE3B] bg-[#F5BE3B] text-[#171317] shadow-sm'
                     : 'border border-[#4B2748] bg-[#170816]/85 text-[#D8C7D6] hover:bg-[#3A1B38] hover:text-white'
@@ -265,7 +265,7 @@ export function HomeEcosystem3DSection() {
                   key={p.id}
                   type="button"
                   onClick={() => selectPreset(p.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 transition ₹${
                     isSelected
                       ? 'bg-[#2244FF] text-white'
                       : 'text-[#D8C7D6] hover:text-white'
@@ -281,7 +281,7 @@ export function HomeEcosystem3DSection() {
           <div className="inline-flex items-center rounded-xl border border-[#4B2748] bg-[#170816]/90 p-0.5 text-[11px] font-semibold">
             {(
               [
-                { id: 'live', label: `Live ${clockReadout}`, icon: Clock },
+                { id: 'live', label: `Live ₹${clockReadout}`, icon: Clock },
                 { id: 'morning', label: 'AM', icon: Sunrise },
                 { id: 'afternoon', label: 'Noon', icon: Sun },
                 { id: 'dusk', label: 'Dusk', icon: Sunset },
@@ -295,7 +295,7 @@ export function HomeEcosystem3DSection() {
                   key={tm.id}
                   type="button"
                   onClick={() => setTimeMode(tm.id)}
-                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 transition ₹${
                     active
                       ? 'bg-[#F5BE3B] text-[#171317]'
                       : 'text-[#D8C7D6] hover:text-white'

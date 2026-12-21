@@ -133,7 +133,7 @@ export function PortalShell({
         href="/"
         aria-current={pathname === '/' ? 'page' : undefined}
         onClick={() => setMobileMenuOpen(false)}
-        className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+        className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ₹${
           pathname === '/'
             ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
             : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
@@ -147,7 +147,7 @@ export function PortalShell({
         href="/explore"
         aria-current={pathname === '/explore' ? 'page' : undefined}
         onClick={() => setMobileMenuOpen(false)}
-        className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+        className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ₹${
           pathname === '/explore'
             ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
             : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
@@ -162,7 +162,7 @@ export function PortalShell({
           href="/my-bookings"
           aria-current={pathname === '/my-bookings' ? 'page' : undefined}
           onClick={() => setMobileMenuOpen(false)}
-          className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ₹${
             pathname === '/my-bookings'
               ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
               : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
@@ -178,7 +178,7 @@ export function PortalShell({
           href="/provider"
           aria-current={pathname === '/provider' ? 'page' : undefined}
           onClick={() => setMobileMenuOpen(false)}
-          className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ₹${
             pathname === '/provider'
               ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
               : 'text-[#473F47] hover:bg-white hover:text-[#171317]'
@@ -194,7 +194,7 @@ export function PortalShell({
           href="/admin"
           aria-current={pathname === '/admin' ? 'page' : undefined}
           onClick={() => setMobileMenuOpen(false)}
-          className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+          className={`btn-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ₹${
             pathname === '/admin'
               ? 'bg-[#2A1228] text-[#F9F8F6] shadow-xs'
               : 'text-[#1834D9] hover:bg-[#ECEFFF]'

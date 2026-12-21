@@ -258,7 +258,7 @@ export default function MenderLandingPage() {
 
                   {currentUser?.role === 'PROVIDER' && (
                     <span
-                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
+                      className={`inline-flex items-center gap-2 rounded-full border px-3 py-0.5 text-[11px] font-semibold ₹${
                         currentUser.providerStatus === 'APPROVED'
                           ? 'border-[#CDB8CB] bg-[#F4EDF3] text-[#2A1228]'
                           : currentUser.providerStatus === 'SUSPENDED'
@@ -564,7 +564,7 @@ export default function MenderLandingPage() {
               {[1, 2, 3, 4, 5].map((i) => (
                 <div
                   key={i}
-                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DBD6D0] ${
+                  className={`skeleton-shimmer h-72 rounded-2xl border border-[#DBD6D0] ₹${
                     i === 1 ? 'sm:col-span-2 lg:col-span-2' : ''
                   }`}
                 />
@@ -596,7 +596,7 @@ export default function MenderLandingPage() {
                     href={cardActionMeta.href}
                     data-cursor="OPEN"
                     style={{ animationDelay: `${Math.min(idx * 45, 220)}ms` }}
-                    className={`editorial-card bento-card-interactive card-spotlight animate-fade-up group overflow-hidden rounded-2xl ${
+                    className={`editorial-card bento-card-interactive card-spotlight animate-fade-up group overflow-hidden rounded-2xl ₹${
                       isSpotlight
                         ? 'sm:col-span-2 sm:grid sm:grid-cols-12 lg:col-span-2'
                         : 'flex flex-col justify-between'
@@ -611,7 +611,7 @@ export default function MenderLandingPage() {
                     >
                       <img
                         src={getServiceImage(svc.name, svc.category)}
-                        alt={`${svc.name} — ${svc.category}`}
+                        alt={`${svc.name} — ₹${svc.category}`}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -622,7 +622,7 @@ export default function MenderLandingPage() {
                           {isSpotlight ? 'Spotlight Service' : svc.category}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#2244FF] px-2 py-0.5 font-mono-num text-[11px] font-bold text-white">
-                          ${svc.basePrice} · {svc.durationMinutes}m
+                          ₹${svc.basePrice} · {svc.durationMinutes}m
                         </span>
                       </div>
                     </div>
@@ -670,7 +670,7 @@ export default function MenderLandingPage() {
                         <div>
                           <p className="text-[11px] text-[#625A62]">Starting at</p>
                           <p className="font-mono-num text-lg font-bold text-[#171317]">
-                            ${svc.basePrice}
+                            ₹${svc.basePrice}
                           </p>
                         </div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2244FF] transition group-hover:text-[#1834D9]">
@@ -987,7 +987,7 @@ export default function MenderLandingPage() {
                   >
                     <span className="text-sm font-bold text-[#171317]">{faq.q}</span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#2A1228] transition-transform duration-200 ${
+                      className={`h-4 w-4 shrink-0 text-[#2A1228] transition-transform duration-200 ₹${
                         isOpen ? 'rotate-180 text-[#2244FF]' : ''
                       }`}
                     />

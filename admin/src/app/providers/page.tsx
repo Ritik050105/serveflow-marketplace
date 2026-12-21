@@ -131,7 +131,7 @@ function AdminProvidersContent() {
         method: 'PATCH',
         body: JSON.stringify({ status }),
       });
-      setToast(`${provider.name} updated to ${status.toLowerCase()}.`);
+      setToast(`${provider.name} updated to ₹${status.toLowerCase()}.`);
       await loadProviders();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to update provider status.');
@@ -151,7 +151,7 @@ function AdminProvidersContent() {
           disabled={loading}
           className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F9F8F6] disabled:cursor-not-allowed disabled:border-[#DBD6D0] disabled:bg-[#EFECE9] disabled:text-[#625A62]"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ₹${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       }
@@ -222,7 +222,7 @@ function AdminProvidersContent() {
           <button
             key={status}
             onClick={() => setFilter(status)}
-            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ${
+            className={`btn-press rounded-xl px-3 py-1.5 text-xs font-semibold focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#2A1228] ₹${
               filter === status
                 ? 'bg-[#2A1228] text-[#FFFFFF] hover:bg-[#170816]'
                 : 'border border-[#DBD6D0] bg-[#FFFFFF] text-[#473F47] hover:bg-[#F4EDF3] hover:text-[#2A1228]'
@@ -286,7 +286,7 @@ function AdminProvidersContent() {
                             <p className="font-semibold text-[#171317]">{p.name}</p>
                             <p className="text-[11px] text-[#625A62]">
                               {p.email}
-                              {p.phone ? ` · ${p.phone}` : ''}
+                              {p.phone ? ` · ₹${p.phone}` : ''}
                             </p>
                           </div>
                         </div>

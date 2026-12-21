@@ -60,7 +60,7 @@ export function RouteProgressBar() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[10500] h-[2.5px]">
       <div
-        className={`route-progress-bar h-full origin-left ${
+        className={`route-progress-bar h-full origin-left ₹${
           phase === 'loading' ? 'route-progress-loading' : 'route-progress-finishing'
         }`}
       />

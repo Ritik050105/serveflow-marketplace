@@ -59,7 +59,7 @@ export function CursorMotion() {
       ringX += dx * 0.25;
       ringY += dy * 0.25;
 
-      ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${hovering ? 1.5 : 1})`;
+      ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ₹${ringY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${hovering ? 1.5 : 1})`;
 
       if (Math.abs(dx) > 0.3 || Math.abs(dy) > 0.3) {
         rafId = requestAnimationFrame(tick);
@@ -78,7 +78,7 @@ export function CursorMotion() {
         dot.style.opacity = '1';
         ring.style.opacity = '1';
       }
-      dot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+      dot.style.transform = `translate3d(${targetX}px, ₹${targetY}px, 0) translate(-50%, -50%)`;
 
       const el = e.target as HTMLElement | null;
       const nextHover = Boolean(el?.closest('a, button, [role="button"], input, select'));

@@ -62,14 +62,14 @@ export function StartupSplash() {
     sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
     setPhase('active');
 
-    // Ultra-snappy hard ceiling (3.2s max) so first load never stalls
+    // Fast 1.6s ceiling so initial load feels snappy and never blocks the user
     const maxTimer = window.setTimeout(() => {
       if (finishedRef.current) return;
       finishedRef.current = true;
       playWelcomeChime();
       setPhase('exit');
-      window.setTimeout(() => setPhase('done'), 340);
-    }, 3200);
+      window.setTimeout(() => setPhase('done'), 280);
+    }, 1600);
 
     return () => window.clearTimeout(maxTimer);
   }, [pathname]);
@@ -86,7 +86,7 @@ export function StartupSplash() {
     const v = videoRef.current;
     if (v) {
       // Smooth 2x cinema pace: all 4 animated acts play crisply in ~3.5s
-      v.playbackRate = 2.25;
+      v.playbackRate = 3.0;
     }
   };
 
@@ -124,7 +124,7 @@ export function StartupSplash() {
       role="dialog"
       aria-modal="true"
       aria-label="Mender introductory story video"
-      className={`mender-splash fixed inset-0 z-[11000] overflow-hidden bg-[#120813] text-[#F9F8F6] ${
+      className={`mender-splash fixed inset-0 z-[11000] overflow-hidden bg-[#120813] text-[#F9F8F6] ₹${
         phase === 'exit' ? 'mender-splash-exit' : ''
       }`}
     >
@@ -190,7 +190,7 @@ export function StartupSplash() {
               key={ch.step}
               type="button"
               onClick={() => jumpToChapter(idx)}
-              aria-label={`Jump to chapter ${ch.step}`}
+              aria-label={`Jump to chapter ₹${ch.step}`}
               className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/20"
             >
               <div

@@ -46,14 +46,11 @@ export function subscribeSoundPref(cb: () => void): () => void {
   return () => window.removeEventListener(SOUND_EVENT, cb);
 }
 
-function playTone(
-  freq: number,
-  durationSec: number,
-  type: OscillatorType = 'sine',
-  gainPeak = 0.045,
-  delaySec = 0,
-  endFreq?: number,
-): void {
+/**
+ * Soft, warm marimba-style sine chime with gentle attack/release
+ * (no harsh square/sawtooth or abrupt clicks)
+ */
+function playWarmNote(freq: number, durationSec: number, gainPeak = 0.022, delaySec = 0): void {
   if (!isSoundEnabled()) return;
   const ctx = getCtx();
   if (!ctx) return;
@@ -62,14 +59,11 @@ function playTone(
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
 
-  osc.type = type;
+  osc.type = 'sine';
   osc.frequency.setValueAtTime(freq, now);
-  if (endFreq) {
-    osc.frequency.exponentialRampToValueAtTime(endFreq, now + durationSec);
-  }
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+  gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
   osc.connect(gain);
@@ -80,37 +74,38 @@ function playTone(
 }
 
 export function playClickSound(): void {
-  playTone(520, 0.055, 'triangle', 0.04, 0, 320);
+  playWarmNote(587.33, 0.055, 0.018, 0); // Soft D5 tap
 }
 
 export function playHoverSound(): void {
   const now = performance.now();
-  if (now - lastHoverAt < 90) return;
+  if (now - lastHoverAt < 120) return;
   lastHoverAt = now;
-  playTone(680, 0.032, 'sine', 0.016, 0, 740);
+  playWarmNote(783.99, 0.035, 0.008, 0); // Whisper-soft G5
 }
 
 export function playSuccessSound(): void {
-  playTone(523.25, 0.14, 'triangle', 0.045, 0); // C5
-  playTone(659.25, 0.16, 'triangle', 0.045, 0.075); // E5
-  playTone(783.99, 0.24, 'sine', 0.04, 0.15); // G5
+  playWarmNote(523.25, 0.16, 0.022, 0); // C5
+  playWarmNote(659.25, 0.18, 0.022, 0.08); // E5
+  playWarmNote(783.99, 0.28, 0.02, 0.16); // G5
 }
 
 export function playNavSound(): void {
-  playTone(410, 0.07, 'sine', 0.024, 0, 560);
+  playWarmNote(493.88, 0.075, 0.012, 0); // Gentle B4
 }
 
 export function playModalSound(): void {
-  playTone(340, 0.085, 'sine', 0.032, 0, 510);
+  playWarmNote(440, 0.09, 0.016, 0); // A4
+  playWarmNote(554.37, 0.11, 0.014, 0.045); // C#5
 }
 
 export function playErrorSound(): void {
-  playTone(240, 0.11, 'triangle', 0.04, 0, 190);
-  playTone(180, 0.15, 'triangle', 0.035, 0.11, 145);
+  playWarmNote(329.63, 0.12, 0.02, 0); // E4
+  playWarmNote(293.66, 0.18, 0.018, 0.11); // D4
 }
 
 export function playWelcomeChime(): void {
-  playTone(440, 0.22, 'sine', 0.03, 0);
-  playTone(554.37, 0.24, 'sine', 0.028, 0.09);
-  playTone(659.25, 0.34, 'sine', 0.025, 0.18);
+  playWarmNote(523.25, 0.22, 0.018, 0); // C5
+  playWarmNote(659.25, 0.24, 0.016, 0.09); // E5
+  playWarmNote(783.99, 0.32, 0.014, 0.18); // G5
 }

@@ -75,7 +75,7 @@ function getBrowserSummary(): string {
       : ua.includes('Firefox')
         ? 'Firefox'
         : 'Browser';
-  return `${browser} on ${os}`;
+  return `${browser} on ₹${os}`;
 }
 
 export default function ProfilePage() {
@@ -219,13 +219,13 @@ export default function ProfilePage() {
   function updateFunctionalConsent(nextVal: boolean) {
     const updated = saveCookieConsent({ functional: nextVal, analytics: consent.analytics });
     setConsent(updated);
-    setToast(`Functional preferences ${nextVal ? 'enabled' : 'disabled'}.`);
+    setToast(`Functional preferences ₹${nextVal ? 'enabled' : 'disabled'}.`);
   }
 
   function updateAnalyticsConsent(nextVal: boolean) {
     const updated = saveCookieConsent({ functional: consent.functional, analytics: nextVal });
     setConsent(updated);
-    setToast(`Diagnostic telemetry ${nextVal ? 'enabled' : 'disabled'}.`);
+    setToast(`Diagnostic telemetry ₹${nextVal ? 'enabled' : 'disabled'}.`);
   }
 
   function updateTheme(nextTheme: MenderTheme) {
@@ -233,7 +233,7 @@ export default function ProfilePage() {
     setUiPrefs(next);
     saveUiPrefs(next);
     const label = THEME_OPTIONS.find((t) => t.id === nextTheme)?.label ?? nextTheme;
-    setToast(`Theme switched to ${label}.`);
+    setToast(`Theme switched to ₹${label}.`);
   }
 
   async function handleRotateCsrf() {
@@ -354,7 +354,7 @@ export default function ProfilePage() {
                 </h1>
                 <p className="mt-0.5 truncate text-xs text-[#D8C7D6]">
                   {user?.email}
-                  {user?.phone ? ` · ${user.phone}` : ''}
+                  {user?.phone ? ` · ₹${user.phone}` : ''}
                 </p>
               </div>
             </div>
@@ -680,13 +680,13 @@ export default function ProfilePage() {
                         </div>
                         <p className="mt-0.5 font-mono-num text-[11px] text-[#625A62]">
                           {item.scheduledDate} · {item.timeSlot}
-                          {item.provider ? ` · Pro: ${item.provider.name}` : ''}
+                          {item.provider ? ` · Pro: ₹${item.provider.name}` : ''}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <BookingStatusBadge status={item.status} />
                         <span className="font-mono-num text-sm font-bold text-[#171317]">
-                          ${item.totalPrice}
+                          ₹${item.totalPrice}
                         </span>
                       </div>
                     </Link>
@@ -726,7 +726,7 @@ export default function ProfilePage() {
                       type="button"
                       onClick={() => updateTheme(opt.id)}
                       aria-pressed={selected}
-                      className={`btn-press flex flex-col justify-between rounded-xl border p-3.5 text-left transition ${
+                      className={`btn-press flex flex-col justify-between rounded-xl border p-3.5 text-left transition ₹${
                         selected
                           ? 'border-[#2244FF] bg-[#ECEFFF] ring-1 ring-[#2244FF]'
                           : 'border-[#DBD6D0] bg-[#F9F8F6] hover:border-[#2A1228]'
@@ -836,7 +836,7 @@ export default function ProfilePage() {
                   </p>
                   <p className="mt-0.5 text-[11px] text-[#625A62]">
                     {rotatedAt
-                      ? `Rotated at ${rotatedAt} inside mender_csrf cookie.`
+                      ? `Rotated at ₹${rotatedAt} inside mender_csrf cookie.`
                       : 'Issue a fresh 256-bit anti-CSRF synchronizer token anytime.'}
                   </p>
                 </div>
@@ -846,7 +846,7 @@ export default function ProfilePage() {
                   onClick={handleRotateCsrf}
                   className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-white px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] disabled:opacity-60"
                 >
-                  <RefreshCw className={`h-3.5 w-3.5 ${rotatingCsrf ? 'animate-spin' : ''}`} />
+                  <RefreshCw className={`h-3.5 w-3.5 ₹${rotatingCsrf ? 'animate-spin' : ''}`} />
                   {rotatingCsrf ? 'Rotating...' : 'Rotate CSRF Token'}
                 </button>
               </div>

@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import { ProviderStatus, Role } from '@prisma/client';
 import { z } from 'zod';
+import { env } from '../config/env';
 import { prisma } from '../lib/prisma';
 import { AppError } from '../lib/errors';
 import { authenticate, signToken } from '../middleware/auth';
@@ -15,10 +17,31 @@ const registerSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(80),
   email: z.string().trim().email('Valid email is required').toLowerCase(),
   password: z.string().min(6, 'Password must be at least 6 characters').max(100),
-  phone: z.string().trim().max(25).optional(),
+  phone: z.string().trim().min(7, 'Phone number is required').max(25).optional(),
+  address: z.string().trim().min(4, 'Location / address is required').max(250).optional(),
   role: z.enum(['CUSTOMER', 'PROVIDER']).default('CUSTOMER'),
   specialty: z.string().trim().max(100).optional(),
 });
+
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email is required').toLowerCase(),
+});
+
+const resetPasswordSchema = z.object({
+  email: z.string().trim().email('Valid email is required').toLowerCase(),
+  code: z.string().trim().length(6, 'Enter the 6-digit verification code'),
+  newPassword: z.string().min(6, 'New password must be at least 6 characters').max(100),
+});
+
+function createResetCode(email: string, passwordHash: string, bucketOffset = 0): string {
+  const bucket = Math.floor(Date.now() / (10 * 60 * 1000)) + bucketOffset;
+  const hmac = crypto
+    .createHmac('sha256', `${env.jwtSecret}:reset:${passwordHash.slice(0, 16)}`)
+    .update(`${email}:${bucket}`)
+    .digest();
+  const num = hmac.readUInt32BE(0) % 1_000_000;
+  return String(num).padStart(6, '0');
+}
 
 const loginSchema = z.object({
   email: z.string().trim().email('Valid email is required').toLowerCase(),
@@ -199,6 +222,55 @@ router.patch('/me', authenticate, async (req, res, next) => {
     });
 
     res.json({ user: sanitizeUser(updated) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/forgot-password', loginRateLimiter, async (req, res, next) => {
+  try {
+    const body = forgotPasswordSchema.parse(req.body);
+    const user = await prisma.user.findUnique({ where: { email: body.email } });
+    if (!user) {
+      res.json({
+        message: 'If an account matches this email, a 6-digit reset code has been issued.',
+      });
+      return;
+    }
+
+    const code = createResetCode(user.email, user.passwordHash, 0);
+    res.json({
+      message: 'Verification code generated. Enter it below to set a new password.',
+      // Returned in response for instant self-service reset in this MVP environment
+      resetCode: code,
+      expiresInMinutes: 10,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/reset-password', loginRateLimiter, async (req, res, next) => {
+  try {
+    const body = resetPasswordSchema.parse(req.body);
+    const user = await prisma.user.findUnique({ where: { email: body.email } });
+    if (!user) {
+      throw new AppError(400, 'Invalid or expired reset code', 'INVALID_RESET_CODE');
+    }
+
+    const validCurrent = createResetCode(user.email, user.passwordHash, 0);
+    const validPrev = createResetCode(user.email, user.passwordHash, -1);
+    if (body.code !== validCurrent && body.code !== validPrev) {
+      throw new AppError(400, 'Invalid or expired reset code', 'INVALID_RESET_CODE');
+    }
+
+    const newHash = await hashPassword(body.newPassword);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: newHash },
+    });
+
+    res.json({ message: 'Password updated successfully. You can now sign in.' });
   } catch (err) {
     next(err);
   }
