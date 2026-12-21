@@ -784,7 +784,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {/* Cryptographic Session Vault & CSRF Controls */}
+            {/* Account Security & Active Session */}
             <div id="security" className="bento-card animate-fade-up stagger-4 rounded-2xl p-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DBD6D0] pb-4">
                 <div className="flex items-center gap-2.5">
@@ -793,62 +793,27 @@ export default function ProfilePage() {
                   </span>
                   <div>
                     <h2 className="text-sm font-bold text-[#171317]">
-                      Cryptographic Session Vault &amp; CSRF Shield
+                      Account Security &amp; Active Session
                     </h2>
                     <p className="text-[11px] text-[#625A62]">
-                      {browserLabel} · Zero raw JWT tokens exposed in localStorage
+                      {browserLabel} · Your session is encrypted and protected
                     </p>
                   </div>
                 </div>
                 <span className="rounded-full border border-[#B5DBD0] bg-[#E9F5F1] px-2.5 py-0.5 text-[11px] font-semibold text-[#0F5C48]">
-                  AES-256-GCM &amp; CSRF Active
+                  Protected
                 </span>
               </div>
 
-              <div className="spec-grid mt-4 grid-cols-2 sm:grid-cols-4">
+              <div className="spec-grid mt-4 grid-cols-1 sm:grid-cols-2">
                 <div className="bg-white px-3 py-2">
-                  <p className="spec-label">Session Cipher</p>
-                  <p className="spec-value font-mono-num">AES-256-GCM</p>
-                </div>
-                <div className="bg-white px-3 py-2">
-                  <p className="spec-label">Cookie Transport</p>
-                  <p className="spec-value truncate font-mono-num">
-                    {sessionSecurity?.transport ?? 'HttpOnly Cookie'}
-                  </p>
+                  <p className="spec-label">Current Device</p>
+                  <p className="spec-value truncate">{browserLabel}</p>
                 </div>
                 <div className="bg-white px-3 py-2">
-                  <p className="spec-label">CSRF Token</p>
-                  <p className="spec-value font-mono-num text-[#0F5C48]">
-                    {csrfPreview ?? (sessionSecurity?.csrfProtected ? 'Active' : 'Matched')}
-                  </p>
+                  <p className="spec-label">Session Status</p>
+                  <p className="spec-value text-[#0F5C48]">Signed in &amp; Encrypted</p>
                 </div>
-                <div className="bg-white px-3 py-2">
-                  <p className="spec-label">Password KDF</p>
-                  <p className="spec-value font-mono-num">scrypt (N=16384)</p>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DBD6D0] bg-[#F9F8F6] px-4 py-3 text-xs">
-                <div>
-                  <p className="flex items-center gap-1.5 font-semibold text-[#171317]">
-                    <KeyRound className="h-3.5 w-3.5 text-[#2244FF]" />
-                    Double-Submit CSRF Rotation
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#625A62]">
-                    {rotatedAt
-                      ? `Rotated at ${rotatedAt} inside mender_csrf cookie.`
-                      : 'Issue a fresh 256-bit anti-CSRF synchronizer token anytime.'}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  disabled={rotatingCsrf}
-                  onClick={handleRotateCsrf}
-                  className="btn-press inline-flex items-center gap-1.5 rounded-xl border border-[#2A1228] bg-white px-3.5 py-2 text-xs font-semibold text-[#2A1228] hover:bg-[#F4EDF3] disabled:opacity-60"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${rotatingCsrf ? 'animate-spin' : ''}`} />
-                  {rotatingCsrf ? 'Rotating...' : 'Rotate CSRF Token'}
-                </button>
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#DBD6D0] pt-4 text-xs">
