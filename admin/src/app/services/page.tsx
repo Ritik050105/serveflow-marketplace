@@ -539,7 +539,7 @@ function AdminServicesContent() {
                 <div className="mt-5 border-t border-[#DBD6D0] pt-3.5">
                   <div className="flex items-baseline justify-between">
                     <span className="text-lg font-bold text-[#171317] tabular-nums">
-                      ₹${svc.basePrice}
+                      ₹{svc.basePrice}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] text-[#625A62] tabular-nums">
                       <Clock className="h-3 w-3" />
@@ -626,7 +626,7 @@ function AdminServicesContent() {
                         </span>
                       </td>
                       <td className="px-5 py-3 font-semibold text-[#171317] tabular-nums">
-                        ₹${svc.basePrice}
+                        ₹{svc.basePrice}
                       </td>
                       <td className="px-5 py-3 text-[#473F47] tabular-nums">
                         {svc.durationMinutes} min

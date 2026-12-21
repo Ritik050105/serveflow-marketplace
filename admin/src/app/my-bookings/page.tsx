@@ -499,7 +499,7 @@ export default function CustomerMyBookingsPage() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <span className="text-base font-bold text-[#171317] tabular-nums">
-                    ₹${b.totalPrice}
+                    ₹{b.totalPrice}
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -590,7 +590,7 @@ export default function CustomerMyBookingsPage() {
                 <div className="bg-[#F9F8F6] px-3.5 py-2.5">
                   <p className="spec-label">Total Rate</p>
                   <p className="spec-value mt-0.5 font-mono-num text-base font-bold text-[#2A1228]">
-                    ₹${inspecting.totalPrice}
+                    ₹{inspecting.totalPrice}
                   </p>
                 </div>
                 <div className="bg-[#F9F8F6] px-3.5 py-2.5">

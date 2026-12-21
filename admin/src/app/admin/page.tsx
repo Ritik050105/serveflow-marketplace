@@ -324,7 +324,7 @@ export default function AdminOverviewPage() {
                 </div>
                 <div className="mt-2.5 flex items-end justify-between gap-2">
                   <p className="font-display text-2xl font-extrabold tracking-tight text-[#171317] tabular-nums">
-                    ₹${metrics.completedRevenue.toFixed(0)}
+                    ₹{metrics.completedRevenue.toFixed(0)}
                   </p>
                   <SparklineSvg
                     values={
@@ -448,7 +448,7 @@ export default function AdminOverviewPage() {
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-medium text-[#171317]">{cat.category}</span>
                             <span className="text-[#473F47] tabular-nums">
-                              {cat.bookings} bookings · ₹${cat.revenue.toFixed(0)} completed
+                              {cat.bookings} bookings · ₹{cat.revenue.toFixed(0)} completed
                             </span>
                           </div>
                           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE9]">
@@ -659,7 +659,7 @@ export default function AdminOverviewPage() {
                   <div
                     className="h-full rounded-full bg-[#2A1228]"
                     style={{
-                      width: `₹${
+                      width: `${
                         (metrics.bookingsByStatus.COMPLETED ?? 0) > 0
                           ? Math.min(
                               100,
@@ -780,7 +780,7 @@ export default function AdminOverviewPage() {
                           )}
                         </td>
                         <td className="px-5 py-3 font-semibold text-[#171317] tabular-nums">
-                          ₹${b.totalPrice}
+                          ₹{b.totalPrice}
                         </td>
                         <td className="px-5 py-3">
                           <BookingStatusBadge status={b.status} />

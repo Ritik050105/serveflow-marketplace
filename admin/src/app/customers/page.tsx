@@ -217,10 +217,10 @@ export default function AdminCustomersPage() {
                 <IndianRupee className="h-4 w-4 text-[#2244FF]" />
               </div>
               <p className="mt-2 text-2xl font-bold text-[#171317] tabular-nums">
-                ₹${totalRevenue.toFixed(0)}
+                ₹{totalRevenue.toFixed(0)}
               </p>
               <p className="mt-1 text-[11px] font-medium text-[#625A62]">
-                Avg LTV: <span className="font-bold text-[#2244FF]">₹${avgLtv}</span> per customer
+                Avg LTV: <span className="font-bold text-[#2244FF]">₹{avgLtv}</span> per customer
               </p>
             </div>
           </div>
@@ -364,7 +364,7 @@ export default function AdminCustomersPage() {
                       {c.totalBookings} total · {c.completedBookings} completed
                     </td>
                     <td className="px-5 py-3.5 font-semibold text-[#171317] tabular-nums">
-                      ₹${c.totalSpent.toFixed(0)}
+                      ₹{c.totalSpent.toFixed(0)}
                     </td>
                     <td className="px-5 py-3.5 text-[#473F47] tabular-nums">
                       {c.lastBookedDate ?? <span className="text-[#625A62]">Never</span>}
@@ -432,7 +432,7 @@ export default function AdminCustomersPage() {
                 <div className="rounded-xl border border-[#DBD6D0] p-3">
                   <p className="text-[11px] text-[#625A62]">Total Spend</p>
                   <p className="mt-1 text-lg font-bold text-[#1834D9] tabular-nums">
-                    ₹${inspecting.totalSpent.toFixed(0)}
+                    ₹{inspecting.totalSpent.toFixed(0)}
                   </p>
                 </div>
               </div>
@@ -496,7 +496,7 @@ export default function AdminCustomersPage() {
                             {rb.scheduledDate}
                             {rb.timeSlot ? ` · ₹{rb.timeSlot}` : ''}
                           </span>
-                          <span className="font-semibold text-[#171317]">₹${rb.totalPrice}</span>
+                          <span className="font-semibold text-[#171317]">₹{rb.totalPrice}</span>
                         </div>
                       </div>
                       );

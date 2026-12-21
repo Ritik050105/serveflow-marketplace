@@ -746,7 +746,7 @@ export default function CustomerExplorePage() {
                 >
                   <div>
                     <p className="text-[11px] text-[#625A62]">Starting at</p>
-                    <p className="text-xl font-bold text-[#171317] tabular-nums">₹${svc.basePrice}</p>
+                    <p className="text-xl font-bold text-[#171317] tabular-nums">₹{svc.basePrice}</p>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -838,7 +838,7 @@ export default function CustomerExplorePage() {
                 <div className="bg-[#F9F8F6] px-3 py-2.5">
                   <p className="spec-label">Base Rate</p>
                   <p className="spec-value font-mono-num text-[#2A1228]">
-                    ₹${detailService.basePrice}
+                    ₹{detailService.basePrice}
                   </p>
                 </div>
               </div>
@@ -986,7 +986,7 @@ export default function CustomerExplorePage() {
               <div>
                 <p className="text-[11px] text-[#625A62]">Starting at</p>
                 <p className="font-mono-num text-lg font-bold text-[#171317]">
-                  ₹${detailService.basePrice}
+                  ₹{detailService.basePrice}
                 </p>
               </div>
               <div className="flex gap-2">
@@ -1052,7 +1052,7 @@ export default function CustomerExplorePage() {
                 <div className="bg-[#F9F8F6] px-3 py-2">
                   <p className="spec-label">Duration / Rate</p>
                   <p className="spec-value font-mono-num">
-                    {bookingService.durationMinutes}m · ₹${bookingService.basePrice}
+                    {bookingService.durationMinutes}m · ₹{bookingService.basePrice}
                   </p>
                 </div>
               </div>
@@ -1335,7 +1335,7 @@ export default function CustomerExplorePage() {
 
               <div className="flex flex-wrap gap-1.5 pt-1 text-[10px] font-semibold text-[#473F47]">
                 <span className="rounded-md bg-[#EFECE9] px-2 py-1">
-                  Fixed ₹${bookingService.basePrice} base rate
+                  Fixed ₹{bookingService.basePrice} base rate
                 </span>
                 <span className="rounded-md bg-[#E9F5F1] px-2 py-1 text-[#0F5C48]">
                   {bookingSpec.warrantyDays}d workmanship warranty
@@ -1351,7 +1351,7 @@ export default function CustomerExplorePage() {
               <div>
                 <p className="text-[11px] text-[#625A62]">Estimated Total</p>
                 <p className="font-mono-num text-lg font-bold text-[#171317]">
-                  ₹${bookingService.basePrice}
+                  ₹{bookingService.basePrice}
                 </p>
               </div>
               <div className="flex gap-2">

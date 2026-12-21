@@ -473,7 +473,7 @@ function AdminBookingsContent() {
                       </td>
                       <td className="px-5 py-3.5">
                         <span className="font-mono-num text-sm font-bold text-[#171317]">
-                          ₹${b.totalPrice}
+                          ₹{b.totalPrice}
                         </span>
                       </td>
                       <td className="px-5 py-3.5">
@@ -582,7 +582,7 @@ function AdminBookingsContent() {
                 <div className="bg-[#F9F8F6] px-3.5 py-2.5">
                   <p className="spec-label">Amount</p>
                   <p className="spec-value mt-0.5 font-mono-num text-base font-bold text-[#2A1228]">
-                    ₹${inspecting.totalPrice}
+                    ₹{inspecting.totalPrice}
                   </p>
                 </div>
                 <div className="bg-[#F9F8F6] px-3.5 py-2.5">

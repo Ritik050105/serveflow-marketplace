@@ -511,7 +511,7 @@ export default function ProviderWorkbenchPage() {
                           Payout
                         </p>
                         <span className="font-mono-num text-base font-bold text-[#171317]">
-                          ₹${job.totalPrice}
+                          ₹{job.totalPrice}
                         </span>
                       </div>
 

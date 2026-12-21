@@ -622,7 +622,7 @@ export default function MenderLandingPage() {
                           {isSpotlight ? 'Spotlight Service' : svc.category}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-md bg-[#2244FF] px-2 py-0.5 font-mono-num text-[11px] font-bold text-white">
-                          ₹${svc.basePrice} · {svc.durationMinutes}m
+                          ₹{svc.basePrice} · {svc.durationMinutes}m
                         </span>
                       </div>
                     </div>
@@ -670,7 +670,7 @@ export default function MenderLandingPage() {
                         <div>
                           <p className="text-[11px] text-[#625A62]">Starting at</p>
                           <p className="font-mono-num text-lg font-bold text-[#171317]">
-                            ₹${svc.basePrice}
+                            ₹{svc.basePrice}
                           </p>
                         </div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2244FF] transition group-hover:text-[#1834D9]">

@@ -686,7 +686,7 @@ export default function ProfilePage() {
                       <div className="flex items-center gap-3">
                         <BookingStatusBadge status={item.status} />
                         <span className="font-mono-num text-sm font-bold text-[#171317]">
-                          ₹${item.totalPrice}
+                          ₹{item.totalPrice}
                         </span>
                       </div>
                     </Link>
