@@ -751,7 +751,7 @@ function AdminBookingsContent() {
                   >
                     {providers.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name} {p.specialty ? `(${p.specialty})` : ''}
+                        {p.name} {p.specialty ? `(₹{p.specialty})` : ''}
                       </option>
                     ))}
                   </select>

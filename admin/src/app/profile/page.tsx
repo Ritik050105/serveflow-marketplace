@@ -354,7 +354,7 @@ export default function ProfilePage() {
                 </h1>
                 <p className="mt-0.5 truncate text-xs text-[#D8C7D6]">
                   {user?.email}
-                  {user?.phone ? ` · ${user.phone}` : ''}
+                  {user?.phone ? ` · ₹{user.phone}` : ''}
                 </p>
               </div>
             </div>
@@ -560,7 +560,7 @@ export default function ProfilePage() {
                       <IndianRupee className="icon-tilt h-4 w-4 text-[#854D0E]" />
                     </div>
                     <p className="font-display mt-2 text-2xl font-extrabold text-[#171317]">
-                      <CountUpNumber prefix="$" value={Math.round(adminMetrics?.completedRevenue ?? 0)} />
+                      <CountUpNumber prefix="₹" value={Math.round(adminMetrics?.completedRevenue ?? 0)} />
                     </p>
                     <div className="mt-2">
                       <SparklineSvg values={[20, 60, 95, Math.round(adminMetrics?.completedRevenue ?? 120)]} color="#854D0E" label="Revenue" />
@@ -611,7 +611,7 @@ export default function ProfilePage() {
                       <IndianRupee className="icon-tilt h-4 w-4 text-[#854D0E]" />
                     </div>
                     <p className="font-display mt-2 text-2xl font-extrabold text-[#171317]">
-                      {loadingActivity ? '—' : <CountUpNumber prefix="$" value={Math.round(completedValue)} />}
+                      {loadingActivity ? '—' : <CountUpNumber prefix="₹" value={Math.round(completedValue)} />}
                     </p>
                     <div className="mt-2">
                       <SparklineSvg values={[0, Math.round(completedValue * 0.45), Math.max(10, Math.round(completedValue))]} color="#854D0E" label="Value" />

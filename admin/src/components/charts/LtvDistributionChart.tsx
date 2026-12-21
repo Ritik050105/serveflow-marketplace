@@ -44,7 +44,7 @@ export function LtvDistributionChart({ buckets }: LtvDistributionChartProps) {
         <span className="text-[#625A62]">Spend distribution across registered accounts</span>
         {active ? (
           <span className="rounded-lg border border-[#CDB8CB] bg-[#F4EDF3] px-2 py-0.5 text-[11px] font-bold text-[#2A1228] tabular-nums">
-            {active.label}: {active.count} customer{active.count === 1 ? '' : 's'} ($
+            {active.label}: {active.count} customer{active.count === 1 ? '' : 's'} (₹
             {active.revenue})
           </span>
         ) : (

@@ -41,7 +41,7 @@ export const TRADE_SPECS_BY_KEY: Record<TradeCategoryKey, TradeOperationalSpec> 
     dispatchTarget: '< 45 min confirmation',
     warrantyDays: 7,
     warrantyLabel: '7-Day Re-Clean Guarantee',
-    priceRange: '$45 – $149',
+    priceRange: '₹45 – ₹149',
     typicalDuration: '60 – 180 min',
     whatsIncluded: [
       'HEPA vacuuming & microfiber sanitization across living areas and bedrooms',
@@ -67,7 +67,7 @@ export const TRADE_SPECS_BY_KEY: Record<TradeCategoryKey, TradeOperationalSpec> 
     dispatchTarget: '< 45 min confirmation',
     warrantyDays: 30,
     warrantyLabel: '30-Day Seal & Joint Warranty',
-    priceRange: '$35 – $129',
+    priceRange: '₹35 – ₹129',
     typicalDuration: '45 – 90 min',
     whatsIncluded: [
       'Isolation valve check and pressure-line diagnostic before disassembly',
@@ -93,7 +93,7 @@ export const TRADE_SPECS_BY_KEY: Record<TradeCategoryKey, TradeOperationalSpec> 
     dispatchTarget: '< 45 min confirmation',
     warrantyDays: 45,
     warrantyLabel: '45-Day Circuit & Load Warranty',
-    priceRange: '$29 – $139',
+    priceRange: '₹29 – ₹139',
     typicalDuration: '45 – 120 min',
     whatsIncluded: [
       'Main MCB isolation and non-contact live-voltage safety verification',
@@ -119,7 +119,7 @@ export const TRADE_SPECS_BY_KEY: Record<TradeCategoryKey, TradeOperationalSpec> 
     dispatchTarget: '< 45 min confirmation',
     warrantyDays: 60,
     warrantyLabel: '60-Day Cooling & Gas Warranty',
-    priceRange: '$49 – $169',
+    priceRange: '₹49 – ₹169',
     typicalDuration: '60 – 120 min',
     whatsIncluded: [
       'Pre-service intake/return grille delta-T thermal and airflow baseline',
@@ -145,7 +145,7 @@ export const TRADE_SPECS_BY_KEY: Record<TradeCategoryKey, TradeOperationalSpec> 
     dispatchTarget: '< 60 min confirmation',
     warrantyDays: 30,
     warrantyLabel: '30-Day Alignment & Fit Warranty',
-    priceRange: '$45 – $155',
+    priceRange: '₹45 – ₹155',
     typicalDuration: '60 – 150 min',
     whatsIncluded: [
       'Plumb, level, and hinge-bore inspection across doors, drawers, and carcasses',

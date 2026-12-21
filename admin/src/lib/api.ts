@@ -12,11 +12,12 @@ interface CacheEntry {
 }
 const MAX_CACHE_ENTRIES = 60;
 const apiCache = new Map<string, CacheEntry>();
+const inFlightRequests = new Map<string, Promise<unknown>>();
 
 function defaultCacheTtlMs(path: string): number {
-  if (path.startsWith('/services')) return 30_000;
-  if (path.startsWith('/bookings/my') || path.startsWith('/bookings/slots')) return 15_000;
-  if (path.startsWith('/admin/')) return 15_000;
+  if (path.startsWith('/services')) return 45_000;
+  if (path.startsWith('/bookings/my') || path.startsWith('/bookings/slots')) return 20_000;
+  if (path.startsWith('/admin/')) return 20_000;
   return 0;
 }
 
@@ -126,6 +127,10 @@ export async function apiRequest<T>(
     if (cached) {
       apiCache.delete(path);
     }
+    const existingFlight = inFlightRequests.get(path);
+    if (existingFlight) {
+      return existingFlight as Promise<T>;
+    }
   }
 
   const headers: Record<string, string> = {
@@ -153,58 +158,67 @@ export async function apiRequest<T>(
     }
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...fetchOptions,
-    headers,
-    credentials: 'include',
-  });
+  const execFetch = async (): Promise<T> => {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...fetchOptions,
+      headers,
+      credentials: 'include',
+    });
 
-  const data = await res.json().catch(() => ({}));
+    const data = await res.json().catch(() => ({}));
 
-  if (
-    res.ok &&
-    typeof window !== 'undefined' &&
-    data &&
-    typeof (data as { csrfToken?: unknown }).csrfToken === 'string'
-  ) {
-    sessionStorage.setItem(CSRF_FALLBACK_KEY, (data as { csrfToken: string }).csrfToken);
-  }
-
-  if (!res.ok) {
     if (
-      res.status === 401 &&
+      res.ok &&
       typeof window !== 'undefined' &&
-      !path.includes('/auth/login') &&
-      !path.includes('/auth/register')
+      data &&
+      typeof (data as { csrfToken?: unknown }).csrfToken === 'string'
     ) {
-      clearAuthSession();
-      window.dispatchEvent(new Event('serveflow-auth-changed'));
-      if (!path.includes('/auth/me')) {
-        window.location.href = '/login';
+      sessionStorage.setItem(CSRF_FALLBACK_KEY, (data as { csrfToken: string }).csrfToken);
+    }
+
+    if (!res.ok) {
+      if (
+        res.status === 401 &&
+        typeof window !== 'undefined' &&
+        !path.includes('/auth/login') &&
+        !path.includes('/auth/register')
+      ) {
+        clearAuthSession();
+        window.dispatchEvent(new Event('serveflow-auth-changed'));
+        if (!path.includes('/auth/me')) {
+          window.location.href = '/login';
+        }
+      }
+      const firstDetail =
+        Array.isArray(data.details) && data.details[0]?.message
+          ? String(data.details[0].message)
+          : null;
+      throw new ApiError(res.status, firstDetail ?? data.error ?? 'Request failed', data.code);
+    }
+
+    if (method === 'GET' && ttlMs > 0) {
+      setCacheEntry(path, data, ttlMs);
+    } else if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
+      if (path.startsWith('/services')) {
+        clearApiCache('/services');
+        clearApiCache('/admin/');
+      } else if (path.startsWith('/bookings') || path.startsWith('/admin')) {
+        clearApiCache('/services');
+        clearApiCache('/bookings/my');
+        clearApiCache('/admin/');
       }
     }
-    const firstDetail =
-      Array.isArray(data.details) && data.details[0]?.message
-        ? String(data.details[0].message)
-        : null;
-    throw new ApiError(res.status, firstDetail ?? data.error ?? 'Request failed', data.code);
+
+    return data as T;
+  };
+
+  if (isCacheableGet && ttlMs > 0) {
+    const p = execFetch().finally(() => inFlightRequests.delete(path));
+    inFlightRequests.set(path, p);
+    return p;
   }
 
-  if (method === 'GET' && ttlMs > 0) {
-    setCacheEntry(path, data, ttlMs);
-  } else if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
-    // Automatically invalidate catalog & related caches after any mutation
-    if (path.startsWith('/services')) {
-      clearApiCache('/services');
-      clearApiCache('/admin/');
-    } else if (path.startsWith('/bookings') || path.startsWith('/admin')) {
-      clearApiCache('/services');
-      clearApiCache('/bookings/my');
-      clearApiCache('/admin/');
-    }
-  }
-
-  return data as T;
+  return execFetch();
 }
 
 export async function verifyServerSession<T = unknown>(): Promise<{

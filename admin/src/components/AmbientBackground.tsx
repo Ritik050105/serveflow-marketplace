@@ -82,62 +82,65 @@ export function AmbientBackground({
           variant === 'admin' ? 'bg-blueprint-grid-subtle' : 'bg-dot-grid'
         } ${className}`}
       >
-        {/* L1: Visible Luminous Aura Motion Orbs */}
-        <div className="ambient-wash-aubergine absolute -left-32 -top-36 h-[540px] w-[540px] rounded-full" />
-        <div className="ambient-wash-cobalt absolute right-[-110px] top-12 h-[500px] w-[500px] rounded-full" />
-        <div className="ambient-wash-chalk absolute bottom-[-160px] left-1/4 h-[460px] w-[680px] rounded-full" />
+        {/* L1 & L2: Render luminous motion orbs & signal trace only on Hero landing for zero-lag subpages */}
+        {variant === 'hero' && (
+          <>
+            <div className="ambient-wash-aubergine absolute -left-32 -top-36 h-[540px] w-[540px] rounded-full" />
+            <div className="ambient-wash-cobalt absolute right-[-110px] top-12 h-[500px] w-[500px] rounded-full" />
+            <div className="ambient-wash-chalk absolute bottom-[-160px] left-1/4 h-[460px] w-[680px] rounded-full" />
 
-        {/* L2: Animated Architectural Telemetry Conduit & Traveling Pulses */}
-        <svg
-          className="ambient-drift-x absolute inset-0 h-full w-full"
-          xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="none"
-          viewBox="0 0 1440 900"
-        >
-          <path
-            d="M0 165 H420 L480 225 H1440"
-            fill="none"
-            stroke={strokePrimary}
-            strokeWidth="1"
-            strokeDasharray="6 10"
-          />
-          <path
-            d="M0 165 H420 L480 225 H1440"
-            fill="none"
-            stroke={strokeCobalt}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            className="ambient-signal-trace"
-          />
+            <svg
+              className="ambient-drift-x absolute inset-0 h-full w-full"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              viewBox="0 0 1440 900"
+            >
+              <path
+                d="M0 165 H420 L480 225 H1440"
+                fill="none"
+                stroke={strokePrimary}
+                strokeWidth="1"
+                strokeDasharray="6 10"
+              />
+              <path
+                d="M0 165 H420 L480 225 H1440"
+                fill="none"
+                stroke={strokeCobalt}
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                className="ambient-signal-trace"
+              />
 
-          <path
-            d="M1440 690 H980 L920 630 H0"
-            fill="none"
-            stroke={strokePrimary}
-            strokeWidth="1"
-            strokeDasharray="4 10"
-          />
-          <path
-            d="M1440 690 H980 L920 630 H0"
-            fill="none"
-            stroke={strokeGold}
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            className="ambient-signal-trace"
-            style={{ animationDelay: '-3.5s' }}
-          />
+              <path
+                d="M1440 690 H980 L920 630 H0"
+                fill="none"
+                stroke={strokePrimary}
+                strokeWidth="1"
+                strokeDasharray="4 10"
+              />
+              <path
+                d="M1440 690 H980 L920 630 H0"
+                fill="none"
+                stroke={strokeGold}
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                className="ambient-signal-trace"
+                style={{ animationDelay: '-3.5s' }}
+              />
 
-          <line x1="160" y1="0" x2="160" y2="900" stroke={strokePrimary} strokeWidth="1" />
-          <line
-            x1="1280"
-            y1="0"
-            x2="1280"
-            y2="900"
-            stroke={strokeCobalt}
-            strokeWidth="1"
-            strokeDasharray="3 12"
-          />
-        </svg>
+              <line x1="160" y1="0" x2="160" y2="900" stroke={strokePrimary} strokeWidth="1" />
+              <line
+                x1="1280"
+                y1="0"
+                x2="1280"
+                y2="900"
+                stroke={strokeCobalt}
+                strokeWidth="1"
+                strokeDasharray="3 12"
+              />
+            </svg>
+          </>
+        )}
 
         {/* L3: Rotating Architectural Compass & Floating Wireframe Gable Prism (Hero landing only for instant subpage loads) */}
         {variant === 'hero' && (

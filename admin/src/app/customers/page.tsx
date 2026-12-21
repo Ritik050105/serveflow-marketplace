@@ -494,7 +494,7 @@ export default function AdminCustomersPage() {
                         <div className="mt-2 flex items-center justify-between text-[11px] text-[#473F47] tabular-nums">
                           <span>
                             {rb.scheduledDate}
-                            {rb.timeSlot ? ` · ${rb.timeSlot}` : ''}
+                            {rb.timeSlot ? ` · ₹{rb.timeSlot}` : ''}
                           </span>
                           <span className="font-semibold text-[#171317]">₹${rb.totalPrice}</span>
                         </div>

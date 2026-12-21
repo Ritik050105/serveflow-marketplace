@@ -77,7 +77,7 @@ export function RevenueVelocityChart({ data }: RevenueVelocityChartProps) {
         </div>
         {active ? (
           <span className="glass-pill rounded-lg px-2.5 py-1 text-[11px] font-bold text-[#2A1228] tabular-nums">
-            {active.fullLabel}: {active.bookings} job{active.bookings === 1 ? '' : 's'} · $
+            {active.fullLabel}: {active.bookings} job{active.bookings === 1 ? '' : 's'} · ₹
             {active.revenue}
           </span>
         ) : (
