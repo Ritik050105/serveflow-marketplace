@@ -1,7 +1,7 @@
+import { showAlert } from '../lib/showAlert';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Linking,
   RefreshControl,
@@ -91,7 +91,7 @@ export function ProviderJobsScreen({
         setTab('assigned');
       }
     } catch (err) {
-      Alert.alert(
+      showAlert(
         'Unable to update job',
         err instanceof ApiError ? err.message : 'Failed to update job status.',
       );
@@ -395,7 +395,7 @@ export function ProviderJobsScreen({
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.serviceName}>{item.service.name}</Text>
                     <Text style={styles.category}>
-                      {item.service.category} · ${item.totalPrice} ·{' '}
+                      {item.service.category} · ₹{item.totalPrice} ·{' '}
                       {formatDuration(item.service.durationMinutes)}
                     </Text>
                   </View>

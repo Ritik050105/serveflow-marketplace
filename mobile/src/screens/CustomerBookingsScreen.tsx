@@ -1,7 +1,7 @@
+import { showAlert } from '../lib/showAlert';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Linking,
   Modal,
@@ -146,7 +146,7 @@ export function CustomerBookingsScreen({
   }, [bookings, filter, searchQuery, sortBy]);
 
   function confirmCancel(booking: BookingItem) {
-    Alert.alert(
+    showAlert(
       'Cancel request',
       `Cancel ${booking.service.name} on ${booking.scheduledDate} (${formatSlotLabel(booking.timeSlot)})?`,
       [
@@ -164,7 +164,7 @@ export function CustomerBookingsScreen({
               setDetailBooking(null);
               await loadBookings();
             } catch (err) {
-              Alert.alert(
+              showAlert(
                 'Cannot cancel',
                 err instanceof ApiError ? err.message : 'Unable to cancel booking.',
               );
@@ -310,7 +310,7 @@ export function CustomerBookingsScreen({
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.serviceName}>{item.service.name}</Text>
                     <Text style={styles.category}>
-                      {item.service.category} · ${item.totalPrice} ·{' '}
+                      {item.service.category} · ₹{item.totalPrice} ·{' '}
                       {formatDuration(item.service.durationMinutes)}
                     </Text>
                   </View>
@@ -435,7 +435,7 @@ export function CustomerBookingsScreen({
               <ScrollView showsVerticalScrollIndicator={false}>
                 <View style={styles.modalStatusRow}>
                   <StatusPill status={detailBooking.status} />
-                  <Text style={styles.modalPrice}>${detailBooking.totalPrice}</Text>
+                  <Text style={styles.modalPrice}>₹{detailBooking.totalPrice}</Text>
                 </View>
 
                 <View style={styles.modalSection}>
@@ -550,7 +550,7 @@ export function CustomerBookingsScreen({
         onClose={() => setReviewBooking(null)}
         onSubmitted={() => {
           setReviewBooking(null);
-          Alert.alert('Review submitted', 'Thank you for sharing your feedback.');
+          showAlert('Review submitted', 'Thank you for sharing your feedback.');
           loadBookings();
         }}
       />

@@ -1,6 +1,6 @@
+import { showAlert } from '../lib/showAlert';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Alert,
   Animated,
   FlatList,
   Image,
@@ -420,7 +420,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
 
                   <View style={styles.cardFooter}>
                     <View style={styles.priceWrap}>
-                      <Text style={styles.priceValue}>${item.basePrice}</Text>
+                      <Text style={styles.priceValue}>₹{item.basePrice}</Text>
                       <Text style={styles.priceNote}>base rate</Text>
                     </View>
                     <TouchableOpacity
@@ -473,7 +473,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                 <View style={styles.detailStatsRow}>
                   <View style={styles.detailStatPill}>
                     <Ionicons name="cash-outline" size={14} color={PALETTE_SPEC.trust.primary} />
-                    <Text style={styles.detailStatText}>${detailService.basePrice} base</Text>
+                    <Text style={styles.detailStatText}>₹{detailService.basePrice} base</Text>
                   </View>
                   <View style={styles.detailStatPill}>
                     <Ionicons name="time-outline" size={14} color={PALETTE_SPEC.trust.primary} />
@@ -555,7 +555,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
                 }}
               >
                 <Text style={styles.detailCtaText}>
-                  Select Slot · ${detailService.basePrice}
+                  Select Slot · ₹{detailService.basePrice}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -569,7 +569,7 @@ export function CustomerExploreScreen({ user, token, onBookingCreated }: Props) 
         onClose={() => setBookingService(null)}
         onBooked={() => {
           setBookingService(null);
-          Alert.alert(
+          showAlert(
             'Request submitted',
             'Your booking is awaiting provider confirmation. You can track progress in Bookings.',
           );

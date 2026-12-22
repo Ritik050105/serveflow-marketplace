@@ -31,7 +31,7 @@ A full-stack on-demand home service marketplace monorepo where **Customers** bro
 
 Copy the environment templates for each package:
 
-- `backend/.env.example` -> `backend/.env` (set `DATABASE_URL` and `JWT_SECRET`)
+- `backend/.env.example` -> `backend/.env` (set `DATABASE_URL`, `JWT_SECRET`, and a separate `ENCRYPTION_KEY`)
 - `admin/.env.example` -> `admin/.env.local`
 - `mobile/.env.example` -> `mobile/.env` (if testing on a physical phone via Expo Go, set `EXPO_PUBLIC_API_URL` to your computer's LAN IP, e.g. `http://192.168.1.50:4000/api`)
 
@@ -41,7 +41,7 @@ Copy the environment templates for each package:
 cd backend
 npm install
 npx prisma generate
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 npm run seed
 npm run dev
 ```
@@ -55,7 +55,7 @@ cd backend
 npm test
 ```
 
-Covers (8 automated tests):
+Covers (12 automated tests):
 - `403 Forbidden` role & provider-ownership guards
 - Invalid booking status transitions (`PENDING -> COMPLETED`, late customer cancel)
 - Duplicate customer slot bookings & overlapping provider slot conflict guards (`409 Conflict`)
@@ -86,7 +86,7 @@ npm install
 npx expo start
 ```
 
-Scan the QR code with **Expo Go** on your phone (ensure phone and laptop are on the same Wi-Fi network).
+For a browser demo, run `npm run web` instead. On a phone, use an SDK 52 compatible build of Expo Go. Scan the QR code with **Expo Go** on your phone (ensure phone and laptop are on the same Wi-Fi network).
 
 ---
 

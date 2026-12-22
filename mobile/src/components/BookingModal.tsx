@@ -378,7 +378,7 @@ export function BookingModal({ service, token, onClose, onBooked }: BookingModal
 
               <View style={styles.summaryRow}>
                 <Text style={styles.summaryLabel}>Estimated total</Text>
-                <Text style={styles.summaryValue}>${service.basePrice}</Text>
+                <Text style={styles.summaryValue}>₹{service.basePrice}</Text>
               </View>
 
               <TouchableOpacity

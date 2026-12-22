@@ -16,8 +16,7 @@ const inFlightRequests = new Map<string, Promise<unknown>>();
 
 function defaultCacheTtlMs(path: string): number {
   if (path.startsWith('/services')) return 45_000;
-  if (path.startsWith('/bookings/my') || path.startsWith('/bookings/slots')) return 20_000;
-  if (path.startsWith('/admin/')) return 20_000;
+  // Booking and admin screens must see other users' updates on every refresh.
   return 0;
 }
 
